@@ -3602,47 +3602,84 @@ class WebpackCLI {
       }
     }
 
+    const toExtendsPaths = (value: string | string[]): string[] =>
+      typeof value === "string" ? [value] : value;
+
+    // Loaded configurations are cached by Node.js and can be extended by other ones,
+    // so they are never mutated here.
     const resolveExtends = async (
       config: Configuration,
       configPaths: ConfigurationsAndPaths["path"],
       extendsPaths: string[],
     ): Promise<Configuration> => {
-      delete config.extends;
+      const prevPaths = configPaths.get(config) || [];
+      // Every base, after the bases it extends itself, each one only once, so
+      // a base shared by several configurations doesn't override any of them
+      const bases: Configuration[] = [];
+      const loadedPaths: string[] = [];
+      const visited = new Set<string>();
 
-      const loadedConfigs = await Promise.all(
-        extendsPaths.map((extendsPath) => loadConfigByPath(extendsPath, options.argv)),
-      );
+      const collectBases = async (paths: string[], chain: string[]): Promise<void> => {
+        const loadedConfigs = await Promise.all(
+          paths.map((extendsPath) => loadConfigByPath(extendsPath, options.argv)),
+        );
 
-      const { merge } = await import("webpack-merge");
-      const loadedOptions = loadedConfigs.flatMap((config) => config.options);
-
-      if (loadedOptions.length > 0) {
-        const prevPaths = configPaths.get(config);
-        const loadedPaths = loadedConfigs.flatMap((config) => config.path);
-
-        if (prevPaths) {
-          const intersection = loadedPaths.filter((element) => prevPaths.includes(element));
-
-          if (intersection.length > 0) {
+        for (const loadedConfig of loadedConfigs) {
+          if (chain.includes(loadedConfig.path)) {
             this.logger.error("Recursive configuration detected, exiting.");
             process.exit(2);
           }
+
+          if (visited.has(loadedConfig.path)) {
+            continue;
+          }
+
+          visited.add(loadedConfig.path);
+
+          const items = Array.isArray(loadedConfig.options)
+            ? loadedConfig.options
+            : [loadedConfig.options];
+
+          for (const item of items as Configuration[]) {
+            const { extends: nestedExtends, ...base } = item;
+
+            if (nestedExtends) {
+              await collectBases(toExtendsPaths(nestedExtends), [...chain, loadedConfig.path]);
+            }
+
+            bases.push(base);
+          }
+
+          loadedPaths.push(loadedConfig.path);
+        }
+      };
+
+      await collectBases(extendsPaths, prevPaths);
+
+      const { extends: _extends, ...ownOptions } = config;
+
+      if (bases.length === 0) {
+        if (configPaths.has(config)) {
+          configPaths.set(ownOptions, prevPaths);
         }
 
-        config = merge(...(loadedOptions as [Configuration, ...Configuration[]]), config);
-
-        if (prevPaths) {
-          configPaths.set(config, [...prevPaths, ...loadedPaths]);
-        }
+        return ownOptions;
       }
 
-      if (config.extends) {
-        const extendsPaths = typeof config.extends === "string" ? [config.extends] : config.extends;
+      const { merge } = await import("webpack-merge");
+      const resolvedConfig: Configuration = merge(
+        ...(bases as [Configuration, ...Configuration[]]),
+        ownOptions,
+      );
 
-        config = await resolveExtends(config, configPaths, extendsPaths);
+      // Each `extends` is already resolved
+      delete resolvedConfig.extends;
+
+      if (configPaths.has(config)) {
+        configPaths.set(resolvedConfig, [...prevPaths, ...loadedPaths]);
       }
 
-      return config;
+      return resolvedConfig;
     };
 
     // The `extends` param in CLI gets priority over extends in config file
