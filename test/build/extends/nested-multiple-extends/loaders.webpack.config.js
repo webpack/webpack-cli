@@ -1,6 +1,9 @@
 "use strict";
 
+const path = require("node:path");
+
 module.exports = {
-  extends: "./common.webpack.config.js",
+  // The same file as in `dev-server.webpack.config.js`, spelled in another way
+  extends: path.resolve(__dirname, "./common.webpack.config.js"),
   resolve: { extensions: [".ts", "..."] },
 };
