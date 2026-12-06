@@ -243,6 +243,10 @@ type ConfigureCompiler = (
   options: Configuration | MultiConfiguration,
 ) => PotentialPromise<MultiCompilerPlugin[] | void>;
 
+// Runs after the compiler is created, so every plugin has already been applied,
+// and before the compilation starts
+type PrepareCompiler = (compiler: Compiler | MultiCompiler) => PotentialPromise<void>;
+
 type ProcessedArguments = Parameters<(typeof webpack)["cli"]["processArguments"]>[2];
 type Schema = Parameters<(typeof webpack)["cli"]["getArguments"]>[0];
 
@@ -2371,44 +2375,145 @@ class WebpackCLI {
           };
           const plugins: InstanceType<typeof DevServerPlugin>[] = [];
 
+          // `webpack-dev-server` is a dual package, so a configuration which uses `require()`
+          // gets another class than the CLI, which uses `import()`
+          const isDevServerPlugin = (plugin: unknown): boolean => {
+            if (plugin instanceof DevServer) {
+              return true;
+            }
+
+            if (typeof plugin !== "object" || plugin === null) {
+              return false;
+            }
+
+            const { apply, start, stop } = plugin as Record<string, unknown>;
+            const PluginConstructor = (plugin as { constructor?: Record<string, unknown> })
+              .constructor;
+
+            return (
+              typeof apply === "function" &&
+              typeof start === "function" &&
+              typeof stop === "function" &&
+              typeof PluginConstructor?.getFreePort === "function" &&
+              typeof PluginConstructor?.getHostname === "function"
+            );
+          };
+          // A configuration which already has a dev server in `plugins` is served by it,
+          // adding another one would start a server with different, e.g. less restrictive, options
+          const hasDevServerPlugin = (plugins: unknown): boolean =>
+            Array.isArray(plugins) && plugins.some(isDevServerPlugin);
+          // Configurations with `devServer`, otherwise the first one, unless dev servers are in `plugins`
+          const selectDevServers = <T extends { devServer?: unknown; plugins?: unknown }>(
+            items: readonly T[],
+            multiCompilerPlugins: unknown,
+          ): T[] => {
+            let selected: T[];
+
+            if (items.some((item) => item.devServer)) {
+              selected = items.filter((item) => item.devServer);
+            } else if (
+              hasDevServerPlugin(multiCompilerPlugins) ||
+              items.some((item) => hasDevServerPlugin(item.plugins))
+            ) {
+              selected = [];
+            } else {
+              selected = items.slice(0, 1);
+            }
+
+            return selected.filter(
+              (item) => item.devServer !== false && !hasDevServerPlugin(item.plugins),
+            );
+          };
+          const hasDevServerCLIOptions = Object.keys(options).some(
+            (name) => name !== "argv" && Boolean(devServerArgs[this.toKebabCase(name)]),
+          );
+          let rawMultiCompilerPlugins: unknown;
+
           const compiler = await this.createCompiler(
             webpackCLIOptions,
             await this.#createWebpackCallback(webpackCLIOptions),
-            async (configOptions) => {
+            (configOptions) => {
               const configurations = this.isMultipleConfiguration(configOptions)
                 ? configOptions
                 : [configOptions];
+
+              rawMultiCompilerPlugins = this.isMultipleConfiguration(configOptions)
+                ? configOptions.plugins
+                : undefined;
+
               const isDevServerPerCompiler =
                 configurations.length === 1 || Boolean(options.devServerPerCompiler);
-              // Configurations with `devServer`, otherwise the first one
-              const devServers = (
-                configurations.some((configuration) => configuration.devServer)
-                  ? configurations.filter((configuration) => configuration.devServer)
-                  : [configurations[0]]
-              )
-                .filter((configuration) => (configuration.devServer as unknown) !== false)
-                .map((configuration) => {
-                  const devServerOptions = getDevServerOptions(
-                    configuration.devServer as DevServerConfiguration,
-                  );
+              const devServerConfigurations = selectDevServers(
+                configurations,
+                rawMultiCompilerPlugins,
+              );
 
-                  // Validate all explicit ports before assigning automatic ones
-                  validatePort(devServerOptions.port);
+              for (const configuration of configurations) {
+                // The CLI drives compilation like the `watch` command
+                configuration.watch = true;
 
-                  return { configuration, devServerOptions };
-                });
+                // The middleware leaves printing stats to the CLI, the first dev server wins
+                const devServerConfiguration = isDevServerPerCompiler
+                  ? devServerConfigurations.find((item) => item === configuration)
+                  : devServerConfigurations[0];
+                const middlewareStats =
+                  devServerConfiguration &&
+                  getDevServerOptions(devServerConfiguration.devServer as DevServerConfiguration)
+                    .devMiddleware?.stats;
+
+                if (typeof middlewareStats !== "undefined") {
+                  configuration.stats = middlewareStats;
+                  this.#setupStats(configuration);
+                }
+              }
+            },
+            // Dev server options are read from the created compiler, so options set by plugins are respected
+            async (compiler) => {
+              const compilers = this.isMultipleCompiler(compiler) ? compiler.compilers : [compiler];
+              const isDevServerPerCompiler =
+                compilers.length === 1 || Boolean(options.devServerPerCompiler);
+              const devServers = selectDevServers(
+                compilers.map((childCompiler) => ({
+                  compiler: childCompiler,
+                  devServer: childCompiler.options.devServer as unknown,
+                  plugins: childCompiler.options.plugins as unknown,
+                })),
+                rawMultiCompilerPlugins,
+              ).map(({ compiler: childCompiler }) => {
+                const devServerOptions = getDevServerOptions(
+                  childCompiler.options.devServer as DevServerConfiguration,
+                );
+
+                // Validate all explicit ports before assigning automatic ones
+                validatePort(devServerOptions.port);
+
+                return { compiler: childCompiler, devServerOptions };
+              });
+
+              const hasUserDevServers =
+                hasDevServerPlugin(rawMultiCompilerPlugins) ||
+                compilers.some((childCompiler) => hasDevServerPlugin(childCompiler.options.plugins));
 
               if (devServers.length === 0) {
-                this.logger.error("No dev server configurations to run");
-                process.exit(2);
+                if (!hasUserDevServers) {
+                  this.logger.error("No dev server configurations to run");
+                  process.exit(2);
+                }
+
+                if (hasDevServerCLIOptions) {
+                  this.logger.error(
+                    "Dev server options from the command line can't be applied to a webpack-dev-server from 'plugins' of your webpack configuration, set them in its options instead.",
+                  );
+                  process.exit(2);
+                }
+
+                return;
               }
 
               const basePort = process.env.WEBPACK_DEV_SERVER_BASE_PORT;
               let nextBasePort = Number.parseInt(basePort ?? "8080", 10);
-              // Plugins which should be applied to the multi compiler
-              const multiCompilerPlugins: InstanceType<typeof DevServerPlugin>[] = [];
 
-              for (const { configuration, devServerOptions } of devServers) {
+              for (const { compiler: childCompiler, devServerOptions } of devServers) {
                 // Servers select ports before any of them listens, so they can't do it themselves
                 if (
                   devServers.length > 1 &&
@@ -2435,12 +2540,7 @@ class WebpackCLI {
                 });
 
                 plugins.push(plugin);
-
-                if (isDevServerPerCompiler) {
-                  configuration.plugins = [...(configuration.plugins || []), plugin];
-                } else {
-                  multiCompilerPlugins.push(plugin);
-                }
+                plugin.apply(isDevServerPerCompiler ? childCompiler : compiler);
               }
 
               if (typeof basePort === "undefined") {
@@ -2448,25 +2548,6 @@ class WebpackCLI {
               } else {
                 process.env.WEBPACK_DEV_SERVER_BASE_PORT = basePort;
               }
-
-              for (const configuration of configurations) {
-                // The CLI drives compilation like the `watch` command
-                configuration.watch = true;
-
-                // The middleware leaves printing stats to the CLI, the first dev server wins
-                const middlewareStats = (
-                  isDevServerPerCompiler
-                    ? devServers.find((devServer) => devServer.configuration === configuration)
-                    : devServers[0]
-                )?.devServerOptions.devMiddleware?.stats;
-
-                if (typeof middlewareStats !== "undefined") {
-                  configuration.stats = middlewareStats;
-                  this.#setupStats(configuration);
-                }
-              }
-
-              return multiCompilerPlugins;
             },
           );
 
@@ -3945,6 +4026,7 @@ class WebpackCLI {
     options: Options,
     callback?: WebpackCallback,
     configure?: ConfigureCompiler,
+    prepare?: PrepareCompiler,
   ): Promise<Compiler | MultiCompiler> {
     const { webpack } = options;
 
@@ -3972,38 +4054,43 @@ class WebpackCLI {
         }
       : undefined;
 
+    const isMultiConfiguration = this.isMultipleConfiguration(config.options);
+    // TODO in the next major release, remove it, older versions of webpack don't apply
+    // `plugins` of multi configurations, so apply them before the compilation starts
+    const applyMultiCompilerPlugins =
+      isMultiConfiguration && multiCompilerPlugins.length > 0 && !isMultiCompilerPluginsSupported;
+    // Create the compiler without starting the compilation, so the compiler can be prepared
+    const deferStart = Boolean(prepare) || applyMultiCompilerPlugins;
+    const configurations: readonly Configuration[] = isMultiConfiguration
+      ? (config.options as MultiConfiguration)
+      : [config.options as Configuration];
+    const watchValues = configurations.map((options) => options.watch);
+
     try {
-      // Branch on the configuration shape so each call matches one `webpack()` overload
-      if (this.isMultipleConfiguration(config.options)) {
-        if (multiCompilerPlugins.length > 0 && !isMultiCompilerPluginsSupported) {
-          // TODO in the next major release, remove it, older versions of webpack don't apply
-          // `plugins` of multi configurations, so apply them before the compilation starts
-          for (const options of config.options) {
-            options.watch = false;
-          }
+      if (isMultiConfiguration && !applyMultiCompilerPlugins) {
+        (config.options as MultiConfiguration).plugins = [
+          ...((config.options as MultiConfiguration).plugins || []),
+          ...multiCompilerPlugins,
+        ];
+      }
 
-          compiler = webpack(config.options);
-
-          for (const plugin of multiCompilerPlugins) {
-            plugin.apply(compiler);
-          }
-
-          if (webpackCallback) {
-            compiler.watch(
-              config.options.map((options) => options.watchOptions || {}),
-              webpackCallback,
-            );
-          }
-        } else {
-          config.options.plugins = [...(config.options.plugins || []), ...multiCompilerPlugins];
-          compiler = webpackCallback
-            ? webpack(config.options, webpackCallback)!
-            : webpack(config.options);
+      if (deferStart) {
+        for (const options of configurations) {
+          options.watch = false;
         }
+
+        // Branch on the configuration shape so each call matches one `webpack()` overload
+        compiler = isMultiConfiguration
+          ? webpack(config.options as MultiConfiguration)
+          : webpack(config.options as Configuration);
+      } else if (isMultiConfiguration) {
+        compiler = webpackCallback
+          ? webpack(config.options as MultiConfiguration, webpackCallback)!
+          : webpack(config.options as MultiConfiguration);
       } else {
         compiler = webpackCallback
-          ? webpack(config.options, webpackCallback)!
-          : webpack(config.options);
+          ? webpack(config.options as Configuration, webpackCallback)!
+          : webpack(config.options as Configuration);
       }
     } catch (error) {
       if (this.isValidationError(error)) {
@@ -4013,6 +4100,57 @@ class WebpackCLI {
       }
 
       process.exit(2);
+    }
+
+    if (deferStart) {
+      const compilers = this.isMultipleCompiler(compiler) ? compiler.compilers : [compiler];
+
+      for (const [index, options] of configurations.entries()) {
+        options.watch = watchValues[index];
+
+        if (compilers[index]) {
+          compilers[index].options.watch = Boolean(watchValues[index]);
+        }
+      }
+
+      if (applyMultiCompilerPlugins) {
+        for (const plugin of multiCompilerPlugins) {
+          plugin.apply(compiler as MultiCompiler);
+        }
+      }
+
+      try {
+        await prepare?.(compiler);
+      } catch (error) {
+        if (this.isValidationError(error)) {
+          this.logger.error(error.message);
+        } else {
+          this.logger.error(error);
+        }
+
+        process.exit(2);
+      }
+
+      if (webpackCallback) {
+        if (watchValues.some(Boolean)) {
+          if (this.isMultipleCompiler(compiler)) {
+            compiler.watch(
+              configurations.map((options) => options.watchOptions || {}),
+              webpackCallback,
+            );
+          } else {
+            compiler.watch(configurations[0].watchOptions || {}, webpackCallback);
+          }
+        } else {
+          const runCompiler = compiler;
+
+          runCompiler.run((error, stats) => {
+            runCompiler.close((closeError) => {
+              webpackCallback(error || closeError || null, stats);
+            });
+          });
+        }
+      }
     }
 
     return compiler;
