@@ -1,5 +1,17 @@
 # Change Log
 
+## 7.3.2
+
+### Patch Changes
+
+- fix: apply a base configuration reached through a symlink only once, keep ESM configurations extended by `file:` URLs with different queries, and don't add the CLI plugin again to `plugins` or `cache.buildDependencies` shared by several configurations, e.g. by extending the same base, which made builds of many configurations much slower (by [@alexander-akait](https://github.com/alexander-akait) in [#4914](https://github.com/webpack/webpack-cli/pull/4914))
+
+- fix: resolve nested `extends` of every extended configuration and never mutate loaded configurations, so options from a shared base, such as `devServer.host`, are no longer lost (by [@alexander-akait](https://github.com/alexander-akait) in [#4911](https://github.com/webpack/webpack-cli/pull/4911))
+
+- fix(serve): read dev server options from the created compiler, so options set by plugins are respected, and don't start another dev server when `plugins` already contains a webpack-dev-server (by [@alexander-akait](https://github.com/alexander-akait) in [#4911](https://github.com/webpack/webpack-cli/pull/4911))
+
+- chore: update dependencies, allow `@bomb.sh/tab@0.0.23`, replace the `cross-spawn` dependency of `create-webpack-app` with Node.js built-ins (by [@alexander-akait](https://github.com/alexander-akait) in [#4915](https://github.com/webpack/webpack-cli/pull/4915))
+
 ## 7.3.1
 
 ### Patch Changes
