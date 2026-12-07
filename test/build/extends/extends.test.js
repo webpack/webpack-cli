@@ -181,4 +181,46 @@ describe("extends property", () => {
     expect(stderr).toContain("Recursive configuration detected, exiting");
     expect(stdout).toBeFalsy();
   });
+
+  it("should resolve nested extends of every extended config", async () => {
+    const { exitCode, stderr, stdout } = await run(
+      path.resolve(__dirname, "./nested-multiple-extends"),
+    );
+
+    expect(exitCode).toBe(0);
+    expect(cleanStderr(stderr)).toBeFalsy();
+    // The shared base is applied once and doesn't override configs which extend it
+    expect(stdout).toContain('nested devServer: {"host":"127.0.0.1","port":9000}');
+    expect(stdout).toContain('nested extensions: [".ts"');
+    expect(stdout).toContain("nested plugins: 1");
+  });
+
+  it("should resolve nested extends of every config from the `--extends` option", async () => {
+    const { exitCode, stderr, stdout } = await run(
+      path.resolve(__dirname, "./nested-multiple-extends"),
+      [
+        "--config",
+        "./no-extends.webpack.config.js",
+        "--extends",
+        "./dev.webpack.config.js",
+        "--extends",
+        "./typescript.webpack.config.js",
+      ],
+    );
+
+    expect(exitCode).toBe(0);
+    expect(cleanStderr(stderr)).toBeFalsy();
+    expect(stdout).toContain('nested devServer: {"host":"127.0.0.1","port":9000}');
+    expect(stdout).toContain('nested extensions: [".ts"');
+    expect(stdout).toContain("nested plugins: 1");
+  });
+
+  it("should not mutate configs which are extended by other configs", async () => {
+    const { exitCode, stderr, stdout } = await run(path.resolve(__dirname, "./shared-extends"));
+
+    expect(exitCode).toBe(0);
+    expect(cleanStderr(stderr)).toBeFalsy();
+    expect(stdout).toContain('web devServer: {"host":"127.0.0.1","port":9001}');
+    expect(stdout).toContain('admin devServer: {"host":"127.0.0.1","port":9002}');
+  });
 });
