@@ -1,4 +1,4 @@
-```
+```text
 Usage: webpack serve|server|s [entries...] [options]
 
 Run the webpack dev server and watch for source file changes while serving.

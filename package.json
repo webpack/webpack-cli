@@ -74,7 +74,7 @@
     "css-loader": "^7.1.5",
     "del-cli": "^8.0.1",
     "eslint": "^10.16.0",
-    "eslint-config-webpack": "^4.15.0",
+    "eslint-config-webpack": "^5.1.1",
     "execa": "^9.6.1",
     "get-port": "^7.2.0",
     "husky": "^9.1.7",

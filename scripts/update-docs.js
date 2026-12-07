@@ -3,7 +3,7 @@ const { resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { version } = require("webpack-dev-server/package.json");
 
-const [majorDevServerVersion] = version.split(".");
+const [majorDevServerVersion] = version.split(".", 1);
 
 /**
  * @returns {Promise<void>}
@@ -20,7 +20,7 @@ async function updateDocs() {
   );
 
   // format output for markdown
-  const mdContent = ["```\n", cliOptions, "\n```\n"].join("");
+  const mdContent = ["```text\n", cliOptions, "\n```\n"].join("");
 
   // create OPTIONS.md
   writeFileSync("OPTIONS.md", mdContent);
@@ -36,7 +36,7 @@ async function updateDocs() {
   );
 
   // format output for markdown
-  const serveContent = ["```\n", serveOptions, "\n```\n"].join("");
+  const serveContent = ["```text\n", serveOptions, "\n```\n"].join("");
 
   // create SERVE.md
   writeFileSync(`SERVE-OPTIONS-v${majorDevServerVersion}.md`, serveContent);
@@ -45,7 +45,6 @@ async function updateDocs() {
 }
 
 try {
-  // eslint-disable-next-line unicorn/prefer-top-level-await
   updateDocs();
 } catch (err) {
   console.error(err);

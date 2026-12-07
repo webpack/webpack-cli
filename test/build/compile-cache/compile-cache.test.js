@@ -37,7 +37,7 @@ const report = async (env) => {
 
     expect(exitCode).toBe(0);
 
-    return JSON.parse(stdout.slice(stdout.indexOf("REPORT") + 6).split("\n")[0]);
+    return JSON.parse(stdout.slice(stdout.indexOf("REPORT") + 6).split("\n", 1)[0]);
   } finally {
     fs.rmSync(temporaryDirectory, { recursive: true, force: true });
   }

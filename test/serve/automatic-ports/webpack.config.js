@@ -9,8 +9,8 @@ module.exports = (env) =>
       static: false,
       hot: false,
       client: false,
-      ...(env.explicit && index === 1 ? { port: Number(env.explicit) } : {}),
-      ...(env.auto ? { port: "auto" } : {}),
+      ...(env.explicit && index === 1 && { port: Number(env.explicit) }),
+      ...(env.auto && { port: "auto" }),
       onListening(server) {
         console.log(`Listening ${index}: ${server.server.address().port}`);
       },

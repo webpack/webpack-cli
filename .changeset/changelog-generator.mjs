@@ -1,9 +1,6 @@
-// the shared eslint config resolves with `eslint-import-resolver-node`, which
-// reads `main` and not `exports` — and this package now ships only `exports`
-// eslint-disable-next-line import/no-unresolved
 import { getCommitInfo, getPullRequestInfo } from "@changesets/get-github-info";
 
-/** @typedef {import("@changesets/types").ChangelogFunctions} ChangelogFunctions */
+/** @import { ChangelogFunctions } from "@changesets/types" */
 
 /**
  * @returns {{ GITHUB_SERVER_URL: string }} value

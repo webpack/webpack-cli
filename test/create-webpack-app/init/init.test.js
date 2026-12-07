@@ -8,8 +8,8 @@ jest.setTimeout(480000);
 
 const { run, runPromptWithAnswers } = createPathDependentUtils("create-webpack-app");
 
-const ENTER = "\u000D";
-const DOWN = "\u001B\u005B\u0042";
+const ENTER = "\r";
+const DOWN = "\u001B[B";
 
 const defaultTemplateFiles = [
   "package.json",

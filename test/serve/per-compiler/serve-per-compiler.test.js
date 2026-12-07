@@ -42,7 +42,7 @@ const serve = async (args, config = "webpack.config.js", env = {}) => {
         proc.stderr.on("data", (chunk) => {
           output += chunk.toString();
 
-          if (requesting || !names.every((name) => output.includes(`Listening ${name}`))) {
+          if (requesting || names.some((name) => !output.includes(`Listening ${name}`))) {
             return;
           }
 

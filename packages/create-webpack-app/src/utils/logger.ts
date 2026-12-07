@@ -33,7 +33,7 @@ function onSuccessHandler(change: PlopActionHooksChanges): void {
   switch (change.type) {
     case "generate-files": {
       for (const line of change.path.split("\n")) {
-        const [operationType = "", renderPath = ""] = line.split("|");
+        const [operationType = "", renderPath = ""] = line.split("|", 2);
         console.log(
           `\t${typeDisplay[operationType]} ${normalize(relative(process.cwd(), renderPath))}`,
         );

@@ -10,5 +10,5 @@ module.exports = () =>
           filename: "functor.js",
         },
       });
-    });
-  }, 0);
+    }, 0);
+  });

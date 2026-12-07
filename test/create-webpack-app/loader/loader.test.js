@@ -15,8 +15,8 @@ const {
 const { runPromptWithAnswers } = createPathDependentUtils("create-webpack-app");
 const { run } = createPathDependentUtils("webpack-cli");
 const firstPrompt = "? Loader name? (my-loader)";
-const ENTER = "\u000D";
-const DOWN = "\u001B\u005B\u0042";
+const ENTER = "\r";
+const DOWN = "\u001B[B";
 
 const dataForTests = (rootAssetsPath) => ({
   loaderName: "test-loader",

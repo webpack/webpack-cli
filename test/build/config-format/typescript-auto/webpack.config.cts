@@ -1,6 +1,6 @@
 const path = require("node:path");
 
-/* eslint-disable no-useless-concat */
+/* eslint-disable no-useless-concat, unicorn/no-useless-concat */
 
 // cspell:ignore elopment
 const mode: string = "dev" + "elopment";

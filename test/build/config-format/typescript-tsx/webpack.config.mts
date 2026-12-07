@@ -1,6 +1,6 @@
 import path from "node:path";
 
-/* eslint-disable no-useless-concat */
+/* eslint-disable no-useless-concat, unicorn/no-useless-concat */
 
 const filename: string = "bar" + ".bundle.js";
 

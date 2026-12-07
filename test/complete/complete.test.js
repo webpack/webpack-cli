@@ -17,7 +17,7 @@ const parseCompletions = (stdout) =>
     .split("\n")
     .map((line) => line.trimEnd())
     .filter((line) => line && !line.startsWith(":"))
-    .map((line) => line.split("\t")[0]);
+    .map((line) => line.split("\t", 1)[0]);
 
 describe("complete", () => {
   it("should generate a zsh completion script", async () => {
