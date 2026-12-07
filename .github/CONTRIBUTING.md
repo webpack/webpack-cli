@@ -29,7 +29,7 @@ Table of Contents
 Most of the time, when webpack does not work correctly, it might be a configuration issue.
 
 If you are still having difficulty after looking over your configuration carefully, please post
-a question to [StackOverflow with the webpack-cli tag](http://stackoverflow.com/tags/webpack-cli). Please ensure that your questions
+a question to [StackOverflow with the webpack-cli tag](https://stackoverflow.com/tags/webpack-cli). Please ensure that your questions
 that include your `webpack.config.js` and relevant files. This way you help others to help you.
 
 **If you have discovered a bug or have a feature suggestion, feel free to create an [issue](https://github.com/webpack/webpack-cli/issues) on Github.**
@@ -85,7 +85,7 @@ In case you are suggesting a new feature, we will match your idea with our curre
 
 ## Editor Config
 
-The [.editorconfig](https://github.com/webpack/webpack-cli/blob/main/.editorconfig) in the root should ensure consistent formatting. Please make sure you've [installed the plugin](http://editorconfig.org/#download) if your text editor needs one.
+The [.editorconfig](https://github.com/webpack/webpack-cli/blob/main/.editorconfig) in the root should ensure consistent formatting. Please make sure you've [installed the plugin](https://editorconfig.org/#download) if your text editor needs one.
 
 ## Dependencies
 
@@ -93,7 +93,7 @@ To update dependencies, import each dependency and make sure the command line bu
 
 ## Branching Model
 
-We base our branching model on [git flow](http://nvie.com/posts/a-successful-git-branching-model/). Instead of working with a `develop` base branch, we use the `main` branch. We do it to ease the workflow a bit. However, we find that adding prefixes to the branches is useful.
+We base our branching model on [git flow](https://nvie.com/posts/a-successful-git-branching-model/). Instead of working with a `develop` base branch, we use the `main` branch. We do it to ease the workflow a bit. However, we find that adding prefixes to the branches is useful.
 
 ## Naming a branch
 
@@ -140,7 +140,7 @@ In case you've got a small change in most of the cases, your pull request would 
 
 - Write tests.
 - Follow the existing coding style.
-- Write a [good commit message](http://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html)
+- Write a [good commit message](https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html)
 - For a major bugfix/feature make sure your PR has an issue and if it doesn't, please create one. This would help discussion with the community, and polishing ideas in case of a new feature.
 - Make sure your PR's description contains GitHub's special keyword references that automatically close the related issue when the PR is merged. ([More info](https://github.com/blog/1506-closing-issues-via-pull-requests))
 - When you have lot of commits in your PR, it's good practice to squash all your commits in one single commit. ([Learn how to squash here](https://davidwalsh.name/squash-commits-git))

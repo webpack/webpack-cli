@@ -93,5 +93,4 @@ const runCLI = async (args) => {
   }
 };
 
-// eslint-disable-next-line unicorn/prefer-top-level-await
 runCLI(process.argv);

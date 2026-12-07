@@ -1,6 +1,6 @@
 const path = require("node:path");
 
-/* eslint-disable no-useless-concat */
+/* eslint-disable no-useless-concat, unicorn/no-useless-concat */
 
 const filename: string = "qux" + ".bundle.js";
 

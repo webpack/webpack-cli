@@ -1,8 +1,8 @@
+import { spawn, spawnSync } from "node:child_process";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import expand from "@inquirer/expand";
-import { spawn, sync } from "cross-spawn";
 import ejs from "ejs";
 import { type NodePlopAPI } from "node-plop";
 import { type Answers } from "../types.js";
@@ -45,7 +45,8 @@ async function doesFileExists(filePath: string): Promise<boolean> {
 
 function checkIfCodeInstalled(): boolean {
   try {
-    const result = sync("code", ["--version"], { stdio: "ignore" });
+    // `code` is a `.cmd` file on Windows, which only runs in a shell
+    const result = spawnSync("code --version", { shell: true, stdio: "ignore" });
     return result.status === 0;
   } catch {
     return false;

@@ -42,7 +42,7 @@
     "@types/envinfo": "^7.8.4"
   },
   "peerDependencies": {
-    "@bomb.sh/tab": "^0.0.22",
+    "@bomb.sh/tab": "^0.0.22 || ^0.0.23",
     "js-yaml": "^4.0.0 || ^5.0.0",
     "json5": "^2.2.3",
     "toml": "^3.0.0 || ^4.0.0 || ^5.0.0",

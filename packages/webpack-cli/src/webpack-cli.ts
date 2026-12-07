@@ -92,8 +92,6 @@ interface RechoirError extends Error {
 
 type PackageManager = "pnpm" | "yarn" | "npm";
 
-type StringsKeys<T> = { [K in keyof T]: T[K] extends string ? K : never }[keyof T];
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type LogHandler = (value: any) => void;
 
@@ -213,15 +211,7 @@ interface Argv extends RecordAny {
   env: Env;
 }
 
-type CallableWebpackConfiguration<T> = (env: Env, argv: Argv) => T;
 type PotentialPromise<T> = T | Promise<T>;
-type LoadableWebpackConfiguration = PotentialPromise<
-  | Configuration
-  | MultiConfiguration
-  | CallableWebpackConfiguration<Configuration | MultiConfiguration>
-  // TODO revisit this support in future
-  | CallableWebpackConfiguration<Configuration>[]
->;
 
 interface ConfigurationsAndPaths {
   options: Configuration | MultiConfiguration;
@@ -805,11 +795,7 @@ class WebpackCLI {
       }),
     );
 
-    if (results.includes(true)) {
-      return true;
-    }
-
-    return false;
+    return results.includes(true);
   }
 
   async installPackage(
@@ -1437,6 +1423,8 @@ class WebpackCLI {
     const problems = webpackMod.cli.processArguments(args, configuration, values);
 
     if (problems) {
+      type StringsKeys<T> = { [K in keyof T]: T[K] extends string ? K : never }[keyof T];
+
       const groupBy = <K extends keyof Problem & StringsKeys<Problem>>(xs: Problem[], key: K) =>
         xs.reduce(
           (rv, problem) => {
@@ -2866,11 +2854,10 @@ class WebpackCLI {
       return;
     }
 
-    let command;
     let externalCommand: Command;
 
     try {
-      command = new LoadedCommand();
+      const command = new LoadedCommand();
       externalCommand = await command.apply(this);
     } catch (error) {
       this.logger.error(`Unable to load '${pkg}' command`);
@@ -3067,7 +3054,7 @@ class WebpackCLI {
           name = name[1].slice(2);
 
           if (name.includes("=")) {
-            [name] = name.split("=");
+            [name] = name.split("=", 1);
           }
 
           const { operands } = this.program.parseOptions(this.program.args);
@@ -3368,6 +3355,15 @@ class WebpackCLI {
       configPath: string,
       argv: Argv = { env: {} },
     ): Promise<{ options: Configuration | MultiConfiguration; path: string }> => {
+      type CallableWebpackConfiguration<T> = (env: Env, argv: Argv) => T;
+      type LoadableWebpackConfiguration = PotentialPromise<
+        | Configuration
+        | MultiConfiguration
+        | CallableWebpackConfiguration<Configuration | MultiConfiguration>
+        // TODO revisit this support in future
+        | CallableWebpackConfiguration<Configuration>[]
+      >;
+
       let options: LoadableWebpackConfiguration | undefined;
 
       const isFileURL = configPath.startsWith("file://");
@@ -3473,7 +3469,7 @@ class WebpackCLI {
                     if (tsxFailure) {
                       // Only the first line — `require` errors append a noisy
                       // "Require stack" to the message.
-                      const [tsxFailureReason] = tsxFailure.message.split("\n");
+                      const [tsxFailureReason] = tsxFailure.message.split("\n", 1);
                       this.logger.error(tsxFailureReason);
                     }
                     this.logger.error("Please install one of them");
@@ -3712,7 +3708,8 @@ class WebpackCLI {
       configPaths: ConfigurationsAndPaths["path"],
       extendsPaths: string[],
     ): Promise<Configuration> => {
-      const prevPaths = configPaths.get(config) || [];
+      const knownPaths = configPaths.get(config);
+      const prevPaths = knownPaths || [];
       // Every base, after the bases it extends itself, each one only once, so
       // a base shared by several configurations doesn't override any of them
       const bases: Configuration[] = [];
@@ -3767,8 +3764,8 @@ class WebpackCLI {
         delete resolvedConfig.extends;
       }
 
-      if (configPaths.has(config)) {
-        configPaths.set(resolvedConfig, [...prevPaths, ...loadedPaths]);
+      if (knownPaths) {
+        configPaths.set(resolvedConfig, [...knownPaths, ...loadedPaths]);
       }
 
       return resolvedConfig;
@@ -4001,7 +3998,7 @@ class WebpackCLI {
     if (typeof configuration.stats === "undefined") {
       configuration.stats = { preset: "normal" };
     } else if (typeof configuration.stats === "boolean") {
-      configuration.stats = configuration.stats ? { preset: "normal" } : { preset: "none" };
+      configuration.stats = { preset: configuration.stats ? "normal" : "none" };
     } else if (typeof configuration.stats === "string") {
       configuration.stats = { preset: configuration.stats };
     }

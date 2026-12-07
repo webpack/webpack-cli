@@ -4,7 +4,6 @@ const tests = [
   require("./missing-packages/webpack-bundle-analyzer.test"),
 ];
 
-// eslint-disable-next-line unicorn/prefer-top-level-await
 (async () => {
   let isAllPassed = true;
   const passResults = [];

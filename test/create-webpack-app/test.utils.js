@@ -4,7 +4,7 @@ const os = require("node:os");
 const path = require("node:path");
 const testUtilsPkg = require("../utils/test-utils");
 
-const nodeVersion = Number.parseInt(process.versions.node.split(".")[0], 10);
+const nodeVersion = Number.parseInt(process.versions.node.split(".", 1)[0], 10);
 
 // eslint-disable-next-line jsdoc/reject-any-type
 /** @typedef {Record<string, any>} TestOptions */

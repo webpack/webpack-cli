@@ -62,7 +62,7 @@ npx webpack-cli --help verbose
 
 ### Available Commands
 
-```
+```text
   build|bundle|b [entries...] [options]  Run webpack (default command, can be omitted).
   complete [shell]                       Generate shell completion scripts.
   configtest|t [config-path]             Validate a webpack configuration.
@@ -75,7 +75,7 @@ npx webpack-cli --help verbose
 
 ### Available Options
 
-```
+```text
 Options:
   -c, --config <pathToConfigFile...>     Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
   --config-name <name...>                Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.

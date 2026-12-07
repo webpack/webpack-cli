@@ -12,9 +12,7 @@ const processWith = (result) => () => {
   // eslint-disable-next-line unicorn/prefer-event-target -- Child processes are event emitters
   const child = new EventEmitter();
 
-  process.nextTick(() =>
-    result instanceof Error ? child.emit("error", result) : child.emit("close", result),
-  );
+  process.nextTick(() => child.emit(result instanceof Error ? "error" : "close", result));
 
   return child;
 };

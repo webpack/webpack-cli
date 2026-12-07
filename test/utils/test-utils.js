@@ -346,7 +346,9 @@ const readFile = (path, options = {}) =>
     fs.readFile(path, options, (err, stats) => {
       if (err) {
         reject(err);
+        return;
       }
+
       resolve(stats);
     });
   });
@@ -356,7 +358,9 @@ const readdir = (path) =>
     fs.readdir(path, (err, stats) => {
       if (err) {
         reject(err);
+        return;
       }
+
       resolve(stats);
     });
   });

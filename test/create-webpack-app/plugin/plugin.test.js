@@ -7,12 +7,11 @@ const { createPathDependentUtils } = require("../test.utils");
 jest.setTimeout(480000);
 
 const webpackCliUtils = createPathDependentUtils("webpack-cli");
-const createWebpackAppUtils = createPathDependentUtils("create-webpack-app");
-const { runPromptWithAnswers } = createWebpackAppUtils;
+const { runPromptWithAnswers } = createPathDependentUtils("create-webpack-app");
 const { run } = webpackCliUtils;
 
-const ENTER = "\u000D";
-const DOWN = "\u001B\u005B\u0042";
+const ENTER = "\r";
+const DOWN = "\u001B[B";
 
 const firstPrompt = "? Plugin name";
 const dataForTests = (rootAssetsPath) => ({
