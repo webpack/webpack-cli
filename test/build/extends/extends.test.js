@@ -1,10 +1,34 @@
 "use strict";
 
+const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { cleanStderr, run } = require("../../utils/test-utils");
 
+const linkedCommonConfig = path.resolve(
+  __dirname,
+  "./symlink-extends/linked-common.webpack.config.js",
+);
+
+const createSymlink = () => {
+  try {
+    fs.rmSync(linkedCommonConfig, { force: true });
+    fs.symlinkSync("./common.webpack.config.js", linkedCommonConfig);
+
+    return true;
+  } catch {
+    // Creating symlinks requires extra permissions on Windows
+    return false;
+  }
+};
+
+const describeWithSymlink = createSymlink() ? describe : describe.skip;
+
 describe("extends property", () => {
+  afterAll(() => {
+    fs.rmSync(linkedCommonConfig, { force: true });
+  });
+
   it("extends a provided webpack config correctly", async () => {
     const { exitCode, stderr, stdout } = await run(path.resolve(__dirname, "./simple-case"));
 
@@ -222,5 +246,49 @@ describe("extends property", () => {
     expect(cleanStderr(stderr)).toBeFalsy();
     expect(stdout).toContain('web devServer: {"host":"127.0.0.1","port":9001}');
     expect(stdout).toContain('admin devServer: {"host":"127.0.0.1","port":9002}');
+    // `plugins` of the shared base aren't mutated
+    expect(stdout).toContain("web CLI plugins: 1");
+    expect(stdout).toContain("admin CLI plugins: 1");
+  });
+
+  describeWithSymlink("with symlinks", () => {
+    it("should apply a base reached through a symlink only once", async () => {
+      const { exitCode, stderr, stdout } = await run(path.resolve(__dirname, "./symlink-extends"));
+
+      expect(exitCode).toBe(0);
+      expect(cleanStderr(stderr)).toBeFalsy();
+      expect(stdout).toContain('symlink devServer: {"host":"127.0.0.1","port":9000}');
+      expect(stdout).toContain('symlink extensions: [".ts"');
+      expect(stdout).toContain("symlink plugins: 1");
+    });
+  });
+
+  it("should apply ESM configs extended by `file:` URLs with different queries", async () => {
+    const { exitCode, stderr, stdout } = await run(path.resolve(__dirname, "./query-extends"));
+
+    expect(exitCode).toBe(0);
+    expect(cleanStderr(stderr)).toBeFalsy();
+    expect(stdout).toContain('query devServer: {"host":"127.0.0.1","port":9000}');
+    expect(stdout).toContain('query extensions: [".ts"');
+    expect(stdout).toContain("query plugins: 1");
+  });
+
+  it("should apply every config of an extended array", async () => {
+    const { exitCode, stderr, stdout } = await run(path.resolve(__dirname, "./array-extends"));
+
+    expect(exitCode).toBe(0);
+    expect(cleanStderr(stderr)).toBeFalsy();
+    expect(stdout).toContain('array devServer: {"host":"127.0.0.1","port":9000}');
+    expect(stdout).toContain('array extensions: [".ts"');
+    expect(stdout).toContain("array plugins: 1");
+  });
+
+  it("should work with empty extends", async () => {
+    const { exitCode, stderr, stdout } = await run(path.resolve(__dirname, "./empty-extends"));
+
+    expect(exitCode).toBe(0);
+    expect(cleanStderr(stderr)).toBeFalsy();
+    expect(stdout).toContain('empty devServer: {"host":"127.0.0.1","port":9000}');
+    expect(stdout).toContain("empty plugins: 1");
   });
 });

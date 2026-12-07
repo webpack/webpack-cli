@@ -12,6 +12,9 @@ class PrintDevServerPlugin {
       console.log(
         `${compiler.options.name} plugins: ${compiler.options.plugins.filter((plugin) => plugin instanceof PrintDevServerPlugin).length}`,
       );
+      console.log(
+        `${compiler.options.name} CLI plugins: ${compiler.options.plugins.filter((plugin) => plugin && plugin.constructor.name === "CLIPlugin").length}`,
+      );
     });
   }
 }

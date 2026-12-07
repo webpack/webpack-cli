@@ -16,5 +16,6 @@ module.exports = {
   mode: "development",
   devtool: false,
   stats: "normal",
-  plugins: [new DevServerOptionsPlugin()],
+  // Not every plugin is an object
+  plugins: [new DevServerOptionsPlugin(), function functionPlugin() {}, false],
 };
