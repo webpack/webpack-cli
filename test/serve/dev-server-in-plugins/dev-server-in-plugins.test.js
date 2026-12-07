@@ -99,6 +99,7 @@ describe("dev server in plugins", () => {
 
     it("should not serve a compiler with a dev server in plugins by another dev server", async () => {
       const responses = {};
+      let requestError;
 
       await runWatch(
         __dirname,
@@ -125,21 +126,27 @@ describe("dev server in plugins", () => {
 
               isRequested = true;
 
-              for (const url of [
-                `http://127.0.0.1:${port}/a.js`,
-                `http://127.0.0.1:${port}/b.js`,
-                `http://127.0.0.1:${port2}/a.js`,
-                `http://127.0.0.1:${port2}/b.js`,
-              ]) {
-                responses[url] = (await fetch(url)).status;
+              try {
+                for (const url of [
+                  `http://127.0.0.1:${port}/a.js`,
+                  `http://127.0.0.1:${port}/b.js`,
+                  `http://127.0.0.1:${port2}/a.js`,
+                  `http://127.0.0.1:${port2}/b.js`,
+                ]) {
+                  responses[url] = (await fetch(url)).status;
+                }
+              } catch (error) {
+                requestError = error;
+              } finally {
+                // The dev server keeps running until it is killed
+                processKill(childProcess);
               }
-
-              processKill(childProcess);
             });
           },
         },
       );
 
+      expect(requestError).toBeUndefined();
       expect(responses).toEqual({
         [`http://127.0.0.1:${port}/a.js`]: 200,
         [`http://127.0.0.1:${port}/b.js`]: 404,

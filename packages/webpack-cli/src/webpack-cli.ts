@@ -3682,9 +3682,30 @@ class WebpackCLI {
 
     const toExtendsPaths = (value: string | string[]): string[] =>
       typeof value === "string" ? [value] : value;
-    // One file can be spelled in several ways, so compare files instead of spellings
-    const toConfigIdentity = (configPath: string): string =>
-      configPath.startsWith("file://") ? fileURLToPath(configPath) : path.resolve(configPath);
+    // One file can be spelled in several ways, e.g. a relative path, an absolute path,
+    // a `file:` URL or a symlink, so compare files instead of spellings
+    const toConfigIdentity = (configPath: string): string => {
+      let filePath: string;
+      let suffix = "";
+
+      if (configPath.startsWith("file://")) {
+        const url = new URL(configPath);
+
+        filePath = fileURLToPath(url);
+        // `import()` loads a separate module for every query and fragment
+        suffix = `${url.search}${url.hash}`;
+      } else {
+        filePath = path.resolve(configPath);
+      }
+
+      try {
+        filePath = fs.realpathSync(filePath);
+      } catch {
+        // Keep the resolved path, loading reports a missing file
+      }
+
+      return `${filePath}${suffix}`;
+    };
 
     // Loaded configurations are cached by Node.js and can be extended by other ones,
     // so they are never mutated here.
