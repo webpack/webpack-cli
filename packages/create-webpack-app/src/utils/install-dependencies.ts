@@ -3,10 +3,10 @@ import {
   type SpawnOptionsWithStdioTuple,
   type StdioNull,
   type StdioPipe,
+  spawn,
 } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn } from "cross-spawn";
 import { type NodePlopAPI } from "node-plop";
 
 export default async function installDependencies(plop: NodePlopAPI) {
@@ -38,11 +38,13 @@ export default async function installDependencies(plop: NodePlopAPI) {
         yarn: ["add", "-D"],
         pnpm: ["install", "--save-dev"],
       };
-      const npmInstallPackages: ChildProcess = spawn(
-        `${packageManager}`,
-        [...installOptions[packageManager], ...packages],
-        options,
-      );
+      const args = [...installOptions[packageManager], ...packages];
+      // Package managers are `.cmd` files on Windows, which only run in a shell. Arguments are
+      // known options and package names, which a shell doesn't change.
+      const npmInstallPackages: ChildProcess =
+        process.platform === "win32"
+          ? spawn([packageManager, ...args].join(" "), { ...options, shell: true })
+          : spawn(packageManager, args, options);
       npmInstallPackages.stdout?.on("data", (data) => {
         console.log(data.toString());
       });
