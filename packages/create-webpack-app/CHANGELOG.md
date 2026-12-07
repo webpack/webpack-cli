@@ -1,5 +1,11 @@
 # Change Log
 
+## 2.2.2
+
+### Patch Changes
+
+- chore: update dependencies, allow `@bomb.sh/tab@0.0.23`, replace the `cross-spawn` dependency of `create-webpack-app` with Node.js built-ins (by [@alexander-akait](https://github.com/alexander-akait) in [#4915](https://github.com/webpack/webpack-cli/pull/4915))
+
 ## 2.2.1
 
 ### Patch Changes
