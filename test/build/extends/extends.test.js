@@ -246,6 +246,9 @@ describe("extends property", () => {
     expect(cleanStderr(stderr)).toBeFalsy();
     expect(stdout).toContain('web devServer: {"host":"127.0.0.1","port":9001}');
     expect(stdout).toContain('admin devServer: {"host":"127.0.0.1","port":9002}');
+    // `plugins` of the shared base aren't mutated
+    expect(stdout).toContain("web CLI plugins: 1");
+    expect(stdout).toContain("admin CLI plugins: 1");
   });
 
   describeWithSymlink("with symlinks", () => {
