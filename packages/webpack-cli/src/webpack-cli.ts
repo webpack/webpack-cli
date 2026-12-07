@@ -2567,10 +2567,6 @@ class WebpackCLI {
             },
           );
 
-          if (!compiler) {
-            return;
-          }
-
           // Closing the compiler stops dev servers, failures keep the exit code
           this.#setupGracefulShutdown(compiler, true);
 

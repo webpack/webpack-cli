@@ -269,4 +269,23 @@ describe("extends property", () => {
     expect(stdout).toContain('query extensions: [".ts"');
     expect(stdout).toContain("query plugins: 1");
   });
+
+  it("should apply every config of an extended array", async () => {
+    const { exitCode, stderr, stdout } = await run(path.resolve(__dirname, "./array-extends"));
+
+    expect(exitCode).toBe(0);
+    expect(cleanStderr(stderr)).toBeFalsy();
+    expect(stdout).toContain('array devServer: {"host":"127.0.0.1","port":9000}');
+    expect(stdout).toContain('array extensions: [".ts"');
+    expect(stdout).toContain("array plugins: 1");
+  });
+
+  it("should work with empty extends", async () => {
+    const { exitCode, stderr, stdout } = await run(path.resolve(__dirname, "./empty-extends"));
+
+    expect(exitCode).toBe(0);
+    expect(cleanStderr(stderr)).toBeFalsy();
+    expect(stdout).toContain('empty devServer: {"host":"127.0.0.1","port":9000}');
+    expect(stdout).toContain("empty plugins: 1");
+  });
 });

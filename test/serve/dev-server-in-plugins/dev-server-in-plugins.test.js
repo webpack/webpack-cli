@@ -38,6 +38,18 @@ describe("dev server in plugins", () => {
       expect(stderr).not.toContain("On Your Network");
     });
 
+    it("should not start another dev server when an ESM config has one in plugins", async () => {
+      const { stderr } = await runWatch(
+        __dirname,
+        ["serve", "--config", "plugin.config.mjs", "--env", `port=${port}`],
+        stdKillOptions,
+      );
+
+      expect(stderr.match(/Project is running at/g)).toHaveLength(1);
+      expect(stderr).toContain(`Loopback: http://127.0.0.1:${port}/`);
+      expect(stderr).not.toContain("On Your Network");
+    });
+
     it("should fail when dev server options can't be applied to a dev server in plugins", async () => {
       const { exitCode, stderr } = await runWatch(
         __dirname,
