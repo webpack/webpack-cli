@@ -1,5 +1,13 @@
 # Change Log
 
+## 7.3.3
+
+### Patch Changes
+
+- fix: track the config path of every configuration exported as an array from a file passed with `--config`, so `configtest` validates the file, the filesystem cache depends on it and `--merge` keeps it (by [@alexander-akait](https://github.com/alexander-akait) in [#4916](https://github.com/webpack/webpack-cli/pull/4916))
+
+- fix: keep the failure exit code when `webpack watch` is stopped by a signal or by the end of `stdin`, and close the compiler when `stdin` ends with `--watch-options-stdin`, so shutdown hooks run and the filesystem cache is saved (by [@alexander-akait](https://github.com/alexander-akait) in [#4916](https://github.com/webpack/webpack-cli/pull/4916))
+
 ## 7.3.2
 
 ### Patch Changes
