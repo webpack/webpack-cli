@@ -3600,11 +3600,15 @@ class WebpackCLI {
           if (this.isMultipleConfiguration(loadedConfig.options)) {
             for (const item of loadedConfig.options) {
               (config.options as Configuration[]).push(item);
-              config.path.set(item, [loadedConfig.path]);
+              // The same object can be exported by several files, so keep every path
+              config.path.set(item, [...(config.path.get(item) || []), loadedConfig.path]);
             }
           } else {
             (config.options as Configuration[]).push(loadedConfig.options);
-            config.path.set(loadedConfig.options, [loadedConfig.path]);
+            config.path.set(loadedConfig.options, [
+              ...(config.path.get(loadedConfig.options) || []),
+              loadedConfig.path,
+            ]);
           }
         }
       }

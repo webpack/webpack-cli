@@ -27,6 +27,21 @@ describe("config paths of configuration files exporting an array", () => {
     expect(stdout).toContain("config paths for second: [multi.config.js]");
   });
 
+  it("should keep every config path of a configuration exported by several files", async () => {
+    const { exitCode, stderr, stdout } = await run(__dirname, [
+      "--config",
+      "./shared-object.config.js",
+      "--config",
+      "./shared-array.config.js",
+    ]);
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toBeFalsy();
+    expect(stdout).toContain(
+      "config paths for shared: [shared-object.config.js, shared-array.config.js",
+    );
+  });
+
   it("should keep every config path with '--merge'", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, [
       "--config",
