@@ -3586,18 +3586,29 @@ class WebpackCLI {
 
       if (loadedConfigs.length === 1) {
         config.options = loadedConfigs[0].options;
-        config.path.set(loadedConfigs[0].options, [loadedConfigs[0].path]);
+
+        if (this.isMultipleConfiguration(config.options)) {
+          for (const item of config.options) {
+            config.path.set(item, [loadedConfigs[0].path]);
+          }
+        } else {
+          config.path.set(config.options, [loadedConfigs[0].path]);
+        }
       } else {
         config.options = [];
         for (const loadedConfig of loadedConfigs) {
           if (this.isMultipleConfiguration(loadedConfig.options)) {
             for (const item of loadedConfig.options) {
               (config.options as Configuration[]).push(item);
-              config.path.set(options, [loadedConfig.path]);
+              // The same object can be exported by several files, so keep every path
+              config.path.set(item, [...(config.path.get(item) || []), loadedConfig.path]);
             }
           } else {
             (config.options as Configuration[]).push(loadedConfig.options);
-            config.path.set(loadedConfig.options, [loadedConfig.path]);
+            config.path.set(loadedConfig.options, [
+              ...(config.path.get(loadedConfig.options) || []),
+              loadedConfig.path,
+            ]);
           }
         }
       }
@@ -4302,11 +4313,14 @@ class WebpackCLI {
       );
 
     if (needGracefulShutdown(compiler)) {
-      this.#setupGracefulShutdown(compiler);
+      // Failed builds keep their exit code when the process is stopped
+      this.#setupGracefulShutdown(compiler, true);
 
       if (this.#needWatchStdin(compiler)) {
         process.stdin.on("end", () => {
-          process.exit(0);
+          compiler.close(() => {
+            process.exit();
+          });
         });
         process.stdin.resume();
       }
