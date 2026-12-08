@@ -11,6 +11,15 @@ describe("'configtest' command with the configuration path option", () => {
     expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
   });
 
+  it("should validate a configuration file exporting an array", async () => {
+    const { exitCode, stderr, stdout } = await run(__dirname, ["configtest", "./multi.config.js"]);
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toBeFalsy();
+    expect(stdout).toContain("Validating: ./multi.config.js");
+    expect(stdout).toContain("No validation errors found.");
+  });
+
   it("should throw validation error", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["configtest", "./error.config.js"]);
 

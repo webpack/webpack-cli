@@ -1,0 +1,57 @@
+"use strict";
+
+const { run } = require("../../utils/test-utils");
+
+describe("config paths of configuration files exporting an array", () => {
+  it("should track the config path of every configuration with one '--config'", async () => {
+    const { exitCode, stderr, stdout } = await run(__dirname, ["--config", "./multi.config.js"]);
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toBeFalsy();
+    expect(stdout).toContain("config paths for first: [multi.config.js]");
+    expect(stdout).toContain("config paths for second: [multi.config.js]");
+  });
+
+  it("should track the config path of every configuration with multiple '--config'", async () => {
+    const { exitCode, stderr, stdout } = await run(__dirname, [
+      "--config",
+      "./single.config.js",
+      "--config",
+      "./multi.config.js",
+    ]);
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toBeFalsy();
+    expect(stdout).toContain("config paths for single: [single.config.js]");
+    expect(stdout).toContain("config paths for first: [multi.config.js]");
+    expect(stdout).toContain("config paths for second: [multi.config.js]");
+  });
+
+  it("should keep every config path with '--merge'", async () => {
+    const { exitCode, stderr, stdout } = await run(__dirname, [
+      "--config",
+      "./single.config.js",
+      "--config",
+      "./multi.config.js",
+      "--merge",
+    ]);
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toBeFalsy();
+    expect(stdout).toContain(
+      "config paths for second: [single.config.js, multi.config.js, multi.config.js]",
+    );
+  });
+
+  it("should keep every config path with '--merge' and one '--config'", async () => {
+    const { exitCode, stderr, stdout } = await run(__dirname, [
+      "--config",
+      "./multi.config.js",
+      "--merge",
+    ]);
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toBeFalsy();
+    expect(stdout).toContain("config paths for second: [multi.config.js, multi.config.js]");
+  });
+});

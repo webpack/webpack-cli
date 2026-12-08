@@ -3586,14 +3586,21 @@ class WebpackCLI {
 
       if (loadedConfigs.length === 1) {
         config.options = loadedConfigs[0].options;
-        config.path.set(loadedConfigs[0].options, [loadedConfigs[0].path]);
+
+        if (this.isMultipleConfiguration(config.options)) {
+          for (const item of config.options) {
+            config.path.set(item, [loadedConfigs[0].path]);
+          }
+        } else {
+          config.path.set(config.options, [loadedConfigs[0].path]);
+        }
       } else {
         config.options = [];
         for (const loadedConfig of loadedConfigs) {
           if (this.isMultipleConfiguration(loadedConfig.options)) {
             for (const item of loadedConfig.options) {
               (config.options as Configuration[]).push(item);
-              config.path.set(options, [loadedConfig.path]);
+              config.path.set(item, [loadedConfig.path]);
             }
           } else {
             (config.options as Configuration[]).push(loadedConfig.options);
@@ -4302,11 +4309,22 @@ class WebpackCLI {
       );
 
     if (needGracefulShutdown(compiler)) {
-      this.#setupGracefulShutdown(compiler);
+      // Failed builds keep their exit code when the process is stopped
+      this.#setupGracefulShutdown(compiler, true);
 
       if (this.#needWatchStdin(compiler)) {
+        let isClosing = false;
+
         process.stdin.on("end", () => {
-          process.exit(0);
+          if (isClosing) {
+            return;
+          }
+
+          isClosing = true;
+
+          compiler.close(() => {
+            process.exit();
+          });
         });
         process.stdin.resume();
       }
