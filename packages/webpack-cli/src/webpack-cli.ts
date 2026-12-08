@@ -4317,15 +4317,7 @@ class WebpackCLI {
       this.#setupGracefulShutdown(compiler, true);
 
       if (this.#needWatchStdin(compiler)) {
-        let isClosing = false;
-
         process.stdin.on("end", () => {
-          if (isClosing) {
-            return;
-          }
-
-          isClosing = true;
-
           compiler.close(() => {
             process.exit();
           });
