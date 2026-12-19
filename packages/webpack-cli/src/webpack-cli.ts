@@ -3690,12 +3690,16 @@ class WebpackCLI {
     // configuration in a subdirectory finds its own bases, not the ones next to the
     // working directory
     const toExtendsSpecifier = (extendsPath: string, declaringPath?: string): string => {
-      if (
-        typeof declaringPath === "undefined" ||
-        declaringPath.startsWith("file://") ||
-        !(extendsPath.startsWith("./") || extendsPath.startsWith("../"))
-      ) {
+      if (typeof declaringPath === "undefined" || !/^\.{1,2}[\\/]/.test(extendsPath)) {
         return extendsPath;
+      }
+
+      if (declaringPath.startsWith("file://")) {
+        const url = new URL(declaringPath);
+        url.search = "";
+        url.hash = "";
+
+        return path.resolve(path.dirname(fileURLToPath(url)), extendsPath);
       }
 
       return path.resolve(path.dirname(declaringPath), extendsPath);
