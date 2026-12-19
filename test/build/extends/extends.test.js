@@ -40,6 +40,32 @@ describe("extends property", () => {
     expect(stdout).toContain("mode: 'development'");
   });
 
+  it("extends a config file next to a configuration loaded through a file: URL", async () => {
+    const fixture = path.resolve(__dirname, "./config-in-subdirectory");
+    const { exitCode, stderr, stdout } = await run(fixture, [
+      "--config",
+      pathToFileURL(path.resolve(fixture, "./configs/derived.webpack.config.js")).href,
+    ]);
+
+    expect(exitCode).toBe(0);
+    expect(cleanStderr(stderr)).toBeFalsy();
+    expect(stdout).toContain("base.webpack.config.js");
+    expect(stdout).toContain("derived.webpack.config.js");
+  });
+
+  it("extends a config file from the directory of the config that declares it", async () => {
+    const { exitCode, stderr, stdout } = await run(
+      path.resolve(__dirname, "./config-in-subdirectory"),
+      ["--config", "./configs/derived.webpack.config.js"],
+    );
+
+    expect(exitCode).toBe(0);
+    expect(cleanStderr(stderr)).toBeFalsy();
+    expect(stdout).toContain("base.webpack.config.js");
+    expect(stdout).toContain("derived.webpack.config.js");
+    expect(stdout).toContain("name: 'base_config'");
+  });
+
   it("extends a provided webpack config correctly using file protocol", async () => {
     const { exitCode, stderr, stdout } = await run(path.resolve(__dirname, "./file-protocol"));
 

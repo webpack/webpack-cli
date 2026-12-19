@@ -3683,6 +3683,27 @@ class WebpackCLI {
 
     const toExtendsPaths = (value: string | string[]): string[] =>
       typeof value === "string" ? [value] : value;
+    // The file a configuration was loaded from, when it came from one
+    const declaringPathOf = (configuration: Configuration): string | undefined =>
+      config.path.get(configuration)?.[0];
+    // A relative `extends` is resolved from the configuration that declares it, so a
+    // configuration in a subdirectory finds its own bases, not the ones next to the
+    // working directory
+    const toExtendsSpecifier = (extendsPath: string, declaringPath?: string): string => {
+      if (typeof declaringPath === "undefined" || !/^\.{1,2}[\\/]/.test(extendsPath)) {
+        return extendsPath;
+      }
+
+      if (declaringPath.startsWith("file://")) {
+        const url = new URL(declaringPath);
+        url.search = "";
+        url.hash = "";
+
+        return path.resolve(path.dirname(fileURLToPath(url)), extendsPath);
+      }
+
+      return path.resolve(path.dirname(declaringPath), extendsPath);
+    };
     // One file can be spelled in several ways, e.g. a relative path, an absolute path,
     // a `file:` URL or a symlink, so compare files instead of spellings
     const configIdentities = new Map<string, string>();
@@ -3718,6 +3739,7 @@ class WebpackCLI {
       config: Configuration,
       configPaths: ConfigurationsAndPaths["path"],
       extendsPaths: string[],
+      declaringPath?: string,
     ): Promise<Configuration> => {
       const knownPaths = configPaths.get(config);
       const prevPaths = knownPaths || [];
@@ -3752,7 +3774,12 @@ class WebpackCLI {
             const { extends: nestedExtends, ...base } = item;
 
             if (nestedExtends) {
-              await collectBases(toExtendsPaths(nestedExtends), [...chain, identity]);
+              await collectBases(
+                toExtendsPaths(nestedExtends).map((extendsPath) =>
+                  toExtendsSpecifier(extendsPath, loadedPath),
+                ),
+                [...chain, identity],
+              );
             }
 
             bases.push(base);
@@ -3762,7 +3789,10 @@ class WebpackCLI {
         }
       };
 
-      await collectBases(extendsPaths, prevPaths.map(toConfigIdentity));
+      await collectBases(
+        extendsPaths.map((extendsPath) => toExtendsSpecifier(extendsPath, declaringPath)),
+        prevPaths.map(toConfigIdentity),
+      );
 
       // Each `extends` is resolved here
       const { extends: _extends, ...ownOptions } = config;
@@ -3812,6 +3842,7 @@ class WebpackCLI {
                 options,
                 config.path,
                 typeof options.extends === "string" ? [options.extends] : options.extends,
+                declaringPathOf(options),
               );
             }
             return options;
@@ -3825,6 +3856,7 @@ class WebpackCLI {
         typeof config.options.extends === "string"
           ? [config.options.extends]
           : config.options.extends,
+        declaringPathOf(config.options),
       );
     }
 
