@@ -3368,6 +3368,29 @@ class WebpackCLI {
 
       const isFileURL = configPath.startsWith("file://");
 
+      // A directory is not a configuration file. Without this check the path falls through to
+      // `require()`, which resolves `<directory>/index.js` and runs it, so a mistyped `--config`
+      // silently builds with an empty configuration.
+      const resolvedConfigPath = isFileURL ? fileURLToPath(configPath) : path.resolve(configPath);
+      let configPathIsDirectory = false;
+
+      try {
+        configPathIsDirectory = fs.statSync(resolvedConfigPath).isDirectory();
+      } catch {
+        // Missing paths are reported by the loaders below, with their own error.
+      }
+
+      if (configPathIsDirectory) {
+        this.logger.error(`Failed to load '${configPath}' config`);
+        this.logger.error(
+          `The path is a directory, not a configuration file. Pass the configuration file itself, e.g. '${path.join(
+            resolvedConfigPath,
+            "webpack.config.js",
+          )}'.`,
+        );
+        process.exit(2);
+      }
+
       try {
         const ext = path.extname(configPath).toLowerCase();
         const dataFormatLoader = DATA_FORMAT_LOADERS[ext];
