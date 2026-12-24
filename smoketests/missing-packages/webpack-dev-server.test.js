@@ -1,4 +1,4 @@
-import { runTest, runTestStdout } from "../helpers.mjs";
+import { runTest, runTestStdout } from "../helpers.js";
 
 const webpackDevServerTest = () => {
   const packageName = "webpack-dev-server";

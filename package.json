@@ -40,7 +40,7 @@
     "pretest": "npm run build && npm run lint",
     "test": "npm run test:base",
     "test:base": "node ./scripts/test.js",
-    "test:smoketests": "npm run test:base -- --coverage smoketests/index.mjs",
+    "test:smoketests": "npm run test:base -- --coverage smoketests/index.js",
     "test:coverage": "npm run test:base -- --coverage",
     "update:docs": "node ./scripts/update-docs",
     "version": "changeset version && node ./scripts/sync-changelogs.js",

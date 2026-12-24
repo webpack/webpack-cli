@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { runTest, runTestStdout } from "../helpers.mjs";
+import { runTest, runTestStdout } from "../helpers.js";
 
 const __dirname = import.meta.dirname;
 

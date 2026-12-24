@@ -31,7 +31,23 @@ export default defineConfig([
     },
   },
   {
-    files: ["./test/**/*.{js,mjs,ts}", "./smoketests/**/*.mjs"],
+    // ES modules without `"type": "module"` in `package.json`, Node.js detects them by the syntax
+    files: [
+      "./smoketests/**/*.js",
+      "./test/api/{CLI,capitalizeFirstLetter,create-compiler,get-default-package-manager}.test.js",
+      "./test/api/{install-package,is-package-installed,levenshtein}.test.js",
+      "./test/build/env/{array,object}/*.test.js",
+      "./test/build/import-local/*.test.js",
+      "./test/create-webpack-app/init/generators.test.js",
+    ],
+    extends: [configs["node-recommended-module"]],
+    rules: {
+      "no-console": "off",
+      "n/no-process-exit": "off",
+    },
+  },
+  {
+    files: ["./test/**/*.{js,mjs,ts}", "./smoketests/**/*.js"],
     rules: {
       // Fixtures and tests are never published and use features of the versions they test
       camelcase: "off",

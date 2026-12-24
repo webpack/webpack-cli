@@ -1,4 +1,4 @@
-import { runTest } from "../helpers.mjs";
+import { runTest } from "../helpers.js";
 
 const webpackBundleAnalyzerTest = () => {
   const packageName = "webpack-bundle-analyzer";

@@ -1,6 +1,6 @@
-import * as webpackBundleAnalyzer from "./missing-packages/webpack-bundle-analyzer.test.mjs";
-import * as webpackDevServer from "./missing-packages/webpack-dev-server.test.mjs";
-import * as webpack from "./missing-packages/webpack.test.mjs";
+import * as webpackBundleAnalyzer from "./missing-packages/webpack-bundle-analyzer.test.js";
+import * as webpackDevServer from "./missing-packages/webpack-dev-server.test.js";
+import * as webpack from "./missing-packages/webpack.test.js";
 
 const tests = [webpackDevServer, webpack, webpackBundleAnalyzer];
 
