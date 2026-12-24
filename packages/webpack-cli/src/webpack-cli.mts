@@ -3887,7 +3887,7 @@ class WebpackCLI {
       process.exit(2);
     }
 
-    const { default: CLIPlugin } = await import("./plugins/cli-plugin.js");
+    const { default: CLIPlugin } = await import("./plugins/cli-plugin.mjs");
 
     // `getArguments()` already returns a name-keyed map of exactly the argument
     // metadata `processArguments` consumes, so use it directly (cached) instead

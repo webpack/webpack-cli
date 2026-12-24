@@ -2,7 +2,7 @@ module.exports = {
   testEnvironment: "node",
   coverageProvider: "v8",
   collectCoverage: false,
-  collectCoverageFrom: ["packages/*/src/**/*.ts"],
+  collectCoverageFrom: ["packages/*/src/**/*.{ts,mts}"],
   coverageDirectory: ".jest_coverage",
   coverageReporters: ["json"],
   transform: {

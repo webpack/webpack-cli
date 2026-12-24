@@ -1,20 +1,25 @@
 #!/usr/bin/env node
 
-import fs from "node:fs";
-import module from "node:module";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
+"use strict";
+
+// This file is CommonJS and `package.json` has no `"type": "module"`, because the bin of `webpack`
+// passes a path to `import()` for ECMAScript modules, which fails on Windows
+
+const fs = require("node:fs");
+const nodeModule = require("node:module");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 
 // Other runtimes, e.g. Bun, can lack the compile cache
-if (module.enableCompileCache) {
+if (nodeModule.enableCompileCache) {
   try {
-    const { status, directory } = module.enableCompileCache();
+    const { status, directory } = nodeModule.enableCompileCache();
 
     // Minimizer workers and other child processes start without the cache;
     // the variable Node reads at startup hands them the same directory. Only a
     // fresh start returns the base directory, which children tag by version.
     if (
-      status === module.constants.compileCacheStatus.ENABLED &&
+      status === nodeModule.constants.compileCacheStatus.ENABLED &&
       process.env.NODE_COMPILE_CACHE === undefined
     ) {
       process.env.NODE_COMPILE_CACHE = directory;
@@ -45,27 +50,27 @@ const findLocalCLI = () => {
   let localFile;
 
   try {
-    localFile = module.createRequire(path.join(cwd, "noop.js")).resolve("webpack-cli/bin/cli.js");
+    localFile = nodeModule
+      .createRequire(path.join(cwd, "noop.js"))
+      .resolve("webpack-cli/bin/cli.js");
   } catch {
     return undefined;
   }
 
   const localNodeModules = path.join(process.cwd(), "node_modules");
   const isInLocalNodeModules =
-    !path.relative(localNodeModules, import.meta.filename).startsWith("..") &&
+    !path.relative(localNodeModules, __filename).startsWith("..") &&
     // On Windows, `path.relative()` returns the second path when the paths are on different drives
-    path.parse(localNodeModules).root === path.parse(import.meta.filename).root;
+    path.parse(localNodeModules).root === path.parse(__filename).root;
 
   // `path.relative()` because the case of the file name is inconsistent on Windows
-  if (isInLocalNodeModules || path.relative(localFile, import.meta.filename) === "") {
+  if (isInLocalNodeModules || path.relative(localFile, __filename) === "") {
     return undefined;
   }
 
   return localFile;
 };
 
-// An older global `webpack-cli` loads this file using `require()`, which doesn't support top-level
-// `await`, so it can't be used here and in the modules which are loaded statically.
 const runCLI = async (args) => {
   // Prefer the local installation of `webpack-cli` when one exists. Look for it
   // before loading the (heavier) CLI implementation: a delegated run then never
@@ -80,7 +85,7 @@ const runCLI = async (args) => {
 
   process.title = "webpack";
 
-  const { default: WebpackCLI } = await import("../lib/webpack-cli.js");
+  const { default: WebpackCLI } = await import("../lib/webpack-cli.mjs");
   const cli = new WebpackCLI();
 
   try {
@@ -91,5 +96,4 @@ const runCLI = async (args) => {
   }
 };
 
-// eslint-disable-next-line unicorn/prefer-top-level-await -- see above
 runCLI(process.argv);

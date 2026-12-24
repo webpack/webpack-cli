@@ -4,7 +4,7 @@ let distance;
 
 describe("distance", () => {
   beforeAll(async () => {
-    ({ distance } = await import("../../packages/webpack-cli/lib/webpack-cli"));
+    ({ distance } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
   });
 
   it("should return 0 for equal strings", () => {
