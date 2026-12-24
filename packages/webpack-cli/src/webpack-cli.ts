@@ -2444,9 +2444,23 @@ class WebpackCLI {
           Array.isArray(plugins) ? plugins.filter(isDevServerPlugin) : [];
         let rawMultiCompilerPlugins: unknown;
 
+        const callback = await this.#createWebpackCallback(webpackCLIOptions);
+        let preparedCompiler: Compiler | MultiCompiler | undefined;
         const compiler = await this.createCompiler(
           webpackCLIOptions,
-          await this.#createWebpackCallback(webpackCLIOptions),
+          (error, stats) => {
+            // Run `shutdown` hooks when a dev server fails to start, e.g. a port is in use
+            if (error && preparedCompiler) {
+              this.logger.error(error);
+              process.exitCode = 2;
+              preparedCompiler.close(() => {
+                process.exit();
+              });
+              return;
+            }
+
+            (callback as (error: Error | null, stats?: Stats | MultiStats) => void)(error, stats);
+          },
           (configOptions) => {
             const isMultiConfiguration = this.isMultipleConfiguration(configOptions);
 
@@ -2460,6 +2474,8 @@ class WebpackCLI {
           // Dev server options are read from the created compiler, so options set by plugins
           // are respected, it runs before the compilation starts
           async (compiler) => {
+            preparedCompiler = compiler;
+
             const compilers = this.isMultipleCompiler(compiler) ? compiler.compilers : [compiler];
             const userMultiCompilerServers = getDevServerPlugins(rawMultiCompilerPlugins);
             // A compiler which already has a dev server in `plugins` is served by it, adding

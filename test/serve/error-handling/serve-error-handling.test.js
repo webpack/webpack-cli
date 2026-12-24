@@ -180,12 +180,10 @@ describe("serve error handling", () => {
     });
 
     try {
-      const { exitCode, stderr } = await run(__dirname, [
+      const { exitCode, stderr, stdout } = await run(__dirname, [
         "serve",
         "--config",
-        "recover.config.js",
-        "--env",
-        `entry=${path.resolve(__dirname, "src/index.js")}`,
+        "shutdown.config.js",
         "--host",
         "127.0.0.1",
         "--port",
@@ -194,6 +192,7 @@ describe("serve error handling", () => {
 
       expect(exitCode).toBe(2);
       expect(stderr).toContain("EADDRINUSE");
+      expect(stdout.match(/Compiler shutdown/g)).toHaveLength(1);
     } finally {
       server.close();
     }
