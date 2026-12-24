@@ -70,13 +70,13 @@ const runTest = async (pkg, cliArgs = [], logMessage = undefined, isSubPackage =
       }
     });
 
-    proc.on("exit", () => {
+    proc.nodeChildProcess.on("exit", () => {
       swapPkgName(`.${pkg}`, isSubPackage);
       clearTimeout(timeout);
       resolve(hasPassed);
     });
 
-    proc.on("error", () => {
+    proc.nodeChildProcess.on("error", () => {
       swapPkgName(`.${pkg}`, isSubPackage);
       clearTimeout(timeout);
       resolve(false);
@@ -123,13 +123,13 @@ const runTestStdout = async ({ packageName, cliArgs, logMessage, isSubPackage, c
       console.log(`  stderr: ${data}`);
     });
 
-    proc.on("exit", () => {
+    proc.nodeChildProcess.on("exit", () => {
       swapPkgName(`.${packageName}`, isSubPackage);
       clearTimeout(timeout);
       resolve(hasPassed);
     });
 
-    proc.on("error", () => {
+    proc.nodeChildProcess.on("error", () => {
       swapPkgName(`.${packageName}`, isSubPackage);
       clearTimeout(timeout);
       resolve(false);
@@ -187,13 +187,13 @@ const runTestStdoutWithInput = async ({
       console.log(`  stderr: ${data}`);
     });
 
-    proc.on("exit", () => {
+    proc.nodeChildProcess.on("exit", () => {
       swapPkgName(`.${packageName}`, isSubPackage);
       clearTimeout(timeout);
       resolve(hasPassed);
     });
 
-    proc.on("error", () => {
+    proc.nodeChildProcess.on("error", () => {
       swapPkgName(`.${packageName}`, isSubPackage);
       clearTimeout(timeout);
       resolve(false);
@@ -250,13 +250,13 @@ const runTestWithHelp = async (pkg, cliArgs = [], logMessage = undefined, isSubP
       }
     });
 
-    proc.on("exit", () => {
+    proc.nodeChildProcess.on("exit", () => {
       swapPkgName(`.${pkg}`, isSubPackage);
       clearTimeout(timeout);
       resolve(hasPassed);
     });
 
-    proc.on("error", () => {
+    proc.nodeChildProcess.on("error", () => {
       swapPkgName(`.${pkg}`, isSubPackage);
       clearTimeout(timeout);
       resolve(false);

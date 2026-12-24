@@ -27,7 +27,10 @@ const spawnMock = jest.fn(() => {
   return child;
 });
 
-jest.unstable_mockModule("node:child_process", () => ({ spawn: spawnMock }));
+jest.unstable_mockModule("node:child_process", () => ({
+  default: { spawn: spawnMock },
+  spawn: spawnMock,
+}));
 
 /**
  * Checks the command which installs the package.

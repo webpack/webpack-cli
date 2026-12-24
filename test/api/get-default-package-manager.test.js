@@ -22,7 +22,10 @@ const installed = processWith(0);
 const missing = processWith(Object.assign(new Error("spawn ENOENT"), { code: "ENOENT" }));
 const spawnMock = jest.fn(installed);
 
-jest.unstable_mockModule("node:child_process", () => ({ spawn: spawnMock }));
+jest.unstable_mockModule("node:child_process", () => ({
+  default: { spawn: spawnMock },
+  spawn: spawnMock,
+}));
 
 describe("getPackageManager", () => {
   let cli;
