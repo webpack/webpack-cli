@@ -4,12 +4,12 @@
     "strict": true,
     "module": "esnext",
     "moduleResolution": "bundler",
-    "target": "esnext",
+    "target": "<% if (useTsLoader) { %>es2022<% } else { %>esnext<% } %>",
     "allowJs": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "verbatimModuleSyntax": true,
-    "erasableSyntaxOnly": true,
+<% if (useTsLoader) { %>    "jsx": "react-jsx",<% } else { %>    "erasableSyntaxOnly": true,<% } %>
     "isolatedModules": true,
     "rewriteRelativeImportExtensions": true
   },

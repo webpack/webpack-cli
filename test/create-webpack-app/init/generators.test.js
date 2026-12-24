@@ -250,6 +250,22 @@ describe("create-webpack-app generators", () => {
     }
   }
 
+  it("allows with ts-loader what the question promises", async () => {
+    const answers = { langType: "Typescript", cssTool: "none" };
+    const withLoader = await renderedFiles("default", { ...answers, tsCompiler: "ts-loader" });
+    const builtIn = await renderedFiles("default", { ...answers, tsCompiler: "built-in" });
+    const optionsOf = (files) => JSON.parse(files["tsconfig.json"]).compilerOptions;
+
+    expect(optionsOf(withLoader).erasableSyntaxOnly).toBeUndefined();
+    expect(optionsOf(withLoader).jsx).toBe("react-jsx");
+    // With `esnext` TypeScript keeps decorators, which webpack can't parse
+    expect(optionsOf(withLoader).target).toBe("es2022");
+    expect(withLoader["webpack.config.ts"]).toContain("extensionAlias");
+    expect(optionsOf(builtIn).erasableSyntaxOnly).toBe(true);
+    expect(optionsOf(builtIn).jsx).toBeUndefined();
+    expect(builtIn["webpack.config.ts"]).not.toContain("extensionAlias");
+  });
+
   for (const template of ["react", "vue"]) {
     it(`serves the page for every route of the ${template} template`, async () => {
       const files = await renderedFiles(template, { cssTool: "none" });

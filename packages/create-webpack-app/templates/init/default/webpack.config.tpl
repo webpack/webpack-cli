@@ -74,7 +74,9 @@ const config <% if (langType === "Typescript") { %>: Configuration <% } %>= {
         ],
     },<% if (langType == "Typescript") {%>
     resolve: {
-        extensions: [".tsx", ".ts", ".jsx", ".js", "..."],
+        extensions: [".tsx", ".ts", ".jsx", ".js", "..."],<% if (useTsLoader) { %>
+        // TypeScript emits `import "./file.ts"` as `import "./file.js"`
+        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },<% } %>
     },<% } %>
 };
 

@@ -937,6 +937,8 @@ const config : Configuration = {
             "@": path.resolve(__dirname, "./src/"),
         },
         extensions: [".jsx", ".js", ".tsx", ".ts"],
+        // TypeScript emits \`import "./file.ts"\` as \`import "./file.js"\`
+        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },
     },
 };
 
@@ -1148,6 +1150,8 @@ const config : Configuration = {
             "@": path.resolve(__dirname, "./src/"),
         },
         extensions: [".mjs", ".js", ".svelte", ".ts"],
+        // TypeScript emits \`import "./file.ts"\` as \`import "./file.js"\`
+        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },
         mainFields: ["svelte", "browser", "module", "main"],
         conditionNames: ["svelte", "module", "browser", "main", "default"]
     },
@@ -1466,6 +1470,8 @@ const config : Configuration = {
             "@": path.resolve(__dirname, "./src/")
         },
         extensions: [".tsx", ".ts", ".js", ".vue", ".json"],
+        // TypeScript emits \`import "./file.ts"\` as \`import "./file.js"\`
+        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },
     },
 };
 

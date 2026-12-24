@@ -103,7 +103,9 @@ const config <% if (langType === "Typescript") { %>: Configuration <% } %>= {
         alias: {
             "@": path.resolve(__dirname, "./src/")
         },<% if (langType == "Typescript") {%>
-        extensions: [".tsx", ".ts", ".js", ".vue", ".json"],<% } %>
+        extensions: [".tsx", ".ts", ".js", ".vue", ".json"],
+        // TypeScript emits `import "./file.ts"` as `import "./file.js"`
+        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },<% } %>
     },
 };
 
