@@ -44,6 +44,14 @@ Node.js removes types, but doesn't compile TypeScript or read `tsconfig.json`. C
 | `import webpack = require("webpack")`       | `import webpack from "webpack"`                        |
 | `export = config`                           | `export default config`                                |
 
+In a CommonJS configuration, e.g. `.cts`, keep `__dirname` and use `require()` instead:
+
+| Before                                | After                                |
+| ------------------------------------- | ------------------------------------ |
+| `import webpack = require("webpack")` | `const webpack = require("webpack")` |
+| `import base = require("./base")`     | `const base = require("./base.cts")` |
+| `export = config`                     | `module.exports = config`            |
+
 These options of `tsconfig.json` make TypeScript report most of it:
 
 ```json

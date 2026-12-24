@@ -91,7 +91,7 @@ const LOADER_EXTENSIONS = [
 const DEFAULT_CONFIGURATION_EXTENSIONS = [
   ...NODE_EXTENSIONS,
   ...TYPESCRIPT_EXTENSIONS,
-  ...[...DATA_EXTENSIONS, ...LOADER_EXTENSIONS].toSorted(),
+  ...[...DATA_EXTENSIONS, ...LOADER_EXTENSIONS, ".node"].toSorted(),
 ];
 
 // Pages of https://webpack.js.org/configuration/ which document the options of webpack

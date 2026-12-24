@@ -231,6 +231,7 @@ describe("loaders of configurations", () => {
       "webpack.config.jsx",
       "webpack.config.litcoffee",
       "webpack.config.mdx",
+      "webpack.config.node",
       "webpack.config.sucrase.js",
       "webpack.config.sucrase.jsx",
       "webpack.config.sucrase.ts",
