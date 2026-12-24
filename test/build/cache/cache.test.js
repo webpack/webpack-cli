@@ -400,7 +400,7 @@ describe("cache", () => {
     it("should stop at once on the second signal", async () => {
       let isStopping = false;
 
-      const { exitCode } = await runWatch(
+      const { exitCode, timedOut } = await runWatch(
         __dirname,
         ["--config", "./graceful-exit.webpack.config.js", "--watch"],
         {
@@ -422,6 +422,8 @@ describe("cache", () => {
         },
       );
 
+      // The signal of the timeout ends the process too
+      assert.strictEqual(timedOut, false);
       assert.strictEqual(exitCode, 0);
     });
   }
