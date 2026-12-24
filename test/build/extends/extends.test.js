@@ -332,6 +332,28 @@ describe("extends property", () => {
       expect(stdout).toContain("name: 'default_base'");
     });
 
+    it("should extend a file next to the index file of a directory", async () => {
+      const { exitCode, stderr, stdout } = await run(fixture, ["--config", "./directory"]);
+
+      expect(exitCode).toBe(0);
+      expect(cleanStderr(stderr)).toBeFalsy();
+      expect(stdout).toContain("name: 'directory_base'");
+    });
+
+    it("should extend a file next to every file which exports the same configuration", async () => {
+      const { exitCode, stderr, stdout } = await run(fixture, [
+        "--config",
+        "./shared/first/webpack.config.js",
+        "--config",
+        "./shared/second/webpack.config.js",
+      ]);
+
+      expect(exitCode).toBe(0);
+      expect(cleanStderr(stderr)).toBeFalsy();
+      expect(stdout).toContain("name: 'first_base'");
+      expect(stdout).toContain("name: 'second_base'");
+    });
+
     it("should prefer the working directory and warn when both files exist", async () => {
       const { exitCode, stderr, stdout } = await run(fixture, [
         "--config",

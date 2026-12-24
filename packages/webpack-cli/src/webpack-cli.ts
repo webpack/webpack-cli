@@ -3597,18 +3597,22 @@ class WebpackCLI {
       } else {
         config.options = [];
         for (const loadedConfig of loadedConfigs) {
-          if (this.isMultipleConfiguration(loadedConfig.options)) {
-            for (const item of loadedConfig.options) {
+          for (const item of (Array.isArray(loadedConfig.options)
+            ? loadedConfig.options
+            : [loadedConfig.options]) as Configuration[]) {
+            const knownPaths = config.path.get(item);
+
+            if (knownPaths && item.extends) {
+              // `extends` is resolved next to the file, so every file needs its own object
+              const ownItem = { ...item };
+
+              (config.options as Configuration[]).push(ownItem);
+              config.path.set(ownItem, [loadedConfig.path]);
+            } else {
               (config.options as Configuration[]).push(item);
               // The same object can be exported by several files, so keep every path
-              config.path.set(item, [...(config.path.get(item) || []), loadedConfig.path]);
+              config.path.set(item, [...(knownPaths || []), loadedConfig.path]);
             }
-          } else {
-            (config.options as Configuration[]).push(loadedConfig.options);
-            config.path.set(loadedConfig.options, [
-              ...(config.path.get(loadedConfig.options) || []),
-              loadedConfig.path,
-            ]);
           }
         }
       }
@@ -3728,9 +3732,11 @@ class WebpackCLI {
         return extendsPath;
       }
 
-      const declaringFile = declaringPath.startsWith("file://")
+      const declaringRequest = declaringPath.startsWith("file://")
         ? fileURLToPath(declaringPath)
         : path.resolve(declaringPath);
+      // A directory loads its index file
+      const declaringFile = resolveConfigFile(declaringRequest) || declaringRequest;
       const siblingFile = resolveConfigFile(path.resolve(path.dirname(declaringFile), extendsPath));
 
       // A configuration can't extend itself, so it isn't a candidate
