@@ -65,16 +65,45 @@ const normalizeHelp = (stdout, isVerbose = false) => {
 
 /**
  * @param {string} stdout stdout of a help command
- * @param {Record<string, unknown>} args arguments which have to be listed
- * @returns {string[]} names of arguments which are not listed
+ * @param {Record<string, object>} args arguments to look for
+ * @returns {string[]} flags of these arguments as they are listed, e.g. `--devtool <value>`
  */
-const getMissingOptions = (stdout, args) => {
-  const options = new Set(
-    Array.from(stdout.matchAll(/^ {2}(?:-\w, )?--([\w-]+)/gm), ([, name]) => name),
-  );
+const getListedFlags = (stdout, args) =>
+  [...stripVTControlCharacters(stdout).matchAll(/^ {2}(?:-\w, )?(--([\w-]+)(?: [<[]\S+)?)/gm)]
+    .filter(([, , name]) => args[name] || args[name.replace(/^no-/, "")])
+    .map(([, flag]) => flag)
+    .toSorted();
 
-  return Object.keys(args).filter((name) => !options.has(name) && !options.has(`no-${name}`));
-};
+/**
+ * @param {Record<string, object>} args arguments of the installed version
+ * @returns {string[]} flags which have to be listed for these arguments
+ */
+const getExpectedFlags = (args) =>
+  Object.entries(args)
+    .flatMap(([name, { configs }]) => {
+      const accepts = new Set(
+        configs.flatMap(({ type, values }) => {
+          if (type === "boolean") return [true, false];
+          if (type === "reset") return true;
+          if (type !== "enum") return "value";
+
+          return values.map((value) => (typeof value === "boolean" ? value : "value"));
+        }),
+      );
+      const value = configs.some(({ multiple }) => multiple) ? "value..." : "value";
+      const flags = [];
+
+      if (accepts.has("value")) {
+        flags.push(accepts.has(true) ? `--${name} [${value}]` : `--${name} <${value}>`);
+      } else if (accepts.has(true)) {
+        flags.push(`--${name}`);
+      }
+
+      if (accepts.has(false)) flags.push(`--no-${name}`);
+
+      return flags;
+    })
+    .toSorted();
 
 const nodeOptions = [`--import=${pathToFileURL(path.resolve(__dirname, "./set-blocking.js"))}`];
 
@@ -273,7 +302,9 @@ describe("help", () => {
     const { exitCode, stdout } = await run(__dirname, ["serve", "--help"], { nodeOptions });
 
     expect(exitCode).toBe(0);
-    expect(getMissingOptions(stdout, devServerArguments)).toEqual([]);
+    expect(getListedFlags(stdout, devServerArguments)).toEqual(
+      getExpectedFlags(devServerArguments),
+    );
   });
 
   it("should list every option of the installed webpack for the 'build' command using the \"--help verbose\" option", async () => {
@@ -282,7 +313,7 @@ describe("help", () => {
     });
 
     expect(exitCode).toBe(0);
-    expect(getMissingOptions(stdout, webpackArguments)).toEqual([]);
+    expect(getListedFlags(stdout, webpackArguments)).toEqual(getExpectedFlags(webpackArguments));
   });
 
   it("should show help information with options for sub commands", async () => {
