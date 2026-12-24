@@ -3712,6 +3712,52 @@ class WebpackCLI {
       return identity;
     };
 
+    const resolveConfigFile = (configPath: string): string | undefined => {
+      try {
+        // Also finds a file whose extension is omitted, as loading it does
+        return require.resolve(configPath);
+      } catch {
+        return undefined;
+      }
+    };
+    const ambiguousExtends = new Set<string>();
+    // A relative `extends` is searched in the working directory, then next to the
+    // configuration that declares it
+    const resolveExtendsPath = (extendsPath: string, declaringPath?: string): string => {
+      if (!declaringPath || extendsPath.startsWith("file://") || path.isAbsolute(extendsPath)) {
+        return extendsPath;
+      }
+
+      const declaringFile = declaringPath.startsWith("file://")
+        ? fileURLToPath(declaringPath)
+        : path.resolve(declaringPath);
+      const siblingFile = resolveConfigFile(path.resolve(path.dirname(declaringFile), extendsPath));
+
+      // A configuration can't extend itself, so it isn't a candidate
+      if (!siblingFile || toConfigIdentity(siblingFile) === toConfigIdentity(declaringFile)) {
+        return extendsPath;
+      }
+
+      // TODO in the next major release: remove the lookup in the working directory with
+      // the warning below, and always resolve from the configuration that declares `extends`
+      const workingDirectoryFile = resolveConfigFile(path.resolve(extendsPath));
+
+      if (!workingDirectoryFile) {
+        return siblingFile;
+      }
+
+      if (toConfigIdentity(workingDirectoryFile) !== toConfigIdentity(siblingFile)) {
+        const warning = `'extends: "${extendsPath}"' in '${declaringFile}' matches both '${workingDirectoryFile}' and '${siblingFile}'. The first one is used, the next major release will use the second one. Use an absolute path to choose one.`;
+
+        if (!ambiguousExtends.has(warning)) {
+          ambiguousExtends.add(warning);
+          this.logger.warn(warning);
+        }
+      }
+
+      return extendsPath;
+    };
+
     // Loaded configurations are cached by Node.js and can be extended by other ones,
     // so they are never mutated here.
     const resolveExtends = async (
@@ -3752,7 +3798,12 @@ class WebpackCLI {
             const { extends: nestedExtends, ...base } = item;
 
             if (nestedExtends) {
-              await collectBases(toExtendsPaths(nestedExtends), [...chain, identity]);
+              await collectBases(
+                toExtendsPaths(nestedExtends).map((extendsPath) =>
+                  resolveExtendsPath(extendsPath, loadedPath),
+                ),
+                [...chain, identity],
+              );
             }
 
             bases.push(base);
@@ -3782,6 +3833,15 @@ class WebpackCLI {
       return resolvedConfig;
     };
 
+    const resolveOwnExtends = (configuration: Configuration): Promise<Configuration> =>
+      resolveExtends(
+        configuration,
+        config.path,
+        toExtendsPaths(configuration.extends!).map((extendsPath) =>
+          resolveExtendsPath(extendsPath, config.path.get(configuration)?.[0]),
+        ),
+      );
+
     // The `extends` param in CLI gets priority over extends in config file
     if (options.extends && options.extends.length > 0) {
       const extendsPaths = options.extends;
@@ -3808,24 +3868,14 @@ class WebpackCLI {
         await Promise.all(
           config.options.map((options) => {
             if (options.extends) {
-              return resolveExtends(
-                options,
-                config.path,
-                typeof options.extends === "string" ? [options.extends] : options.extends,
-              );
+              return resolveOwnExtends(options);
             }
             return options;
           }),
         ),
       );
     } else if (!this.isMultipleConfiguration(config.options) && config.options.extends) {
-      config.options = await resolveExtends(
-        config.options,
-        config.path,
-        typeof config.options.extends === "string"
-          ? [config.options.extends]
-          : config.options.extends,
-      );
+      config.options = await resolveOwnExtends(config.options);
     }
 
     if (options.merge) {

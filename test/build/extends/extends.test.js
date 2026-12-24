@@ -291,4 +291,83 @@ describe("extends property", () => {
     expect(stdout).toContain('empty devServer: {"host":"127.0.0.1","port":9000}');
     expect(stdout).toContain("empty plugins: 1");
   });
+
+  describe("configuration outside of the working directory", () => {
+    const fixture = path.resolve(__dirname, "./config-in-subdirectory");
+
+    it.each([
+      ["next to the configuration", "sibling", "sibling_base"],
+      ["without a leading `./`", "bare", "sibling_base"],
+      ["without an extension", "no-extension", "sibling_base"],
+      ["relative to the working directory", "working-directory", "sibling_base"],
+      ["with the name of the configuration itself", "self", "working_directory_self"],
+      ["next to an extended configuration", "nested-extends", "nested_deep"],
+    ])("should extend a file %s", async (_, config, name) => {
+      const { exitCode, stderr, stdout } = await run(fixture, [
+        "--config",
+        `./configs/${config}.config.js`,
+      ]);
+
+      expect(exitCode).toBe(0);
+      expect(cleanStderr(stderr)).toBeFalsy();
+      expect(stdout).toContain(`name: '${name}'`);
+    });
+
+    it("should extend a file next to a configuration loaded by a `file:` URL", async () => {
+      const { exitCode, stderr, stdout } = await run(fixture, [
+        "--config",
+        pathToFileURL(path.resolve(fixture, "./configs/sibling.config.js")).href,
+      ]);
+
+      expect(exitCode).toBe(0);
+      expect(cleanStderr(stderr)).toBeFalsy();
+      expect(stdout).toContain("name: 'sibling_base'");
+    });
+
+    it("should extend a file next to a default configuration", async () => {
+      const { exitCode, stderr, stdout } = await run(fixture);
+
+      expect(exitCode).toBe(0);
+      expect(cleanStderr(stderr)).toBeFalsy();
+      expect(stdout).toContain("name: 'default_base'");
+    });
+
+    it("should prefer the working directory and warn when both files exist", async () => {
+      const { exitCode, stderr, stdout } = await run(fixture, [
+        "--config",
+        "./configs/ambiguous.config.js",
+      ]);
+
+      expect(exitCode).toBe(0);
+      expect(stderr).toContain(path.resolve(fixture, "./both.config.js"));
+      expect(stderr).toContain(path.resolve(fixture, "./configs/both.config.js"));
+      expect(stdout).toContain("name: 'working_directory_both'");
+    });
+
+    it("should warn once for several configurations of one file", async () => {
+      const { exitCode, stderr } = await run(fixture, ["--config", "./configs/multiple.config.js"]);
+
+      expect(exitCode).toBe(0);
+      expect(stderr.match(/matches both/g)).toHaveLength(1);
+    });
+
+    it("should resolve `--extends` only from the working directory", async () => {
+      const { exitCode, stderr } = await run(fixture, [
+        "--config",
+        "./configs/sibling.config.js",
+        "--extends",
+        "./base.config.js",
+      ]);
+
+      expect(exitCode).toBe(2);
+      expect(stderr).toContain("Failed to load './base.config.js' config");
+    });
+
+    it("should report a file which exists in neither directory", async () => {
+      const { exitCode, stderr } = await run(fixture, ["--config", "./configs/missing.config.js"]);
+
+      expect(exitCode).toBe(2);
+      expect(stderr).toContain("Failed to load './missing.config.js' config");
+    });
+  });
 });
