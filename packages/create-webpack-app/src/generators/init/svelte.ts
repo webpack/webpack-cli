@@ -2,6 +2,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type DynamicActionsFunction, type NodePlopAPI } from "node-plop";
 import { type ActionType, type Answers, type FileRecord } from "../../types.js";
+import getTsLoaderPackages from "../../utils/ts-loader-packages.js";
 
 const STYLE_EXTENSIONS: Record<string, string> = {
   SASS: "scss",
@@ -84,9 +85,7 @@ export default async function svelteInitGenerator(plop: NodePlopAPI) {
           devDependencies.push("babel-loader", "@babel/core", "@babel/preset-env");
           break;
         case "Typescript":
-          // ts-loader 10 needs TypeScript 7 and Node.js 22, ts-loader 9 throws on
-          // TypeScript 7, so pin the pair that works together
-          devDependencies.push("typescript@6", "ts-loader@9", "@tsconfig/svelte");
+          devDependencies.push(...getTsLoaderPackages(), "@tsconfig/svelte");
           break;
       }
 

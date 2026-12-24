@@ -69,7 +69,7 @@ npx webpack-cli --help verbose
   help|h [command] [option]              Display help for commands and options.
   info|i [options]                       Outputs information about your system.
   serve|server|s [entries...] [options]  Run the webpack dev server and watch for source file changes while serving.
-  version|v [options]                    Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and commands.
+  version|v [options]                    Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
   watch|w [entries...] [options]         Run webpack and watch for files changes.
 ```
 
@@ -80,13 +80,13 @@ Options:
   -c, --config <pathToConfigFile...>     Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
   --config-name <name...>                Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.
   -m, --merge                            Merge two or more configurations using 'webpack-merge'.
-  --disable-interpret                    Disable interpret for loading the config file.
   --env <value...>                       Environment variables passed to the configuration when it is a function, e.g. "myvar" or "myvar=myval".
   --config-node-env <value>              Sets process.env.NODE_ENV to the specified value for access within the configuration.
   --analyze                              It invokes webpack-bundle-analyzer plugin to get bundle information.
   --progress [value]                     Print compilation progress during build.
   -j, --json [pathToJsonFile]            Prints result as JSON or store it in a file.
   --fail-on-warnings                     Stop webpack-cli process with non-zero exit code on warnings from webpack.
+  --disable-interpret                    Disable interpret for loading the config file.
   -d, --devtool <value>                  A developer tool to enhance debugging (false | eval | [inline-|hidden-|eval-][nosources-][cheap-[module-]]source-map).
   --no-devtool                           Negative 'devtool' option.
   --entry <value...>                     A module that is loaded upon startup. Only the last one is exported.
@@ -95,22 +95,58 @@ Options:
   --name <value>                         Name of the configuration. Used when loading multiple configurations.
   -o, --output-path <value>              The output directory as **absolute path** (required).
   --stats [value]                        Stats options object or preset name.
-  --no-stats                             Negative 'stats' option.
-  -t, --target <value...>                Environment to build for. Environment to build for. An array of environments to build for all of them when possible.
-  --no-target                            Negative 'target' option.
+  -t, --target <value...>                Specific environment, runtime, or syntax. Environment to build for. An array of environments to build for all of them when possible.
   -w, --watch                            Enter watch mode, which rebuilds on file change.
-  --no-watch                             Negative 'watch' option.
   --watch-options-stdin                  Stop watching when stdin stream has ended.
-  --no-watch-options-stdin               Negative 'watch-options-stdin' option.
 
 Global options:
   --color                                Enable colors on console.
   --no-color                             Disable colors on console.
-  -v, --version                          Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and commands.
+  -v, --version                          Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
   -h, --help [verbose]                   Display help for commands and options.
 ```
 
 Checkout [`OPTIONS.md`](https://github.com/webpack/webpack-cli/blob/main/OPTIONS.md) to see list of all available options.
+
+## Configuration files in TypeScript
+
+Webpack CLI loads `webpack.config.ts`, `webpack.config.mts` and `webpack.config.cts`:
+
+| Node.js          | What is needed                                     |
+| ---------------- | -------------------------------------------------- |
+| 22.18 or greater | Nothing, Node.js strips the types itself           |
+| Below 22.18      | A loader, for example `npm install --save-dev tsx` |
+
+Node.js strips only erasable syntax, so a configuration which uses `enum` or other syntax that needs a transformation requires a loader on every version.
+
+`ts-node` 10 doesn't support TypeScript 7, use `tsx` instead.
+
+## Extending configurations
+
+A configuration can extend other ones:
+
+```js
+module.exports = {
+  extends: "./base.config.js",
+};
+```
+
+A relative path is resolved in this order:
+
+1. From the current working directory.
+2. From the directory of the configuration that declares `extends`.
+
+When both files exist, the first one is used and a warning is printed. The next major release will always use the second one. Use an absolute path to choose one:
+
+```js
+const path = require("node:path");
+
+module.exports = {
+  extends: path.resolve(__dirname, "./base.config.js"),
+};
+```
+
+A path passed with `--extends` is always resolved from the current working directory.
 
 ## Exit codes and their meanings
 

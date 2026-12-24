@@ -48,6 +48,16 @@ const CSS_TOOLS = [
 ];
 
 /**
+ * @param {string=} nodeVersion version of Node.js, the current one by default
+ * @returns {Promise<string[]>} packages which are installed for `ts-loader`
+ */
+const tsLoaderPackages = async (nodeVersion) => {
+  const module = await import(pathToFileURL(path.join(LIB, "utils/ts-loader-packages.js")));
+
+  return module.default(nodeVersion);
+};
+
+/**
  * Registers a generator against the few plop methods it calls, so its answer
  * handling can be exercised without a plop instance.
  * @param {string} template template name
@@ -139,10 +149,33 @@ describe("create-webpack-app generators", () => {
     });
     const installed = packagesFrom(actions);
 
-    expect(installed).toContain("ts-loader@9");
-    // ts-loader 10 needs TypeScript 7 and ts-loader 9 throws on it, so both are pinned
-    expect(installed).toContain("typescript@6");
+    expect(installed).toEqual(expect.arrayContaining(await tsLoaderPackages()));
     expect(installed).not.toContain("typescript");
+  });
+
+  it("requires the version of Node.js which the installed ts-loader supports", async () => {
+    const answers = { langType: "Typescript", cssTool: "none", tsCompiler: "ts-loader" };
+    const { actions } = await generatorFor("default");
+    const withLoader = { ...BASE_ANSWERS, ...answers };
+    const builtIn = { ...BASE_ANSWERS, ...answers, tsCompiler: "built-in" };
+
+    actions(withLoader);
+    actions(builtIn);
+
+    const usesLatest = (await tsLoaderPackages()).includes("ts-loader@10");
+
+    expect(withLoader.nodeVersion).toBe(usesLatest ? "22.12.0" : "22.6.0");
+    expect(builtIn.nodeVersion).toBe("22.6.0");
+  });
+
+  it("installs the versions of ts-loader and TypeScript which work together", async () => {
+    const latest = ["typescript@7", "ts-loader@10"];
+    const forOldNode = ["typescript@6", "ts-loader@9"];
+
+    expect(await tsLoaderPackages("20.9.0")).toEqual(forOldNode);
+    expect(await tsLoaderPackages("22.11.0")).toEqual(forOldNode);
+    expect(await tsLoaderPackages("22.12.0")).toEqual(latest);
+    expect(await tsLoaderPackages("24.0.0")).toEqual(latest);
   });
 
   // Only the default template can lean on webpack: type stripping handles neither
@@ -151,9 +184,7 @@ describe("create-webpack-app generators", () => {
     it(`keeps a TypeScript loader for the ${template} template`, async () => {
       const actions = await actionsFor(template, { langType: "Typescript", cssTool: "none" });
 
-      expect(packagesFrom(actions)).toEqual(
-        expect.arrayContaining(["typescript@6", "ts-loader@9"]),
-      );
+      expect(packagesFrom(actions)).toEqual(expect.arrayContaining(await tsLoaderPackages()));
     });
   }
 });

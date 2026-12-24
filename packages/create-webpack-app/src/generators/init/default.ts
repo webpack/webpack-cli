@@ -2,6 +2,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type DynamicActionsFunction, type NodePlopAPI } from "node-plop";
 import { type ActionType, type Answers, type FileRecord } from "../../types.js";
+import getTsLoaderPackages from "../../utils/ts-loader-packages.js";
 
 const STYLE_EXTENSIONS: Record<string, string> = {
   SASS: "scss",
@@ -99,6 +100,8 @@ export default async function defaultInitGenerator(plop: NodePlopAPI) {
 
       // the config template reads this, so it has to be set whatever the language is
       answers.useTsLoader = false;
+      // the first version which can strip types
+      answers.nodeVersion = "22.6.0";
 
       switch (answers.langType) {
         case "ES6":
@@ -110,9 +113,13 @@ export default async function defaultInitGenerator(plop: NodePlopAPI) {
           answers.useTsLoader = answers.tsCompiler === "ts-loader";
 
           if (answers.useTsLoader) {
-            // ts-loader 10 needs TypeScript 7 and Node.js 22, ts-loader 9 throws
-            // on TypeScript 7, so pin the pair that works together
-            devDependencies.push("typescript@6", "ts-loader@9");
+            const packages = getTsLoaderPackages();
+
+            devDependencies.push(...packages);
+
+            if (packages.includes("ts-loader@10")) {
+              answers.nodeVersion = "22.12.0";
+            }
           } else {
             devDependencies.push("typescript");
           }
