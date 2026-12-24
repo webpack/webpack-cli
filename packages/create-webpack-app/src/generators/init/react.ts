@@ -1,9 +1,6 @@
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
 import { type DynamicActionsFunction, type NodePlopAPI } from "node-plop";
 import { type ActionType, type Answers, type FileRecord } from "../../types.js";
-import getTsLoaderPackages from "../../utils/ts-loader-packages.js";
-import getTypescriptConfigPackages from "../../utils/typescript-config-packages.js";
 
 const STYLE_EXTENSIONS: Record<string, string> = {
   SASS: "scss",
@@ -12,7 +9,7 @@ const STYLE_EXTENSIONS: Record<string, string> = {
 };
 
 export default async function reactInitGenerator(plop: NodePlopAPI) {
-  const __dirname = dirname(fileURLToPath(import.meta.url));
+  const __dirname = import.meta.dirname;
 
   // dependencies to be installed
   const devDependencies: string[] = [
@@ -100,8 +97,8 @@ export default async function reactInitGenerator(plop: NodePlopAPI) {
           break;
         case "Typescript":
           devDependencies.push(
-            ...getTsLoaderPackages(),
-            ...getTypescriptConfigPackages(),
+            "typescript",
+            "ts-loader",
             "@types/node",
             "@types/react",
             "@types/react-dom",

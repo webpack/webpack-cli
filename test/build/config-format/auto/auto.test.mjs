@@ -1,10 +1,8 @@
 import { existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { cleanStderr, run } from "../../../utils/test-utils.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 
 describe("auto loading different formats of configuration", () => {
   it("should support configuration (Node.js build-in support)", async () => {

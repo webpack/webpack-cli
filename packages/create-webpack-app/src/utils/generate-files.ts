@@ -1,7 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import { fileURLToPath } from "node:url";
 import expand from "@inquirer/expand";
 import ejs from "ejs";
 import { type NodePlopAPI } from "node-plop";
@@ -242,7 +241,7 @@ async function checkAndPrepareContent(config: AddConfig, isTemplate: boolean): P
 }
 
 export default async function generateFiles(plop: NodePlopAPI) {
-  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const __dirname = import.meta.dirname;
 
   plop.setPlopfilePath(path.resolve(__dirname, "../plopfile.js"));
   plop.setDefaultInclude({ actions: true });

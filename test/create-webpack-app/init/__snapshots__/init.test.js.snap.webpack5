@@ -1151,7 +1151,7 @@ const config : Configuration = {
         },
         extensions: [".mjs", ".js", ".svelte", ".ts"],
         // TypeScript emits \`import "./file.ts"\` as \`import "./file.js"\`
-        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },
+        extensionAlias: { ".js": [".ts", ".js"] },
         mainFields: ["svelte", "browser", "module", "main"],
         conditionNames: ["svelte", "module", "browser", "main", "default"]
     },
@@ -1178,7 +1178,7 @@ exports[`create-webpack-app cli should generate typescript project correctly 1`]
     "webpack-cli": "x.x.x",
   },
   "engines": {
-    "node": "x.x.x",
+    "node": ">=22.18.0",
   },
   "name": "webpack-project",
   "scripts": {

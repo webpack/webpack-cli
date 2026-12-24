@@ -1,11 +1,10 @@
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
 import { type DynamicActionsFunction, type NodePlopAPI } from "node-plop";
 import { type ActionType, type FileRecord, PluginAnswers } from "../../types.js";
 import { logger } from "../../utils/logger.js";
 
 export default async function pluginGenerator(plop: NodePlopAPI) {
-  const __dirname = dirname(fileURLToPath(import.meta.url));
+  const __dirname = import.meta.dirname;
 
   // dependencies to be installed
   const devDependencies: string[] = ["webpack", "webpack-cli"];

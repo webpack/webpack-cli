@@ -120,9 +120,10 @@ describe("basic serve usage", () => {
                 return;
               }
 
-              const found = [...output.matchAll(/Loopback: http:\/\/localhost:(\d+)\//g)].map(
-                ([, found]) => found,
-              );
+              const found = output
+                .matchAll(/Loopback: http:\/\/localhost:(\d+)\//g)
+                .map(([, found]) => found)
+                .toArray();
 
               if (found.length < 2) {
                 return;

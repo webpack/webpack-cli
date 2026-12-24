@@ -96,7 +96,7 @@ const config <% if (langType === "Typescript") { %>: Configuration <% } %>= {
         },
         extensions: [".mjs", ".js", ".svelte"<% if (langType == "Typescript") {%>, ".ts"<% } %>],<% if (langType == "Typescript") {%>
         // TypeScript emits `import "./file.ts"` as `import "./file.js"`
-        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },<% } %>
+        extensionAlias: { ".js": [".ts", ".js"] },<% } %>
         mainFields: ["svelte", "browser", "module", "main"],
         conditionNames: ["svelte", "module", "browser", "main", "default"]
     },

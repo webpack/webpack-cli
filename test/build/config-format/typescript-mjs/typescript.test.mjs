@@ -1,24 +1,12 @@
 import { existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { cleanStderr, run } from "../../../utils/test-utils.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 
 describe("typescript ecma modules configuration", () => {
   it("should support typescript ecma modules configuration (Node.js build-in support)", async () => {
-    const [major] = process.versions.node.split(".").map(Number);
-    const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"], {
-      // Fallback to `ts-node/esm` for old Node.js versions
-      nodeOptions:
-        major >= 22
-          ? []
-          : [
-              "--no-deprecation",
-              "--import=data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('ts-node/esm', pathToFileURL('./'));",
-            ],
-    });
+    const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"]);
 
     expect(cleanStderr(stderr)).toBeFalsy();
     expect(stdout).toBeTruthy();
@@ -29,14 +17,8 @@ describe("typescript ecma modules configuration", () => {
   it("should support typescript ecma modules configuration (Node.js build-in support using `--experimental-transform-types`)", async () => {
     const [major] = process.versions.node.split(".").map(Number);
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"], {
-      // Fallback to `ts-node/esm` for old Node.js versions
-      nodeOptions:
-        major >= 22
-          ? ["--no-warnings", ...(major < 26 ? ["--experimental-transform-types"] : [])]
-          : [
-              "--no-deprecation",
-              "--import=data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('ts-node/esm', pathToFileURL('./'));",
-            ],
+      // Node.js 26 removed the flag
+      nodeOptions: ["--no-warnings", ...(major < 26 ? ["--experimental-transform-types"] : [])],
     });
 
     expect(cleanStderr(stderr)).toBeFalsy();
@@ -46,17 +28,7 @@ describe("typescript ecma modules configuration", () => {
   });
 
   it("should support typescript ecma modules configuration (using `--import` and prefer `--import` over built-in feature)", async () => {
-    const [major] = process.versions.node.split(".").map(Number);
-    const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"], {
-      // Fallback to `ts-node/esm` for old Node.js versions
-      nodeOptions:
-        major >= 22
-          ? []
-          : [
-              "--no-deprecation",
-              "--import=data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('ts-node/esm', pathToFileURL('./'));",
-            ],
-    });
+    const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"]);
 
     expect(cleanStderr(stderr)).toBeFalsy();
     expect(stdout).toBeTruthy();
@@ -65,12 +37,11 @@ describe("typescript ecma modules configuration", () => {
   });
 
   it("should support typescript ecma modules configuration (using `--import=ts-node/esm`)", async () => {
-    const [major] = process.versions.node.split(".").map(Number);
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"], {
       nodeOptions: [
         "--no-deprecation",
         "--import=data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('ts-node/esm', pathToFileURL('./'));",
-        ...(major >= 22 ? ["--no-experimental-strip-types"] : []),
+        "--no-experimental-strip-types",
       ],
     });
 
@@ -81,7 +52,6 @@ describe("typescript ecma modules configuration", () => {
   });
 
   it("should support typescript ecma modules configuration (using `--experimental-loader=ts-node/esm`)", async () => {
-    const [major] = process.versions.node.split(".").map(Number);
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"], {
       env: {
         NODE_NO_WARNINGS: 1,
@@ -89,7 +59,7 @@ describe("typescript ecma modules configuration", () => {
       nodeOptions: [
         "--no-deprecation",
         "--experimental-loader=ts-node/esm",
-        ...(major >= 22 ? ["--no-experimental-strip-types"] : []),
+        "--no-experimental-strip-types",
       ],
     });
 
