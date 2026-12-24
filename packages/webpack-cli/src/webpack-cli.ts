@@ -74,6 +74,41 @@ const DATA_FORMAT_LOADERS: Record<string, { package: string; method: "parse" | "
 // entry at all, so `tsx` is the only fallback).
 const TSX_LOADABLE_EXTENSIONS = new Set([".ts", ".tsx", ".cts", ".mts", ".jsx"]);
 
+// Pages of https://webpack.js.org/configuration/ which are named differently than options
+const DOCUMENTATION_PAGES: Record<string, string> = {
+  context: "entry-context",
+  devServer: "dev-server",
+  entry: "entry-context",
+  extends: "extending-configurations",
+  externalsPresets: "externals",
+  externalsType: "externals",
+  resolveLoader: "resolve",
+  watchOptions: "watch",
+};
+const DOCUMENTATION_OTHER_OPTIONS = new Set([
+  "amd",
+  "bail",
+  "dependencies",
+  "ignoreWarnings",
+  "loader",
+  "name",
+  "parallelism",
+  "profile",
+  "recordsInputPath",
+  "recordsOutputPath",
+  "recordsPath",
+  "snapshot",
+  "validate",
+]);
+
+const getDocumentationPage = (optionPath: string): string => {
+  const [name] = optionPath.split(/[.[]/, 1);
+
+  return DOCUMENTATION_OTHER_OPTIONS.has(name)
+    ? "other-options"
+    : DOCUMENTATION_PAGES[name] || name;
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type RecordAny = Record<string, any>;
 
@@ -194,6 +229,7 @@ interface CommandOption {
   defaultValue?: string;
   hidden?: boolean;
   negativeHidden?: boolean;
+  documentation?: string;
 }
 
 interface Env {
@@ -530,6 +566,8 @@ class WebpackCLI {
   // Flag tokens of the current invocation, used to register only the options
   // actually present (instead of all ~850) when setting up a command.
   #argvForParsing: readonly string[] | undefined;
+
+  #documentationPages = new WeakMap<Option, string>();
 
   program: Command;
 
@@ -1012,7 +1050,9 @@ class WebpackCLI {
         const allOptionNames: string[] = [];
 
         for (const option of commandOptions) {
-          allOptionNames.push(option.name);
+          if (!this.#isOptionOnlyNegated(option)) {
+            allOptionNames.push(option.name);
+          }
 
           if (this.#optionSupportsNegation(option)) {
             allOptionNames.push(`no-${option.name}`);
@@ -1026,7 +1066,15 @@ class WebpackCLI {
             continue;
           }
 
+          const { length } = command.options;
+
           this.makeOption(command, option);
+
+          if (option.documentation) {
+            for (const added of command.options.slice(length)) {
+              this.#documentationPages.set(added, option.documentation);
+            }
+          }
         }
       }
     }
@@ -1103,6 +1151,15 @@ class WebpackCLI {
     }
 
     return Boolean(option.negative);
+  }
+
+  // Only `false` is supported, so `makeOption` registers only `--no-<name>`
+  #isOptionOnlyNegated(option: CommandOption): boolean {
+    return Boolean(
+      option.configs?.every(
+        (config) => config.type === "enum" && config.values?.every((value) => value === false),
+      ),
+    );
   }
 
   makeOption(command: Command, option: CommandOption) {
@@ -1318,15 +1375,6 @@ class WebpackCLI {
       }
 
       command.addOption(optionForCommand);
-    } else if (mainOption.type.size === 0 && negativeOption) {
-      const optionForCommand = new Option(mainOption.flags, mainOption.description);
-
-      // Hide stub option
-      // TODO find a solution to hide such options in the new commander version, for example `--performance` and `--no-performance` because we don't have `--performance` at all
-      optionForCommand.hidden = option.hidden || true;
-      (optionForCommand as Option & { internal?: boolean }).internal = true;
-
-      command.addOption(optionForCommand);
     }
 
     if (negativeOption) {
@@ -1335,6 +1383,17 @@ class WebpackCLI {
       optionForCommand.hidden = option.hidden || option.negativeHidden || false;
 
       command.addOption(optionForCommand);
+
+      // An option which can only be disabled has no positive form, `commander` enables it by default then
+      if (mainOption.type.size === 0) {
+        const name = optionForCommand.attributeName();
+
+        command.hook("preAction", () => {
+          if (command.getOptionValueSource(name) === "default") {
+            delete command.opts()[name];
+          }
+        });
+      }
     }
   }
 
@@ -1401,6 +1460,7 @@ class WebpackCLI {
         description: meta.description,
         hidden: !this.#minimumHelpOptions.has(name),
         negativeHidden: !this.#minimumNegativeHelpOptions.has(name),
+        documentation: schema ? "dev-server" : getDocumentationPage(meta.configs[0].path),
         ...override,
       };
     }
@@ -1522,10 +1582,6 @@ class WebpackCLI {
         },
         visibleOptions: function visibleOptions(command) {
           return command.options.filter((option) => {
-            if ((option as Option & { internal?: boolean }).internal) {
-              return false;
-            }
-
             // Hide `--watch` option when developer use `webpack watch --help`
             if (
               (options[0] === "w" || options[0] === "watch") &&
@@ -1747,11 +1803,16 @@ class WebpackCLI {
         }
       }
 
+      const documentation = this.#documentationPages.get(option);
+
+      if (documentation) {
+        this.logger.raw(
+          `${INDENT}${bold("Documentation:")} https://webpack.js.org/configuration/${documentation}/`,
+        );
+      }
+
       this.logger.raw(divider);
       this.logger.raw("");
-
-      // TODO implement this after refactor cli arguments
-      // logger.raw('Documentation: https://webpack.js.org/option/name/');
     } else {
       outputIncorrectUsageOfHelp();
     }
@@ -2302,6 +2363,12 @@ class WebpackCLI {
         };
 
         const DevServer: DevServerConstructor = devServer;
+
+        if (typeof DevServer.prototype.apply !== "function") {
+          this.logger.error("The 'serve' command requires webpack-dev-server 6.2 or later");
+          process.exit(2);
+        }
+
         // @ts-expect-error different versions of the `Schema` type
         const devServerArgs = this.#getArguments(webpack, devServer.schema);
         const getDevServerOptions = (
@@ -2375,28 +2442,6 @@ class WebpackCLI {
         };
         const getDevServerPlugins = (plugins: unknown): DevServerInstance[] =>
           Array.isArray(plugins) ? plugins.filter(isDevServerPlugin) : [];
-        // TODO remove it when webpack-dev-server reports listen failures to the compiler
-        // A dev server only logs a failure to listen, e.g. a port already in use, and the
-        // CLI would keep watching without it, so exit
-        const exitOnListenFailure = (
-          plugin: DevServerInstance,
-          compiler: Compiler | MultiCompiler,
-        ): void => {
-          // The method is private in the types
-          const server = plugin as unknown as { listen(): Promise<void> };
-          const { listen } = server;
-
-          server.listen = () =>
-            listen.call(server).catch((error: unknown) => {
-              process.exitCode = 2;
-
-              compiler.close(() => {
-                process.exit();
-              });
-
-              throw error;
-            });
-        };
         let rawMultiCompilerPlugins: unknown;
 
         const compiler = await this.createCompiler(
@@ -2422,13 +2467,8 @@ class WebpackCLI {
             const compilersWithUserServers = new Set<Compiler>();
             let hasUserServers = userMultiCompilerServers.length > 0;
 
-            for (const userServer of userMultiCompilerServers) {
-              exitOnListenFailure(userServer, compiler);
-            }
-
             for (const childCompiler of compilers) {
-              for (const userServer of getDevServerPlugins(childCompiler.options.plugins)) {
-                exitOnListenFailure(userServer, compiler);
+              if (getDevServerPlugins(childCompiler.options.plugins).length > 0) {
                 compilersWithUserServers.add(childCompiler);
                 hasUserServers = true;
               }
@@ -2515,7 +2555,6 @@ class WebpackCLI {
                 setupExitSignals: false,
               });
 
-              exitOnListenFailure(plugin, compiler);
               plugin.apply(isDevServerPerCompiler ? childCompiler : compiler);
             }
 
@@ -2997,10 +3036,7 @@ class WebpackCLI {
 
             const { allOptionNames } = command as Command & { allOptionNames?: string[] };
             const candidateNames =
-              allOptionNames ??
-              command.options
-                .filter((option) => !(option as Option & { internal?: boolean }).internal)
-                .map((option) => option.long?.slice(2) as string);
+              allOptionNames ?? command.options.map((option) => option.long?.slice(2) as string);
 
             for (const candidate of candidateNames) {
               if (candidate && WebpackCLI.#distance(name, candidate) < 3) {
@@ -3285,7 +3321,6 @@ class WebpackCLI {
         | Configuration
         | MultiConfiguration
         | CallableWebpackConfiguration<Configuration | MultiConfiguration>
-        // TODO revisit this support in future
         | CallableWebpackConfiguration<Configuration>[]
       >;
 
@@ -3649,9 +3684,7 @@ class WebpackCLI {
         return undefined;
       }
     };
-    const ambiguousExtends = new Set<string>();
-    // A relative `extends` is searched in the working directory, then next to the
-    // configuration that declares it
+    // A relative `extends` is resolved from the configuration that declares it
     const resolveExtendsPath = (extendsPath: string, declaringPath?: string): string => {
       if (!declaringPath || extendsPath.startsWith("file://") || path.isAbsolute(extendsPath)) {
         return extendsPath;
@@ -3665,32 +3698,10 @@ class WebpackCLI {
       const siblingPath = path.resolve(path.dirname(declaringFile), extendsPath);
       const siblingFile = resolveConfigFile(siblingPath);
 
-      // A configuration can't extend itself, so it isn't a candidate
-      if (!siblingFile || toConfigIdentity(siblingFile) === toConfigIdentity(declaringFile)) {
-        return extendsPath;
-      }
-
-      // TODO in the next major release: remove the lookup in the working directory with
-      // the warning below, and always resolve from the configuration that declares `extends`
-      const workingDirectoryFile = resolveConfigFile(path.resolve(extendsPath));
-
-      if (!workingDirectoryFile) {
-        // The extension of a data format selects its parser, even when it is a directory
-        return DATA_FORMAT_LOADERS[path.extname(siblingPath).toLowerCase()]
-          ? siblingPath
-          : siblingFile;
-      }
-
-      if (toConfigIdentity(workingDirectoryFile) !== toConfigIdentity(siblingFile)) {
-        const warning = `'extends: "${extendsPath}"' in '${declaringFile}' matches both '${workingDirectoryFile}' and '${siblingFile}'. The first one is used, the next major release will use the second one. Use an absolute path to choose one.`;
-
-        if (!ambiguousExtends.has(warning)) {
-          ambiguousExtends.add(warning);
-          this.logger.warn(warning);
-        }
-      }
-
-      return extendsPath;
+      // The extension of a data format selects its parser, even when it is a directory
+      return !siblingFile || DATA_FORMAT_LOADERS[path.extname(siblingPath).toLowerCase()]
+        ? siblingPath
+        : siblingFile;
     };
 
     // Loaded configurations are cached by Node.js and can be extended by other ones,
@@ -3936,7 +3947,7 @@ class WebpackCLI {
               ...buildDependencies,
               defaultConfig: [
                 ...(buildDependencies?.defaultConfig || []),
-                // TODO fix `file:` support on webpack side and remove it in the next major release
+                // webpack accepts only paths here
                 ...(Array.isArray(configPath) ? configPath : [configPath]).map((configPath) =>
                   configPath.startsWith("file://")
                     ? fileURLToPath(configPath)

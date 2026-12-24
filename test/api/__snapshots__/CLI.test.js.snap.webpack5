@@ -21,6 +21,9 @@ exports[`CLI API custom help output should display help information 1`] = `
     "  Possible values: 'development' | 'production' | 'none'",
   ],
   [
+    "  Documentation: https://webpack.js.org/configuration/mode/",
+  ],
+  [
     "────────────────────────────────────────────────────────────────────────",
   ],
   [

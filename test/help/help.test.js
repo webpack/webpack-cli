@@ -572,4 +572,27 @@ describe("help", () => {
     expect(stderr).toMatchSnapshot();
     expect(stdout).toBeFalsy();
   });
+
+  it.each([
+    ["--context", "entry-context"],
+    ["--watch-options-poll", "watch"],
+    ["--bail", "other-options"],
+    ["--no-performance", "performance"],
+    ["serve --port", "dev-server"],
+  ])("should link to the documentation of the '%s' option", async (args, page) => {
+    const { exitCode, stderr, stdout } = await run(__dirname, ["help", ...args.split(" ")]);
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toBeFalsy();
+    expect(stdout).toContain(`Documentation: https://webpack.js.org/configuration/${page}/`);
+  });
+
+  it("should not know the positive form of an option which can only be disabled", async () => {
+    const { exitCode, stderr, stdout } = await run(__dirname, ["--performance"]);
+
+    expect(exitCode).toBe(2);
+    expect(stderr).toContain("Unknown option '--performance'");
+    expect(stderr).not.toContain("Did you mean '--performance'");
+    expect(stdout).toBeFalsy();
+  });
 });

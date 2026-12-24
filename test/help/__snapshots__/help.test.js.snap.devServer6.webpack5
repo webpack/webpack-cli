@@ -2127,6 +2127,7 @@ exports[`help should show help information using the "help --cache-type" option 
   Usage: webpack serve --cache-type <value>
   Description: <description>
   Possible values: <values>
+  Documentation: https://webpack.js.org/configuration/cache/
 ────────────────────────────────────────────────────────────────────────
 
 ℹ Run 'webpack --help=verbose' to see all available commands and options.
@@ -2145,6 +2146,7 @@ exports[`help should show help information using the "help --cache-type" option:
   Usage: webpack --cache-type <value>
   Description: <description>
   Possible values: <values>
+  Documentation: https://webpack.js.org/configuration/cache/
 ────────────────────────────────────────────────────────────────────────
 
 ℹ Run 'webpack --help=verbose' to see all available commands and options.
@@ -2180,6 +2182,7 @@ exports[`help should show help information using the "help --mode" option: stdou
   Usage: webpack --mode <value>
   Description: <description>
   Possible values: <values>
+  Documentation: https://webpack.js.org/configuration/mode/
 ────────────────────────────────────────────────────────────────────────
 
 ℹ Run 'webpack --help=verbose' to see all available commands and options.
@@ -2214,6 +2217,7 @@ exports[`help should show help information using the "help --no-stats" option: s
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack --no-stats
   Description: Negative 'stats' option.
+  Documentation: https://webpack.js.org/configuration/stats/
 ────────────────────────────────────────────────────────────────────────
 
 ℹ Run 'webpack --help=verbose' to see all available commands and options.
@@ -2232,6 +2236,7 @@ exports[`help should show help information using the "help --output-chunk-format
   Usage: webpack --output-chunk-format <value>
   Description: <description>
   Possible values: <values>
+  Documentation: https://webpack.js.org/configuration/output/
 ────────────────────────────────────────────────────────────────────────
 
 ℹ Run 'webpack --help=verbose' to see all available commands and options.
@@ -2250,6 +2255,7 @@ exports[`help should show help information using the "help --server-type" option
   Usage: webpack serve --server-type <value>
   Description: <description>
   Possible values: <values>
+  Documentation: https://webpack.js.org/configuration/dev-server/
 ────────────────────────────────────────────────────────────────────────
 
 ℹ Run 'webpack --help=verbose' to see all available commands and options.
@@ -2268,6 +2274,7 @@ exports[`help should show help information using the "help --stats" option: stdo
   Usage: webpack --stats [value]
   Description: <description>
   Possible values: <values>
+  Documentation: https://webpack.js.org/configuration/stats/
 ────────────────────────────────────────────────────────────────────────
 
 ℹ Run 'webpack --help=verbose' to see all available commands and options.
@@ -2287,6 +2294,7 @@ exports[`help should show help information using the "help --target" option: std
   Short: webpack -t <value...>
   Description: <description>
   Possible values: <values>
+  Documentation: https://webpack.js.org/configuration/target/
 ────────────────────────────────────────────────────────────────────────
 
 ℹ Run 'webpack --help=verbose' to see all available commands and options.
@@ -2358,6 +2366,7 @@ exports[`help should show help information using the "help serve --mode" option:
   Usage: webpack serve --mode <value>
   Description: <description>
   Possible values: <values>
+  Documentation: https://webpack.js.org/configuration/mode/
 ────────────────────────────────────────────────────────────────────────
 
 ℹ Run 'webpack --help=verbose' to see all available commands and options.
