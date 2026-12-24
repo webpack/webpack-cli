@@ -12,16 +12,6 @@ export default async function loaderGenerator(plop: NodePlopAPI) {
   await plop.load("../../utils/install-dependencies.js", {}, true);
   await plop.load("../../utils/generate-files.js", {}, true);
 
-  // custom helper function
-  plop.setHelper("makeLoaderName", (name: string) => {
-    name = plop.getHelper("kebabCase")(name);
-
-    if (!name.endsWith("loader")) {
-      name += "-loader";
-    }
-    return name;
-  });
-
   plop.setDefaultInclude({ generators: true, actionTypes: true });
   plop.setPlopfilePath(resolve(__dirname, "../../plopfile.js"));
 
@@ -42,12 +32,6 @@ export default async function loaderGenerator(plop: NodePlopAPI) {
         message: "Pick a package manager:",
         choices: ["npm", "yarn", "pnpm"],
         default: "npm",
-        validate(input: string) {
-          if (!input.trim()) {
-            return "Package manager cannot be empty";
-          }
-          return true;
-        },
       },
     ],
     actions: function actions(answers: LoaderAnswers) {

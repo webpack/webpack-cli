@@ -73,12 +73,6 @@ export default async function vueInitGenerator(plop: NodePlopAPI) {
         message: "Which package manager do you want to use?",
         choices: ["npm", "yarn", "pnpm"],
         default: "npm",
-        validate(input: string) {
-          if (!input.trim()) {
-            return "Package manager cannot be empty";
-          }
-          return true;
-        },
       },
     ],
     actions: function actions(answers: Answers) {

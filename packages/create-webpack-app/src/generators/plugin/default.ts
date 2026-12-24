@@ -33,12 +33,6 @@ export default async function pluginGenerator(plop: NodePlopAPI) {
         message: "Pick a package manager:",
         choices: ["npm", "yarn", "pnpm"],
         default: "npm",
-        validate(input: string) {
-          if (!input.trim()) {
-            return "Package manager cannot be empty";
-          }
-          return true;
-        },
       },
     ],
     actions: function actions(answers: PluginAnswers) {
