@@ -78,7 +78,7 @@ describeDevServer6("serve error handling", () => {
                 proc.stdin.end();
               }
             });
-            proc.on("exit", () => clearInterval(fixing));
+            proc.nodeChildProcess.on("exit", () => clearInterval(fixing));
           },
         },
       );

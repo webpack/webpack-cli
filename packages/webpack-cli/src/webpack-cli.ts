@@ -1336,9 +1336,7 @@ class WebpackCLI {
     }
 
     if (negativeOption) {
-      const optionForCommand = new Option(negativeOption.flags, negativeOption.description).default(
-        false,
-      );
+      const optionForCommand = new Option(negativeOption.flags, negativeOption.description);
 
       optionForCommand.hidden = option.hidden || option.negativeHidden || false;
 
