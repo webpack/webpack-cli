@@ -2,6 +2,7 @@
 
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
+const { stripVTControlCharacters } = require("node:util");
 const webpack = require("webpack");
 const { schema: devServerSchema } = require("webpack-dev-server");
 const { normalizeStderr, normalizeStdout, run } = require("../utils/test-utils");
@@ -11,37 +12,36 @@ const devServerArguments = webpack.cli.getArguments(devServerSchema);
 
 /**
  * Replace what the installed webpack and webpack-dev-server define (their descriptions, values
- * and the list of dev server options), so their updates don't change the snapshots. Only the
- * exact text of the installed version is replaced, so a wrong output still fails.
+ * and lists of options), so their updates don't change the snapshots. Only the exact text of the
+ * installed version is replaced, so a wrong output still fails.
  * @param {string} stdout stdout of a help command
+ * @param {boolean=} isVerbose true when the output lists every webpack option
  * @returns {string} normalized stdout
  */
-const normalizeHelp = (stdout) => {
-  const lines = normalizeStdout(stdout).split("\n");
-  const [, helpOption] = /^⬡ --(\S+)$/m.exec(lines.join("\n")) || [];
+const normalizeHelp = (stdout, isVerbose = false) => {
+  // `normalizeStdout` takes the text after " at " in a description for a stack trace
+  const output = stripVTControlCharacters(stdout);
+  const [, helpOption] = /^⬡ --(\S+)$/m.exec(output) || [];
+  const collapsed = new Set();
   const result = [];
-  let hasDevServerOptions = false;
 
-  for (const line of lines) {
+  for (const line of output.split("\n")) {
     const [, option = helpOption] = /^ {2}(?:-\w, )?--([\w-]+)/.exec(line) || [];
-    const isOwnedBy = (args) => option in args || option?.replace(/^no-/, "") in args;
-
-    if (
-      option &&
-      option !== helpOption &&
-      !isOwnedBy(webpackArguments) &&
-      isOwnedBy(devServerArguments)
-    ) {
-      if (!hasDevServerOptions) result.push("  <webpack-dev-server options>");
-
-      hasDevServerOptions = true;
-      continue;
-    }
-
-    const argument = webpackArguments[option] || devServerArguments[option];
+    const find = (args) => args[option] || args[option?.replace(/^no-/, "")];
+    const webpackArgument = find(webpackArguments);
+    const argument = webpackArgument || find(devServerArguments);
 
     if (!argument) {
       result.push(line);
+      continue;
+    }
+
+    const owner = webpackArgument ? "webpack" : "webpack-dev-server";
+
+    if (option !== helpOption && (isVerbose || !webpackArgument)) {
+      if (!collapsed.has(owner)) result.push(`  <${owner} options>`);
+
+      collapsed.add(owner);
       continue;
     }
 
@@ -52,15 +52,28 @@ const normalizeHelp = (stdout) => {
 
     result.push(
       line
-        .replace(normalizeStdout(argument.description), () => "<description>")
+        .replace(argument.description, () => "<description>")
         .replace(`Possible values: ${values}`, () => "Possible values: <values>"),
     );
   }
 
-  // The longest dev server option sets the width of the first column
+  // The longest collapsed option sets the width of the first column
   return (
-    hasDevServerOptions ? result.map((line) => line.replace(/(\S) {2,}/, "$1  ")) : result
+    collapsed.size > 0 ? result.map((line) => line.replace(/(\S) {2,}/, "$1  ")) : result
   ).join("\n");
+};
+
+/**
+ * @param {string} stdout stdout of a help command
+ * @param {Record<string, unknown>} args arguments which have to be listed
+ * @returns {string[]} names of arguments which are not listed
+ */
+const getMissingOptions = (stdout, args) => {
+  const options = new Set(
+    Array.from(stdout.matchAll(/^ {2}(?:-\w, )?--([\w-]+)/gm), ([, name]) => name),
+  );
+
+  return Object.keys(args).filter((name) => !options.has(name) && !options.has(`no-${name}`));
 };
 
 const nodeOptions = [`--import=${pathToFileURL(path.resolve(__dirname, "./set-blocking.js"))}`];
@@ -186,7 +199,7 @@ describe("help", () => {
 
       expect(exitCode).toBe(0);
       expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-      expect(normalizeHelp(stdout)).toMatchSnapshot("stdout");
+      expect(normalizeHelp(stdout, true)).toMatchSnapshot("stdout");
     });
 
     it(`should show help information for '${name}' command using command syntax`, async () => {
@@ -241,7 +254,7 @@ describe("help", () => {
 
         expect(exitCode).toBe(0);
         expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-        expect(normalizeHelp(stdout)).toMatchSnapshot("stdout");
+        expect(normalizeHelp(stdout, true)).toMatchSnapshot("stdout");
       });
 
       it(`should show help information for '${alias}' command using command syntax`, async () => {
@@ -258,16 +271,18 @@ describe("help", () => {
 
   it("should list every option of the installed webpack-dev-server for the 'serve' command", async () => {
     const { exitCode, stdout } = await run(__dirname, ["serve", "--help"], { nodeOptions });
-    const options = new Set(
-      Array.from(stdout.matchAll(/^ {2}(?:-\w, )?--([\w-]+)/gm), ([, name]) => name),
-    );
-    const missing = Object.keys(devServerArguments).filter(
-      (name) => !options.has(name) && !options.has(`no-${name}`),
-    );
 
     expect(exitCode).toBe(0);
-    expect(options.size).toBeGreaterThan(0);
-    expect(missing).toEqual([]);
+    expect(getMissingOptions(stdout, devServerArguments)).toEqual([]);
+  });
+
+  it("should list every option of the installed webpack for the 'build' command using the \"--help verbose\" option", async () => {
+    const { exitCode, stdout } = await run(__dirname, ["build", "--help", "verbose"], {
+      nodeOptions,
+    });
+
+    expect(exitCode).toBe(0);
+    expect(getMissingOptions(stdout, webpackArguments)).toEqual([]);
   });
 
   it("should show help information with options for sub commands", async () => {
