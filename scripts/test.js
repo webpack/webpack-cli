@@ -8,6 +8,7 @@ const { version } = require("webpack");
 const cleanupTest = require("./cleanup-test");
 
 const rootDirectory = path.resolve(__dirname, "..");
+const testDirectory = path.join(rootDirectory, "test", path.sep);
 const ownOptions = new Set(["--coverage", "--update-snapshots"]);
 const args = process.argv.slice(2).filter((arg) => !ownOptions.has(arg));
 const isCoverage = process.argv.includes("--coverage");
@@ -89,7 +90,7 @@ const { status } = spawnSync(
 );
 
 // The smoke tests don't create what it removes
-if (files.some((file) => file.startsWith(`test${path.sep}`))) {
+if (files.some((file) => path.resolve(rootDirectory, file).startsWith(testDirectory))) {
   cleanupTest();
 }
 
