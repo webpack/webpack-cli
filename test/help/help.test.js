@@ -596,6 +596,19 @@ describe("help", () => {
     });
   }
 
+  it("should link to the general documentation of an option without a known page", async () => {
+    const { exitCode, stderr, stdout } = await run(__dirname, ["help", "--new-option"], {
+      env: { WEBPACK_PACKAGE: path.resolve(__dirname, "./webpack-with-new-option.js") },
+    });
+
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr, "");
+    assert.match(
+      stripVTControlCharacters(stdout),
+      /Documentation: https:\/\/webpack\.js\.org\/configuration\/$/m,
+    );
+  });
+
   it("should not know the positive form of an option which can only be disabled", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--performance"]);
 
