@@ -81,4 +81,14 @@ describe("typescript commonjs configuration", () => {
     expect(exitCode).toBe(0);
     expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
   });
+
+  it("should support typescript commonjs configuration (using `ts-node` found by `interpret`)", async () => {
+    const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"], {
+      nodeOptions: ["--no-experimental-strip-types"],
+    });
+
+    expect(cleanStderr(stderr)).toBeFalsy();
+    expect(stdout).toBeTruthy();
+    expect(exitCode).toBe(0);
+  });
 });
