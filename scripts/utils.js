@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const BASE_DIR = "test/";
+const TEST_DIRECTORY = path.resolve(__dirname, "../test");
 
 /**
  * @param {string} folderToRead folder to read
@@ -43,9 +43,7 @@ function extractFolder(folderToRead, folders = [], folderStrategy = undefined) {
  * @returns {string[]} folders
  */
 function collectTestFolders(strategy) {
-  const testFolder = path.resolve(path.join(process.cwd(), BASE_DIR));
-
-  return extractFolder(testFolder, [], strategy);
+  return extractFolder(TEST_DIRECTORY, [], strategy);
 }
 
 module.exports = collectTestFolders;
