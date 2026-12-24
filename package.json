@@ -63,7 +63,6 @@
     "@changesets/cli": "^3.2.0",
     "@changesets/get-github-info": "^1.0.1",
     "@types/node": "^26.6.12",
-    "@types/rechoir": "^0.6.4",
     "coffeescript": "^2.7.1",
     "cspell": "^10.7.0",
     "del-cli": "^8.0.1",
