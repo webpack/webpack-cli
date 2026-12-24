@@ -128,7 +128,7 @@ describe("create-webpack-app generators", () => {
     expect(files).toContain("tsconfig.json");
     // `typescript` is for the editor and `check:types`, not for the build
     expect(installed).toContain("typescript");
-    expect(installed).not.toContain("ts-loader");
+    expect(installed.some((name) => name.startsWith("ts-loader"))).toBe(false);
   });
 
   it("keeps ts-loader reachable for what type stripping cannot do", async () => {
@@ -139,8 +139,8 @@ describe("create-webpack-app generators", () => {
     });
     const installed = packagesFrom(actions);
 
-    expect(installed).toContain("ts-loader");
-    // ts-loader 9 throws on TypeScript 7, so it pins the last 6.x with it
+    expect(installed).toContain("ts-loader@9");
+    // ts-loader 10 needs TypeScript 7 and ts-loader 9 throws on it, so both are pinned
     expect(installed).toContain("typescript@6");
     expect(installed).not.toContain("typescript");
   });
@@ -151,7 +151,9 @@ describe("create-webpack-app generators", () => {
     it(`keeps a TypeScript loader for the ${template} template`, async () => {
       const actions = await actionsFor(template, { langType: "Typescript", cssTool: "none" });
 
-      expect(packagesFrom(actions)).toContain("ts-loader");
+      expect(packagesFrom(actions)).toEqual(
+        expect.arrayContaining(["typescript@6", "ts-loader@9"]),
+      );
     });
   }
 });

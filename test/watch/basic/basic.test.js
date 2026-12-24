@@ -120,7 +120,7 @@ describe("basic", () => {
               process.nextTick(() => {
                 writeFileSync(
                   resolve(__dirname, "./src/entry.js"),
-                  "console.log('watch flag test');\n",
+                  'console.log("watch flag test");\n',
                 );
               });
 

@@ -9,6 +9,9 @@ const path = require("node:path");
 const [devServerVersion] = require("webpack-dev-server/package.json").version;
 const { getFreePort, run, runWatch } = require("../../utils/test-utils");
 
+// webpack >= 5.114 prints the code of an error too, e.g. `ERROR[ERR_WEBPACK_MODULE_PARSE] in`
+const ERROR_RE = /ERROR(\[\w+\])? in/;
+
 // Only plugin mode uses the CLI's watch callback.
 const describeDevServer6 = devServerVersion === "5" ? describe.skip : describe;
 
@@ -29,7 +32,7 @@ describeDevServer6("serve error handling", () => {
       },
     );
 
-    expect(stdout).toContain("ERROR in");
+    expect(stdout).toMatch(ERROR_RE);
     expect(stderr).toContain("Project is running at:");
     expect(exitCode).toBe(1);
   });
@@ -64,7 +67,7 @@ describeDevServer6("serve error handling", () => {
             proc.stdout.on("data", (chunk) => {
               output += chunk.toString();
 
-              if (!fixing && output.includes("ERROR in")) {
+              if (!fixing && ERROR_RE.test(output)) {
                 // Rewrite until the watcher picks the fix up, it can start after the first write
                 const fix = () => fs.writeFileSync(entry, `console.log(${Date.now()});`);
 
@@ -80,7 +83,7 @@ describeDevServer6("serve error handling", () => {
         },
       );
 
-      expect(stdout).toContain("ERROR in");
+      expect(stdout).toMatch(ERROR_RE);
       expect(stdout).toContain("compiled successfully");
       expect(exitCode).toBe(0);
     } finally {
