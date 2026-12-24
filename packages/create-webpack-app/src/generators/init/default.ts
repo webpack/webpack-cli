@@ -100,6 +100,8 @@ export default async function defaultInitGenerator(plop: NodePlopAPI) {
 
       // the config template reads this, so it has to be set whatever the language is
       answers.useTsLoader = false;
+      // the first version which loads `webpack.config.ts` and strips types
+      answers.nodeVersion = "22.6.0";
 
       switch (answers.langType) {
         case "ES6":
@@ -111,7 +113,13 @@ export default async function defaultInitGenerator(plop: NodePlopAPI) {
           answers.useTsLoader = answers.tsCompiler === "ts-loader";
 
           if (answers.useTsLoader) {
-            devDependencies.push(...getTsLoaderPackages());
+            const packages = getTsLoaderPackages();
+
+            devDependencies.push(...packages);
+
+            if (packages.includes("ts-loader@10")) {
+              answers.nodeVersion = "22.12.0";
+            }
           } else {
             devDependencies.push("typescript");
           }

@@ -153,6 +153,21 @@ describe("create-webpack-app generators", () => {
     expect(installed).not.toContain("typescript");
   });
 
+  it("requires the version of Node.js which the installed ts-loader supports", async () => {
+    const answers = { langType: "Typescript", cssTool: "none", tsCompiler: "ts-loader" };
+    const { actions } = await generatorFor("default");
+    const withLoader = { ...BASE_ANSWERS, ...answers };
+    const builtIn = { ...BASE_ANSWERS, ...answers, tsCompiler: "built-in" };
+
+    actions(withLoader);
+    actions(builtIn);
+
+    const usesLatest = (await tsLoaderPackages()).includes("ts-loader@10");
+
+    expect(withLoader.nodeVersion).toBe(usesLatest ? "22.12.0" : "22.6.0");
+    expect(builtIn.nodeVersion).toBe("22.6.0");
+  });
+
   it("installs the versions of ts-loader and TypeScript which work together", async () => {
     const latest = ["typescript@7", "ts-loader@10"];
     const forOldNode = ["typescript@6", "ts-loader@9"];
