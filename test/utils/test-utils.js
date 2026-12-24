@@ -2,11 +2,11 @@
 
 const { exec } = require("node:child_process");
 const fs = require("node:fs");
-const { isIPv6 } = require("node:net");
+const net = require("node:net");
 const path = require("node:path");
+const { Writable } = require("node:stream");
+const { text } = require("node:stream/consumers");
 const { stripVTControlCharacters } = require("node:util");
-const concat = require("concat-stream");
-const { Writable } = require("readable-stream");
 const { cli } = require("webpack");
 
 const WEBPACK_PATH = path.resolve(__dirname, "../../packages/webpack-cli/bin/cli.js");
@@ -182,14 +182,14 @@ const runPromptWithAnswers = async (cwd, args, answers = [], options = {}) => {
           return;
         }
 
-        const text = stripVTControlCharacters(output).trim();
+        const question = stripVTControlCharacters(output).trim();
 
-        if (text.length <= 0) {
+        if (question.length <= 0) {
           callback();
           return;
         }
 
-        if (waitAnswer && /\(.+\)$/m.test(text)) {
+        if (waitAnswer && /\(.+\)$/m.test(question)) {
           waitAnswer = false;
           writeAnswer(output);
         }
@@ -199,38 +199,11 @@ const runPromptWithAnswers = async (cwd, args, answers = [], options = {}) => {
     }),
   );
 
-  return new Promise((resolve) => {
-    /** @type {{ stdout: string, stderr: string }} */
-    const obj = {};
+  const [stdout, stderr] = await Promise.all([text(proc.stdout), text(proc.stderr)]);
 
-    let stdoutDone = false;
-    let stderrDone = false;
+  processKill(proc);
 
-    const complete = () => {
-      if (stdoutDone && stderrDone) {
-        processKill(proc);
-        resolve(obj);
-      }
-    };
-
-    proc.stdout.pipe(
-      concat((result) => {
-        stdoutDone = true;
-        obj.stdout = result.toString();
-
-        complete();
-      }),
-    );
-
-    proc.stderr.pipe(
-      concat((result) => {
-        stderrDone = true;
-        obj.stderr = result.toString();
-
-        complete();
-      }),
-    );
-  });
+  return { stdout, stderr };
 };
 
 const normalizeVersions = (output) =>
@@ -272,7 +245,7 @@ const IPV4 = /(25[0-5]|2[0-4][0-9]|1?[0-9][0-9]{1,2})(\.(25[0-5]|2[0-4][0-9]|1?[
 // an IPv6 address stay as they are.
 const IPV6 = /\[([0-9a-f:.]+)(%[^\]]+)?\]/gi;
 const replaceIPv6 = (match, address) =>
-  address !== "::1" && isIPv6(address) ? "[x:x:x:x:x:x:x:x]" : match;
+  address !== "::1" && net.isIPv6(address) ? "[x:x:x:x:x:x:x:x]" : match;
 
 const normalizeStderr = (stderr) => {
   if (typeof stderr !== "string") {
@@ -404,6 +377,24 @@ const cleanStderr = (stderr) =>
     : stderr;
 
 /**
+ * @param {number} port port
+ * @param {string=} host host, every address by default
+ * @returns {Promise<boolean>} whether the port is free
+ */
+const isFreePort = (port, host) =>
+  new Promise((resolve) => {
+    const server = net.createServer();
+
+    // The host itself can be unavailable, e.g. without IPv6
+    server.once("error", (error) =>
+      resolve(error.code !== "EADDRINUSE" && error.code !== "EACCES"),
+    );
+    server.listen({ port, host }, () => server.close(() => resolve(true)));
+  });
+
+const usedPorts = new Set();
+
+/**
  * Get a free port for a dev server.
  *
  * A port from the OS comes from the ephemeral range, where outgoing connections (e.g. of
@@ -414,11 +405,26 @@ const cleanStderr = (stderr) =>
  * @returns {Promise<number>} free port
  */
 const getFreePort = async (exclude = []) => {
-  const { default: getPort, portNumbers } = await import("get-port");
   // 120 ranges keep ports below 32768, where the ephemeral range of Linux starts
   const from = 20000 + ((Number(process.env.JEST_WORKER_ID || 1) - 1) % 120) * 100;
 
-  return getPort({ port: portNumbers(from, from + 99), exclude });
+  for (let port = from; port < from + 100; port++) {
+    if (usedPorts.has(port) || exclude.includes(port)) {
+      continue;
+    }
+
+    usedPorts.add(port);
+
+    if (
+      (await isFreePort(port)) &&
+      (await isFreePort(port, "127.0.0.1")) &&
+      (await isFreePort(port, "0.0.0.0"))
+    ) {
+      return port;
+    }
+  }
+
+  throw new Error(`No free port from ${from} to ${from + 99}`);
 };
 
 const uniqueDirectoryForTest = async () => {

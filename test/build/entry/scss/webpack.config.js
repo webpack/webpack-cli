@@ -1,5 +1,3 @@
-const MiniCssExtractPlugin = require("mini-css-extract-plugin");
-
 module.exports = {
   mode: "development",
   entry: {
@@ -12,18 +10,9 @@ module.exports = {
     rules: [
       {
         test: /\.scss$/,
-        use: [
-          // fallback to style-loader in development
-          MiniCssExtractPlugin.loader,
-          "css-loader",
-          "sass-loader",
-        ],
+        type: "css/auto",
+        use: ["sass-loader"],
       },
     ],
   },
-  plugins: [
-    new MiniCssExtractPlugin({
-      filename: "[name].css",
-    }),
-  ],
 };
