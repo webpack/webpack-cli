@@ -1,5 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 const { runWatch } = require("../../utils/test-utils");
 
 const triggers = process.platform === "win32" ? ["stdin"] : ["SIGINT", "SIGTERM", "stdin"];
@@ -31,24 +34,22 @@ const stopAfter = (trigger, pattern) => ({
 });
 
 describe("watch shutdown", () => {
-  it.each(triggers)(
-    "should preserve the failure exit code and close the compiler on %s",
-    async (trigger) => {
+  for (const trigger of triggers) {
+    it(`should preserve the failure exit code and close the compiler on ${trigger}`, async () => {
       const { exitCode, stdout } = await runWatch(
         __dirname,
         ["watch", "--config", "./error.config.js", "--watch-options-stdin"],
         stopAfter(trigger, /compiled with \d+ errors?/),
       );
 
-      expect(stdout).toContain("ERROR");
-      expect(exitCode).toBe(1);
-      expect(stdout.match(/Compiler shutdown/g)).toHaveLength(1);
-    },
-  );
+      assertIncludes(stdout, "ERROR");
+      assert.strictEqual(exitCode, 1);
+      assert.strictEqual(stdout.match(/Compiler shutdown/g).length, 1);
+    });
+  }
 
-  it.each(triggers)(
-    "should preserve the failure exit code with '--fail-on-warnings' on %s",
-    async (trigger) => {
+  for (const trigger of triggers) {
+    it(`should preserve the failure exit code with '--fail-on-warnings' on ${trigger}`, async () => {
       const { exitCode, stdout } = await runWatch(
         __dirname,
         [
@@ -69,20 +70,22 @@ describe("watch shutdown", () => {
         stopAfter(trigger, /compiled with \d+ warnings?/),
       );
 
-      expect(stdout).toContain("WARNING");
-      expect(exitCode).toBe(1);
-      expect(stdout.match(/Compiler shutdown/g)).toHaveLength(1);
-    },
-  );
+      assertIncludes(stdout, "WARNING");
+      assert.strictEqual(exitCode, 1);
+      assert.strictEqual(stdout.match(/Compiler shutdown/g).length, 1);
+    });
+  }
 
-  it.each(triggers)("should exit successfully on %s after a successful build", async (trigger) => {
-    const { exitCode, stdout } = await runWatch(
-      __dirname,
-      ["watch", "--config", "./success.config.js", "--watch-options-stdin"],
-      stopAfter(trigger, /compiled successfully/),
-    );
+  for (const trigger of triggers) {
+    it(`should exit successfully on ${trigger} after a successful build`, async () => {
+      const { exitCode, stdout } = await runWatch(
+        __dirname,
+        ["watch", "--config", "./success.config.js", "--watch-options-stdin"],
+        stopAfter(trigger, /compiled successfully/),
+      );
 
-    expect(exitCode).toBe(0);
-    expect(stdout.match(/Compiler shutdown/g)).toHaveLength(1);
-  });
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(stdout.match(/Compiler shutdown/g).length, 1);
+    });
+  }
 });

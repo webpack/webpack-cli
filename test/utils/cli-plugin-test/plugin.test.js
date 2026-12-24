@@ -1,20 +1,23 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
 const { cli } = require("webpack");
+const { assertIncludes } = require("../assert");
 const { cleanStderr, run } = require("../test-utils");
 
 describe("webpack-cli-test-plugin Test", () => {
   it("should log the webpack configuration", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("target: 'node'");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "target: 'node'");
 
     if (typeof cli !== "undefined") {
-      expect(stdout).toContain("alias: { alias: [ 'alias1', 'alias2' ] }");
+      assertIncludes(stdout, "alias: { alias: [ 'alias1', 'alias2' ] }");
     }
 
-    expect(stdout).toContain("WebpackCLITestPlugin");
+    assertIncludes(stdout, "WebpackCLITestPlugin");
   });
 });

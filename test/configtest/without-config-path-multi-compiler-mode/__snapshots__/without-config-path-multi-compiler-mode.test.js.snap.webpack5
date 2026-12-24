@@ -1,9 +1,9 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+exports[`'configtest' command without the configuration path option > should validate default configuration 1`] = `
 
-exports[`'configtest' command without the configuration path option should validate default configuration: stderr 1`] = `""`;
+`;
 
-exports[`'configtest' command without the configuration path option should validate default configuration: stdout 1`] = `
-"
+exports[`'configtest' command without the configuration path option > should validate default configuration 2`] = `
+
 ⬡ webpack configtest
 ────────────────────────────────────────────────────────────────────────
 Validating your webpack configuration.
@@ -14,5 +14,5 @@ Validating your webpack configuration.
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;

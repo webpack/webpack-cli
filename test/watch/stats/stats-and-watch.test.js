@@ -1,20 +1,22 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
 const { cleanStderr, runWatch } = require("../../utils/test-utils");
 
 describe("stats and watch", () => {
   it('should not log stats with the "none" value from the configuration', async () => {
     const { stderr, stdout } = await runWatch(__dirname, ["-c", "./webpack.config.js"]);
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it('should not log stats with the "none" value from the configuration and multi compiler mode', async () => {
     const { stderr, stdout } = await runWatch(__dirname, ["-c", "./multi-webpack.config.js"]);
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it('should log stats with the "normal" value in arguments', async () => {
@@ -25,7 +27,7 @@ describe("stats and watch", () => {
       "normal",
     ]);
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 });

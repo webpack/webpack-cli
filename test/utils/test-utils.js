@@ -3,6 +3,7 @@
 const { exec } = require("node:child_process");
 const fs = require("node:fs");
 const net = require("node:net");
+const os = require("node:os");
 const path = require("node:path");
 const { Writable } = require("node:stream");
 const { text } = require("node:stream/consumers");
@@ -53,6 +54,8 @@ const createProcess = ({ execaNode, execa }, cwd, args, options) => {
       stdio: ENABLE_LOG_COMPILATION ? "inherit" : "pipe",
       maxBuffer: Infinity,
       ...options,
+      // A project which the tests generate has own tests
+      env: { NODE_TEST_CONTEXT: undefined, ...options.env },
     },
   );
 };
@@ -393,20 +396,46 @@ const isFreePort = (port, host) =>
   });
 
 const usedPorts = new Set();
+let firstPort;
+
+/**
+ * Reserve a range of ports for this test file until it ends. Every file runs in its own
+ * process, and the runner is the parent of all of them.
+ * @returns {number} first port of the range
+ */
+const reservePorts = () => {
+  // 120 ranges keep ports below 32768, where the ephemeral range of Linux starts
+  for (let range = 0; range < 120; range++) {
+    const lock = path.join(os.tmpdir(), `webpack-cli-ports-${process.ppid}-${range}`);
+
+    try {
+      fs.writeFileSync(lock, "", { flag: "wx" });
+    } catch {
+      continue;
+    }
+
+    process.on("exit", () => fs.rmSync(lock, { force: true }));
+
+    return 20000 + range * 100;
+  }
+
+  throw new Error("Every range of ports is in use");
+};
 
 /**
  * Get a free port for a dev server.
  *
  * A port from the OS comes from the ephemeral range, where outgoing connections (e.g. of
- * tests that install packages) can take it before the dev server listens, and Jest
- * workers running in parallel can get the same one. So each worker takes ports from its
+ * tests that install packages) can take it before the dev server listens, and test
+ * files running in parallel can get the same one. So each file takes ports from its
  * own range below the ephemeral ones.
  * @param {number[]=} exclude ports to skip
  * @returns {Promise<number>} free port
  */
 const getFreePort = async (exclude = []) => {
-  // 120 ranges keep ports below 32768, where the ephemeral range of Linux starts
-  const from = 20000 + ((Number(process.env.JEST_WORKER_ID || 1) - 1) % 120) * 100;
+  firstPort ??= reservePorts();
+
+  const from = firstPort;
 
   for (let port = from; port < from + 100; port++) {
     if (usedPorts.has(port) || exclude.includes(port)) {

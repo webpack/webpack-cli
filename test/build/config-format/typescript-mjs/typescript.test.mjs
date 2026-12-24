@@ -1,5 +1,7 @@
+import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { describe, it } from "node:test";
 import { cleanStderr, run } from "../../../utils/test-utils.js";
 
 const __dirname = import.meta.dirname;
@@ -8,10 +10,10 @@ describe("typescript ecma modules configuration", () => {
   it("should support typescript ecma modules configuration (Node.js build-in support)", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"]);
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should support typescript ecma modules configuration (Node.js build-in support using `--experimental-transform-types`)", async () => {
@@ -21,19 +23,19 @@ describe("typescript ecma modules configuration", () => {
       nodeOptions: ["--no-warnings", ...(major < 26 ? ["--experimental-transform-types"] : [])],
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should support typescript ecma modules configuration (using `--import` and prefer `--import` over built-in feature)", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"]);
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should support typescript ecma modules configuration (using `--import=ts-node/esm`)", async () => {
@@ -45,10 +47,10 @@ describe("typescript ecma modules configuration", () => {
       ],
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should support typescript ecma modules configuration (using `--experimental-loader=ts-node/esm`)", async () => {
@@ -63,9 +65,9 @@ describe("typescript ecma modules configuration", () => {
       ],
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 });

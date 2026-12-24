@@ -1,6 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
 const { run } = require("../../../utils/test-utils");
 
 describe("config flag with undefined export config file", () => {
@@ -10,8 +12,8 @@ describe("config flag with undefined export config file", () => {
       resolve(__dirname, "webpack.config.js"),
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr).toMatch(/Default export is missing or nullish at/);
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.match(stderr, /Default export is missing or nullish at/);
+    assert.ok(stdout);
   });
 });

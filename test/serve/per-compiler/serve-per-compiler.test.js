@@ -1,5 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const { getFreePort, runWatch } = require("../../utils/test-utils");
 
 /**
@@ -67,37 +70,37 @@ describe("serve with a dev server per compiler", () => {
   it("should serve all compilers by every dev server by default", async () => {
     const { exitCode, responses, stdout } = await serve([]);
 
-    expect(exitCode).toBe(0);
-    expect(responses).toEqual({
+    assert.strictEqual(exitCode, 0);
+    assert.deepStrictEqual(responses, {
       "app:app": 200,
       "app:admin": 200,
       "admin:app": 200,
       "admin:admin": 200,
     });
     // Every dev server prints the stats of all compilers using its own options
-    expect(stdout.match(/app\.js/g)).toHaveLength(1);
-    expect(stdout.match(/admin\.js/g)).toHaveLength(1);
+    assert.strictEqual(stdout.match(/app\.js/g).length, 1);
+    assert.strictEqual(stdout.match(/admin\.js/g).length, 1);
   });
 
   it("should serve each compiler only by its own dev server using the '--dev-server-per-compiler' option", async () => {
     const { exitCode, responses, stdout } = await serve(["--dev-server-per-compiler"]);
 
-    expect(exitCode).toBe(0);
-    expect(responses).toEqual({
+    assert.strictEqual(exitCode, 0);
+    assert.deepStrictEqual(responses, {
       "app:app": 200,
       "app:admin": 404,
       "admin:app": 404,
       "admin:admin": 200,
     });
     // Each compiler is printed using the stats options of its own dev server
-    expect(stdout).toContain("app.js");
-    expect(stdout).not.toContain("admin.js");
+    assertIncludes(stdout, "app.js");
+    assertNotIncludes(stdout, "admin.js");
   });
 
   it("should work with a single compiler using the '--dev-server-per-compiler' option", async () => {
     const { exitCode, responses } = await serve(["--dev-server-per-compiler"], "single.config.js");
 
-    expect(exitCode).toBe(0);
-    expect(responses).toEqual({ "app:app": 200 });
+    assert.strictEqual(exitCode, 0);
+    assert.deepStrictEqual(responses, { "app:app": 200 });
   });
 });

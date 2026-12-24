@@ -1,7 +1,10 @@
+const assert = require("node:assert/strict");
+const { before, beforeEach, describe, it } = require("node:test");
+
 let CLI;
 
 describe("isPackageInstalled", () => {
-  beforeAll(async () => {
+  before(async () => {
     ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
   });
 
@@ -12,10 +15,10 @@ describe("isPackageInstalled", () => {
   });
 
   it("should return true for installed package", async () => {
-    expect(await cli.isPackageInstalled("webpack")).toBe(true);
+    assert.strictEqual(await cli.isPackageInstalled("webpack"), true);
   });
 
   it("should return false for uninstalled package", async () => {
-    expect(await cli.isPackageInstalled("unknown")).toBe(false);
+    assert.strictEqual(await cli.isPackageInstalled("unknown"), false);
   });
 });

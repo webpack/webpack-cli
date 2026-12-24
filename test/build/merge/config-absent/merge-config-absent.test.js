@@ -1,5 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../../utils/assert");
 const { run } = require("../../../utils/test-utils");
 
 describe("merge flag configuration", () => {
@@ -13,10 +16,10 @@ describe("merge flag configuration", () => {
       "--merge",
     ]);
 
-    expect(exitCode).toBe(2);
+    assert.strictEqual(exitCode, 2);
     // Since the process will exit, nothing on stdout
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(stdout, "");
     // Confirm that the user is notified
-    expect(stderr).toContain("Failed to load './2.js' config");
+    assertIncludes(stderr, "Failed to load './2.js' config");
   });
 });

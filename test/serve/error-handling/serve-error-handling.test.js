@@ -1,9 +1,12 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
+const { beforeEach, describe, it } = require("node:test");
+const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const { getFreePort, run, runWatch } = require("../../utils/test-utils");
 
 // webpack >= 5.114 prints the code of an error too, e.g. `ERROR[ERR_WEBPACK_MODULE_PARSE] in`
@@ -28,9 +31,9 @@ describe("serve error handling", () => {
       },
     );
 
-    expect(stdout).toMatch(ERROR_RE);
-    expect(stderr).toContain("Project is running at:");
-    expect(exitCode).toBe(1);
+    assert.match(stdout, ERROR_RE);
+    assertIncludes(stderr, "Project is running at:");
+    assert.strictEqual(exitCode, 1);
   });
 
   it("should reset the failure exit code after a successful rebuild", async () => {
@@ -79,9 +82,9 @@ describe("serve error handling", () => {
         },
       );
 
-      expect(stdout).toMatch(ERROR_RE);
-      expect(stdout).toContain("compiled successfully");
-      expect(exitCode).toBe(0);
+      assert.match(stdout, ERROR_RE);
+      assertIncludes(stdout, "compiled successfully");
+      assert.strictEqual(exitCode, 0);
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });
     }
@@ -97,14 +100,13 @@ describe("serve error handling", () => {
       },
     );
 
-    expect(stdout).toContain("WARNING");
-    expect(stderr).toContain("Project is running at:");
-    expect(exitCode).toBe(1);
+    assertIncludes(stdout, "WARNING");
+    assertIncludes(stderr, "Project is running at:");
+    assert.strictEqual(exitCode, 1);
   });
 
-  it.each(process.platform === "win32" ? ["stdin"] : ["SIGINT", "SIGTERM", "stdin"])(
-    "should preserve failure status and close the compiler on %s",
-    async (trigger) => {
+  for (const trigger of process.platform === "win32" ? ["stdin"] : ["SIGINT", "SIGTERM", "stdin"]) {
+    it(`should preserve failure status and close the compiler on ${trigger}`, async () => {
       const { exitCode, stdout, stderr } = await runWatch(
         __dirname,
         [
@@ -154,11 +156,11 @@ describe("serve error handling", () => {
         },
       );
 
-      expect(exitCode).toBe(1);
-      expect(stderr).toContain("Server ready: 1 SIGINT, 1 SIGTERM");
-      expect(stdout.match(/Compiler shutdown/g)).toHaveLength(1);
-    },
-  );
+      assert.strictEqual(exitCode, 1);
+      assertIncludes(stderr, "Server ready: 1 SIGINT, 1 SIGTERM");
+      assert.strictEqual(stdout.match(/Compiler shutdown/g).length, 1);
+    });
+  }
 
   it("should log the error and exit when the dev server fails inside the watch run", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, [
@@ -167,9 +169,9 @@ describe("serve error handling", () => {
       "setup-failure.config.js",
     ]);
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain("Injected middleware failure");
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "Injected middleware failure");
+    assert.strictEqual(stdout, "");
   });
 
   it("should log the error and exit when the port is already in use", async () => {
@@ -190,9 +192,9 @@ describe("serve error handling", () => {
         port,
       ]);
 
-      expect(exitCode).toBe(2);
-      expect(stderr).toContain("EADDRINUSE");
-      expect(stdout.match(/Compiler shutdown/g)).toHaveLength(1);
+      assert.strictEqual(exitCode, 2);
+      assertIncludes(stderr, "EADDRINUSE");
+      assert.strictEqual(stdout.match(/Compiler shutdown/g).length, 1);
     } finally {
       server.close();
     }
@@ -205,11 +207,12 @@ describe("serve error handling", () => {
       "bad-middleware.config.js",
     ]);
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain(
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(
+      stderr,
       "Dev Middleware has been initialized using an options object that does not match the API schema",
     );
-    expect(stderr).not.toContain("at Server.setupMiddlewares");
-    expect(stdout).toBeFalsy();
+    assertNotIncludes(stderr, "at Server.setupMiddlewares");
+    assert.strictEqual(stdout, "");
   });
 });

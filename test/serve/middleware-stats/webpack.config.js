@@ -8,7 +8,7 @@ module.exports = (env) => {
   const makeConfig = (name) => ({
     name,
     mode: "development",
-    entry: "../rebuild/src/index.js",
+    entry: "./src/index.js",
     output: { filename: `${name}.js` },
     stats: env.kind === "none" || env.kind === "false" ? "normal" : "none",
     plugins: [

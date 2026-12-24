@@ -31,7 +31,7 @@ npm-debug.*
 # yarn log
 yarn-error.log
 
-# Jest Coverage
+# Coverage
 coverage
 .nyc_output
 

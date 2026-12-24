@@ -1,27 +1,30 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../../utils/assert");
 const { cleanStderr, readdir, run } = require("../../../utils/test-utils");
 
 describe("source-map object", () => {
   it("should treat source-map settings right", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, []);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
     // multi compilers
-    expect(stdout).toContain("devtool: 'source-map'");
-    expect(stdout).toContain("devtool: 'eval-cheap-module-source-map'");
+    assertIncludes(stdout, "devtool: 'source-map'");
+    assertIncludes(stdout, "devtool: 'eval-cheap-module-source-map'");
 
     let files;
 
     try {
       files = await readdir(resolve(__dirname, "dist"));
     } catch (error) {
-      expect(error).toBeNull();
+      assert.strictEqual(error, null);
     }
 
-    expect(files).toHaveLength(3);
+    assert.strictEqual(files.length, 3);
   });
 
   it("should override entire array on flag", async () => {
@@ -32,18 +35,18 @@ describe("source-map object", () => {
       "./binary",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("devtool: 'source-map'");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "devtool: 'source-map'");
 
     let files;
 
     try {
       files = await readdir(resolve(__dirname, "binary"));
     } catch (error) {
-      expect(error).toBeNull();
+      assert.strictEqual(error, null);
     }
 
-    expect(files).toHaveLength(4);
+    assert.strictEqual(files.length, 4);
   });
 });

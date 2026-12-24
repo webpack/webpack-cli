@@ -31,6 +31,21 @@ export default defineConfig([
     },
   },
   {
+    files: ["./test/**/*.{js,mjs,ts}"],
+    rules: {
+      // Fixtures and tests are never published and use features of the versions they test
+      camelcase: "off",
+      "id-length": "off",
+      "n/no-unpublished-import": "off",
+      "n/no-unpublished-require": "off",
+      "n/no-unsupported-features/node-builtins": "off",
+      // Tests in a loop read what `before` and `beforeEach` assign
+      "no-loop-func": "off",
+      // It takes `test-utils.js` for a test
+      "node-test/no-import-test-files": "off",
+    },
+  },
+  {
     // Tests for empty files
     files: ["test/build/config/no-code/webpack.config.js", "test/build/entry/config-entry/a.js"],
     rules: {

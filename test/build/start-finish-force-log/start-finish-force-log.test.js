@@ -1,5 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 const { run, runWatch } = require("../../utils/test-utils");
 
 describe("start finish force log", () => {
@@ -8,10 +11,10 @@ describe("start finish force log", () => {
       env: { WEBPACK_CLI_START_FINISH_FORCE_LOG: true },
     });
 
-    expect(exitCode).toBe(0);
-    expect(stderr).toContain("Compiler starting...");
-    expect(stderr).toContain("Compiler finished");
-    expect(stdout).toContain("compiled successfully");
+    assert.strictEqual(exitCode, 0);
+    assertIncludes(stderr, "Compiler starting...");
+    assertIncludes(stderr, "Compiler finished");
+    assertIncludes(stdout, "compiled successfully");
   });
 
   it("should show name of the config", async () => {
@@ -19,10 +22,10 @@ describe("start finish force log", () => {
       env: { WEBPACK_CLI_START_FINISH_FORCE_LOG: true },
     });
 
-    expect(exitCode).toBe(0);
-    expect(stderr).toContain("Compiler 'log config' starting...");
-    expect(stderr).toContain("Compiler 'log config' finished");
-    expect(stdout).toContain("compiled successfully");
+    assert.strictEqual(exitCode, 0);
+    assertIncludes(stderr, "Compiler 'log config' starting...");
+    assertIncludes(stderr, "Compiler 'log config' finished");
+    assertIncludes(stdout, "compiled successfully");
   });
 
   it("should work with watch", async () => {
@@ -30,9 +33,9 @@ describe("start finish force log", () => {
       env: { WEBPACK_CLI_START_FINISH_FORCE_LOG: true },
       killString: /Compiler finished/,
     });
-    expect(stderr).toContain("Compiler starting...");
-    expect(stderr).toContain("Compiler finished");
-    expect(stdout).toContain("compiled successfully");
+    assertIncludes(stderr, "Compiler starting...");
+    assertIncludes(stderr, "Compiler finished");
+    assertIncludes(stdout, "compiled successfully");
   });
 
   it("should work with multi compiler", async () => {
@@ -43,12 +46,12 @@ describe("start finish force log", () => {
         env: { WEBPACK_CLI_START_FINISH_FORCE_LOG: true },
       },
     );
-    expect(exitCode).toBe(0);
-    expect(exitCode).toBe(0);
-    expect(stderr).toContain("Compiler 'Gojou' starting...");
-    expect(stderr).toContain("Compiler 'Satoru' starting...");
-    expect(stderr).toContain("Compiler 'Gojou' finished");
-    expect(stderr).toContain("Compiler 'Satoru' finished");
-    expect(stdout).toContain("compiled successfully");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(exitCode, 0);
+    assertIncludes(stderr, "Compiler 'Gojou' starting...");
+    assertIncludes(stderr, "Compiler 'Satoru' starting...");
+    assertIncludes(stderr, "Compiler 'Gojou' finished");
+    assertIncludes(stderr, "Compiler 'Satoru' finished");
+    assertIncludes(stdout, "compiled successfully");
   });
 });

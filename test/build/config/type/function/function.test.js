@@ -1,7 +1,9 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { existsSync } = require("node:fs");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
 const { cleanStderr, run } = require("../../../../utils/test-utils");
 
 describe("function", () => {
@@ -11,9 +13,9 @@ describe("function", () => {
       resolve(__dirname, "webpack.config.js"),
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(existsSync(resolve(__dirname, "./binary/functor.js"))).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.ok(existsSync(resolve(__dirname, "./binary/functor.js")));
   });
 });

@@ -1,6 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
 const { cleanStderr, normalizeStderr, normalizeStdout, run } = require("../../utils/test-utils");
 
 describe("output flag named bundles", () => {
@@ -11,9 +13,9 @@ describe("output flag named bundles", () => {
       false,
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it("should resolve the path to binary/a.bundle.js as ./binary/a.bundle.js", async () => {
@@ -23,9 +25,9 @@ describe("output flag named bundles", () => {
       false,
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it("should create multiple bundles with an overriding flag", async () => {
@@ -35,9 +37,9 @@ describe("output flag named bundles", () => {
       false,
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it("should successfully compile multiple entries", async () => {
@@ -46,16 +48,16 @@ describe("output flag named bundles", () => {
       resolve(__dirname, "webpack.multiple.config.js"),
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
-  it("should output file in bin directory using default webpack config with warning for empty output value", async () => {
+  it("should output file in bin directory using default webpack config with warning for empty output value", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--output-path"]);
 
-    expect(exitCode).toBe(2);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+    assert.strictEqual(exitCode, 2);
+    t.assert.snapshot(normalizeStderr(stderr));
+    t.assert.snapshot(normalizeStdout(stdout));
   });
 });

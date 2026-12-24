@@ -22,6 +22,12 @@ function resolveFromCwd(specifier, err) {
 }
 
 // Asynchronous hook, used with `module.register()`
+/**
+ * @param {string} specifier specifier
+ * @param {object} context context
+ * @param {(specifier: string, context: object) => unknown} nextResolve the next hook
+ * @returns {unknown} resolved module
+ */
 export async function resolve(specifier, context, nextResolve) {
   try {
     return await nextResolve(specifier, context);
@@ -31,6 +37,12 @@ export async function resolve(specifier, context, nextResolve) {
 }
 
 // Synchronous hook, used with `module.registerHooks()`
+/**
+ * @param {string} specifier specifier
+ * @param {object} context context
+ * @param {(specifier: string, context: object) => unknown} nextResolve the next hook
+ * @returns {unknown} resolved module
+ */
 export function resolveSync(specifier, context, nextResolve) {
   try {
     return nextResolve(specifier, context);

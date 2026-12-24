@@ -1,25 +1,27 @@
+const { after, afterEach, before, beforeEach, describe, it, mock } = require("node:test");
+
 let CLI;
 
 describe("CLI API", () => {
-  beforeAll(async () => {
+  before(async () => {
     ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
   });
 
   let cli;
 
   beforeEach(() => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
+    mock.method(console, "error", () => {});
 
     cli = new CLI();
   });
 
-  afterAll(() => {
-    console.error.mockRestore();
+  after(() => {
+    mock.restoreAll();
   });
 
   describe("makeCommand", () => {
-    it("should make command", async () => {
-      expect.assertions(1);
+    it("should make command", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -27,15 +29,15 @@ describe("CLI API", () => {
         name: "command",
         options: [],
         action: (options) => {
-          expect(options).toEqual({});
+          t.assert.deepStrictEqual(options, {});
         },
       });
 
       command.parseAsync([], { from: "user" });
     });
 
-    it("should make command with Boolean option by default", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean option by default", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -48,15 +50,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ boolean: true });
+          t.assert.deepStrictEqual(options, { boolean: true });
         },
       });
 
       command.parseAsync(["--boolean"], { from: "user" });
     });
 
-    it("should make command with Boolean option", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -70,15 +72,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ boolean: true });
+          t.assert.deepStrictEqual(options, { boolean: true });
         },
       });
 
       command.parseAsync(["--boolean"], { from: "user" });
     });
 
-    it("should make command with Boolean option and negative value", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean option and negative value", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -93,15 +95,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ boolean: false });
+          t.assert.deepStrictEqual(options, { boolean: false });
         },
       });
 
       command.parseAsync(["--no-boolean"], { from: "user" });
     });
 
-    it("should make command with configs boolean option", async () => {
-      expect.assertions(1);
+    it("should make command with configs boolean option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -119,15 +121,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ configsBoolean: false });
+          t.assert.deepStrictEqual(options, { configsBoolean: false });
         },
       });
 
       command.parseAsync(["--no-configs-boolean"], { from: "user" });
     });
 
-    it("should make command with configs number option", async () => {
-      expect.assertions(1);
+    it("should make command with configs number option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -145,15 +147,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ configsNumber: 42 });
+          t.assert.deepStrictEqual(options, { configsNumber: 42 });
         },
       });
 
       command.parseAsync(["--configs-number", "42"], { from: "user" });
     });
 
-    it("should make command with configs string option", async () => {
-      expect.assertions(1);
+    it("should make command with configs string option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -171,15 +173,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ configsString: "foo" });
+          t.assert.deepStrictEqual(options, { configsString: "foo" });
         },
       });
 
       command.parseAsync(["--configs-string", "foo"], { from: "user" });
     });
 
-    it("should make command with configs path option", async () => {
-      expect.assertions(1);
+    it("should make command with configs path option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -197,7 +199,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ configsPath: "/root/foo" });
+          t.assert.deepStrictEqual(options, { configsPath: "/root/foo" });
         },
       });
 
@@ -206,8 +208,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with configs RegExp option", async () => {
-      expect.assertions(1);
+    it("should make command with configs RegExp option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -225,15 +227,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ configsRegexp: "\\w+" });
+          t.assert.deepStrictEqual(options, { configsRegexp: "\\w+" });
         },
       });
 
       command.parseAsync(["--configs-regexp", "\\w+"], { from: "user" });
     });
 
-    it("should make command with configs enum/string option", async () => {
-      expect.assertions(1);
+    it("should make command with configs enum/string option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -252,15 +254,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ enumString: "foo" });
+          t.assert.deepStrictEqual(options, { enumString: "foo" });
         },
       });
 
       command.parseAsync(["--enum-string", "foo"], { from: "user" });
     });
 
-    it("should make command with configs enum/number option", async () => {
-      expect.assertions(1);
+    it("should make command with configs enum/number option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -279,15 +281,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ enumNumber: 42 });
+          t.assert.deepStrictEqual(options, { enumNumber: 42 });
         },
       });
 
       command.parseAsync(["--enum-number", "42"], { from: "user" });
     });
 
-    it("should make command with configs enum/boolean option", async () => {
-      expect.assertions(1);
+    it("should make command with configs enum/boolean option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -306,15 +308,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ enumBoolean: false });
+          t.assert.deepStrictEqual(options, { enumBoolean: false });
         },
       });
 
       command.parseAsync(["--no-enum-boolean"], { from: "user" });
     });
 
-    it("should make command with Boolean option and negative value #2", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean option and negative value #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -329,15 +331,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ boolean: false });
+          t.assert.deepStrictEqual(options, { boolean: false });
         },
       });
 
       command.parseAsync(["--boolean", "--no-boolean"], { from: "user" });
     });
 
-    it("should make command with Boolean option and negative value #3", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean option and negative value #3", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -352,15 +354,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ boolean: true });
+          t.assert.deepStrictEqual(options, { boolean: true });
         },
       });
 
       command.parseAsync(["--no-boolean", "--boolean"], { from: "user" });
     });
 
-    it("should make command with Boolean option with default value", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean option with default value", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -375,15 +377,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ boolean: false });
+          t.assert.deepStrictEqual(options, { boolean: false });
         },
       });
 
       command.parseAsync([], { from: "user" });
     });
 
-    it("should make command with String option", async () => {
-      expect.assertions(1);
+    it("should make command with String option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -397,15 +399,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ string: "bar" });
+          t.assert.deepStrictEqual(options, { string: "bar" });
         },
       });
 
       command.parseAsync(["--string", "bar"], { from: "user" });
     });
 
-    it("should make command with String option with alias", async () => {
-      expect.assertions(1);
+    it("should make command with String option with alias", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -420,15 +422,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ string: "foo" });
+          t.assert.deepStrictEqual(options, { string: "foo" });
         },
       });
 
       command.parseAsync(["-s", "foo"], { from: "user" });
     });
 
-    it("should make command with String option with default value", async () => {
-      expect.assertions(1);
+    it("should make command with String option with default value", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -443,15 +445,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ string: "default-value" });
+          t.assert.deepStrictEqual(options, { string: "default-value" });
         },
       });
 
       command.parseAsync([], { from: "user" });
     });
 
-    it("should make command with String option with default value #2", async () => {
-      expect.assertions(1);
+    it("should make command with String option with default value #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -466,15 +468,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ string: "foo" });
+          t.assert.deepStrictEqual(options, { string: "foo" });
         },
       });
 
       command.parseAsync(["--string", "foo"], { from: "user" });
     });
 
-    it('should make command with String option using "=" syntax', async () => {
-      expect.assertions(1);
+    it('should make command with String option using "=" syntax', async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -488,15 +490,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ string: "bar" });
+          t.assert.deepStrictEqual(options, { string: "bar" });
         },
       });
 
       command.parseAsync(["--string=bar"], { from: "user" });
     });
 
-    it("should make command with multiple String option", async () => {
-      expect.assertions(1);
+    it("should make command with multiple String option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -511,15 +513,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ string: ["foo", "bar"] });
+          t.assert.deepStrictEqual(options, { string: ["foo", "bar"] });
         },
       });
 
       command.parseAsync(["--string", "foo", "bar"], { from: "user" });
     });
 
-    it("should make command with multiple String option with default value", async () => {
-      expect.assertions(1);
+    it("should make command with multiple String option with default value", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -535,15 +537,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ string: "string" });
+          t.assert.deepStrictEqual(options, { string: "string" });
         },
       });
 
       command.parseAsync([], { from: "user" });
     });
 
-    it("should make command with multiple String option with default value #2", async () => {
-      expect.assertions(1);
+    it("should make command with multiple String option with default value #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -559,7 +561,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ string: ["foo", "bar"] });
+          t.assert.deepStrictEqual(options, { string: ["foo", "bar"] });
         },
       });
 
@@ -568,8 +570,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with multiple String option #2", async () => {
-      expect.assertions(1);
+    it("should make command with multiple String option #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -584,7 +586,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ string: ["foo", "bar"] });
+          t.assert.deepStrictEqual(options, { string: ["foo", "bar"] });
         },
       });
 
@@ -593,8 +595,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with Number option", async () => {
-      expect.assertions(1);
+    it("should make command with Number option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -608,15 +610,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ number: 12 });
+          t.assert.deepStrictEqual(options, { number: 12 });
         },
       });
 
       command.parseAsync(["--number", "12"], { from: "user" });
     });
 
-    it("should make command with Number option with default value", async () => {
-      expect.assertions(1);
+    it("should make command with Number option with default value", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -631,15 +633,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ number: 20 });
+          t.assert.deepStrictEqual(options, { number: 20 });
         },
       });
 
       command.parseAsync([], { from: "user" });
     });
 
-    it("should make command with multiple Number option", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Number option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -654,7 +656,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ number: [1, 2] });
+          t.assert.deepStrictEqual(options, { number: [1, 2] });
         },
       });
 
@@ -663,8 +665,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with multiple Number option and default value", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Number option and default value", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -680,7 +682,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ number: [1, 2] });
+          t.assert.deepStrictEqual(options, { number: [1, 2] });
         },
       });
 
@@ -689,8 +691,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with multiple Number option and default value #2", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Number option and default value #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -706,15 +708,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ number: 50 });
+          t.assert.deepStrictEqual(options, { number: 50 });
         },
       });
 
       command.parseAsync([], { from: "user" });
     });
 
-    it("should make command with custom function type", async () => {
-      expect.assertions(1);
+    it("should make command with custom function type", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -728,15 +730,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ custom: "function" });
+          t.assert.deepStrictEqual(options, { custom: "function" });
         },
       });
 
       command.parseAsync(["--custom", "value"], { from: "user" });
     });
 
-    it("should make command with custom function type and default value", async () => {
-      expect.assertions(1);
+    it("should make command with custom function type and default value", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -751,15 +753,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ custom: "default" });
+          t.assert.deepStrictEqual(options, { custom: "default" });
         },
       });
 
       command.parseAsync([], { from: "user" });
     });
 
-    it("should make command with multiple custom function type", async () => {
-      expect.assertions(1);
+    it("should make command with multiple custom function type", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -774,7 +776,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ custom: ["value", "other"] });
+          t.assert.deepStrictEqual(options, { custom: ["value", "other"] });
         },
       });
 
@@ -783,8 +785,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with multiple custom function type and default value", async () => {
-      expect.assertions(1);
+    it("should make command with multiple custom function type and default value", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -800,15 +802,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ custom: 50 });
+          t.assert.deepStrictEqual(options, { custom: 50 });
         },
       });
 
       command.parseAsync([], { from: "user" });
     });
 
-    it("should make command with multiple custom function type and default value #2", async () => {
-      expect.assertions(1);
+    it("should make command with multiple custom function type and default value #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -833,15 +835,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ custom: ["foo"] });
+          t.assert.deepStrictEqual(options, { custom: ["foo"] });
         },
       });
 
       command.parseAsync(["--custom", "foo"], { from: "user" });
     });
 
-    it("should make command with Boolean and String option", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and String option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -855,15 +857,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ booleanAndString: true });
+          t.assert.deepStrictEqual(options, { booleanAndString: true });
         },
       });
 
       command.parseAsync(["--boolean-and-string"], { from: "user" });
     });
 
-    it("should make command with Boolean and String option #2", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and String option #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -877,7 +879,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ booleanAndString: "value" });
+          t.assert.deepStrictEqual(options, { booleanAndString: "value" });
         },
       });
 
@@ -886,8 +888,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with multiple Boolean and String option", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Boolean and String option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -902,15 +904,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ booleanAndString: true });
+          t.assert.deepStrictEqual(options, { booleanAndString: true });
         },
       });
 
       command.parseAsync(["--boolean-and-string"], { from: "user" });
     });
 
-    it("should make command with multiple Boolean and String option #2", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Boolean and String option #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -925,7 +927,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndString: ["bar", "baz"],
           });
         },
@@ -936,8 +938,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with Boolean and String option and negative", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and String option and negative", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -952,15 +954,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ booleanAndString: true });
+          t.assert.deepStrictEqual(options, { booleanAndString: true });
         },
       });
 
       command.parseAsync(["--boolean-and-string"], { from: "user" });
     });
 
-    it("should make command with Boolean and String option and negative #2", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and String option and negative #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -975,7 +977,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ booleanAndString: "foo" });
+          t.assert.deepStrictEqual(options, { booleanAndString: "foo" });
         },
       });
 
@@ -984,8 +986,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with Boolean and String option and negative #3", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and String option and negative #3", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1000,15 +1002,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ booleanAndString: false });
+          t.assert.deepStrictEqual(options, { booleanAndString: false });
         },
       });
 
       command.parseAsync(["--no-boolean-and-string"], { from: "user" });
     });
 
-    it("should make command with Boolean and Number option", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and Number option", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1022,15 +1024,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ booleanAndNumber: true });
+          t.assert.deepStrictEqual(options, { booleanAndNumber: true });
         },
       });
 
       command.parseAsync(["--boolean-and-number"], { from: "user" });
     });
 
-    it("should make command with Boolean and Number option #2", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and Number option #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1044,7 +1046,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ booleanAndNumber: 12 });
+          t.assert.deepStrictEqual(options, { booleanAndNumber: 12 });
         },
       });
 
@@ -1053,8 +1055,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with array Boolean type", async () => {
-      expect.assertions(1);
+    it("should make command with array Boolean type", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1068,15 +1070,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ boolean: true });
+          t.assert.deepStrictEqual(options, { boolean: true });
         },
       });
 
       command.parseAsync(["--boolean"], { from: "user" });
     });
 
-    it("should make command with Boolean and Number and String type", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and Number and String type", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1090,7 +1092,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: true,
           });
         },
@@ -1101,8 +1103,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with Boolean and Number and String type #2", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and Number and String type #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1116,7 +1118,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ booleanAndNumberAndString: 12 });
+          t.assert.deepStrictEqual(options, { booleanAndNumberAndString: 12 });
         },
       });
 
@@ -1125,8 +1127,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with Boolean and Number and String type #3", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and Number and String type #3", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1140,7 +1142,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: "bar",
           });
         },
@@ -1151,8 +1153,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with Boolean and Number and String type and default value", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and Number and String type and default value", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1167,7 +1169,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: "default",
           });
         },
@@ -1176,8 +1178,8 @@ describe("CLI API", () => {
       command.parseAsync([], { from: "user" });
     });
 
-    it("should make command with Boolean and Number and String type and default value #2", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and Number and String type and default value #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1192,7 +1194,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: "foo",
           });
         },
@@ -1203,8 +1205,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with Boolean and Number and String type and default value #3", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and Number and String type and default value #3", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1219,7 +1221,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ booleanAndNumberAndString: 12 });
+          t.assert.deepStrictEqual(options, { booleanAndNumberAndString: 12 });
         },
       });
 
@@ -1228,8 +1230,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with Boolean and Number and String type and default value #4", async () => {
-      expect.assertions(1);
+    it("should make command with Boolean and Number and String type and default value #4", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1244,7 +1246,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: true,
           });
         },
@@ -1255,8 +1257,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with multiple Boolean and Number and String type", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Boolean and Number and String type", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1271,7 +1273,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: true,
           });
         },
@@ -1282,8 +1284,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with multiple Boolean and Number and String type #2", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Boolean and Number and String type #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1298,7 +1300,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: ["foo"],
           });
         },
@@ -1309,8 +1311,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with multiple Boolean and Number and String type #3", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Boolean and Number and String type #3", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1325,7 +1327,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: [12],
           });
         },
@@ -1336,8 +1338,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with multiple Boolean and Number and String type #4", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Boolean and Number and String type #4", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1352,7 +1354,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: ["foo", "bar"],
           });
         },
@@ -1364,8 +1366,8 @@ describe("CLI API", () => {
       );
     });
 
-    it("should make command with multiple Boolean and Number and String type #5", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Boolean and Number and String type #5", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1380,7 +1382,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: ["foo", 12],
           });
         },
@@ -1392,8 +1394,8 @@ describe("CLI API", () => {
       );
     });
 
-    it("should make command with multiple Boolean and Number and String and default value", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Boolean and Number and String and default value", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1409,7 +1411,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: "default",
           });
         },
@@ -1418,8 +1420,8 @@ describe("CLI API", () => {
       command.parseAsync([], { from: "user" });
     });
 
-    it("should make command with multiple Boolean and Number and String and default value #2", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Boolean and Number and String and default value #2", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1435,7 +1437,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: ["foo"],
           });
         },
@@ -1446,8 +1448,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with multiple Boolean and Number and String and default value #3", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Boolean and Number and String and default value #3", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1463,7 +1465,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: [12],
           });
         },
@@ -1474,8 +1476,8 @@ describe("CLI API", () => {
       });
     });
 
-    it("should make command with multiple Boolean and Number and String and default value #4", async () => {
-      expect.assertions(1);
+    it("should make command with multiple Boolean and Number and String and default value #4", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1491,7 +1493,7 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({
+          t.assert.deepStrictEqual(options, {
             booleanAndNumberAndString: ["foo", 12],
           });
         },
@@ -1503,8 +1505,8 @@ describe("CLI API", () => {
       );
     });
 
-    it("should make command with array of unknown types", async () => {
-      expect.assertions(1);
+    it("should make command with array of unknown types", async (t) => {
+      t.plan(1);
 
       cli.program.commands = [];
 
@@ -1518,15 +1520,15 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ unknown: "foo" });
+          t.assert.deepStrictEqual(options, { unknown: "foo" });
         },
       });
 
       command.parseAsync(["--unknown", "foo"], { from: "user" });
     });
 
-    it("should make command with Boolean option and use description", async () => {
-      expect.assertions(2);
+    it("should make command with Boolean option and use description", async (t) => {
+      t.plan(2);
 
       cli.program.commands = [];
 
@@ -1541,17 +1543,17 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ boolean: true });
+          t.assert.deepStrictEqual(options, { boolean: true });
         },
       });
 
       command.parseAsync(["--boolean"], { from: "user" });
 
-      expect(command.helpInformation()).toContain("--boolean   Description");
+      t.assert.ok(command.helpInformation().includes("--boolean   Description"));
     });
 
-    it("should make command with Boolean option and negative value and use negatedDescription", async () => {
-      expect.assertions(2);
+    it("should make command with Boolean option and negative value and use negatedDescription", async (t) => {
+      t.plan(2);
 
       cli.program.commands = [];
 
@@ -1567,13 +1569,13 @@ describe("CLI API", () => {
           },
         ],
         action: (options) => {
-          expect(options).toEqual({ boolean: false });
+          t.assert.deepStrictEqual(options, { boolean: false });
         },
       });
 
       command.parseAsync(["--no-boolean"], { from: "user" });
 
-      expect(command.helpInformation()).toContain("--no-boolean  Negated description");
+      t.assert.ok(command.helpInformation().includes("--no-boolean  Negated description"));
     });
   });
 
@@ -1582,24 +1584,24 @@ describe("CLI API", () => {
     let exitSpy;
 
     beforeEach(async () => {
-      consoleSpy = jest.spyOn(globalThis.console, "log");
-      exitSpy = jest.spyOn(process, "exit").mockImplementation(() => {});
+      consoleSpy = mock.method(globalThis.console, "log");
+      exitSpy = mock.method(process, "exit", () => {});
     });
 
     afterEach(async () => {
-      consoleSpy.mockRestore();
-      exitSpy.mockRestore();
+      consoleSpy.mock.restore();
+      exitSpy.mock.restore();
     });
 
-    it("should display help information", async () => {
+    it("should display help information", async (t) => {
       try {
         await cli.run(["help", "--mode"], { from: "user" });
       } catch {
         // Nothing for tests
       }
 
-      expect(exitSpy).toHaveBeenCalledWith(0);
-      expect(consoleSpy.mock.calls).toMatchSnapshot();
+      t.assert.deepStrictEqual(exitSpy.mock.calls[0].arguments, [0]);
+      t.assert.snapshot(consoleSpy.mock.calls.map((call) => call.arguments));
     });
   });
 });

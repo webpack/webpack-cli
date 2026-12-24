@@ -1,99 +1,129 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
-
-exports[`help should log error for invalid command using command syntax #3: stderr 1`] = `
-"[webpack-cli] ✖ Incorrect use of help
+exports[`help > should log error for invalid command using command syntax #3 1`] = `
+[webpack-cli] ✖ Incorrect use of help
 [webpack-cli] ✖ Please use: 'webpack help [command] [option]' | 'webpack [command] --help'
-[webpack-cli] ✖ Run 'webpack --help' to see available commands and options"
+[webpack-cli] ✖ Run 'webpack --help' to see available commands and options
 `;
 
-exports[`help should log error for invalid command using command syntax #3: stdout 1`] = `""`;
+exports[`help > should log error for invalid command using command syntax #3 2`] = `
 
-exports[`help should log error for invalid command using command syntax #4: stderr 1`] = `
-"[webpack-cli] ✖ Incorrect use of help
+`;
+
+exports[`help > should log error for invalid command using command syntax #4 1`] = `
+[webpack-cli] ✖ Incorrect use of help
 [webpack-cli] ✖ Please use: 'webpack help [command] [option]' | 'webpack [command] --help'
-[webpack-cli] ✖ Run 'webpack --help' to see available commands and options"
+[webpack-cli] ✖ Run 'webpack --help' to see available commands and options
 `;
 
-exports[`help should log error for invalid command using command syntax #4: stdout 1`] = `""`;
+exports[`help > should log error for invalid command using command syntax #4 2`] = `
 
-exports[`help should log error for invalid command using the "--help" option #2: stderr 1`] = `
-"[webpack-cli] ✖ Incorrect use of help
+`;
+
+exports[`help > should log error for invalid command using the \"--help\" option #2 1`] = `
+[webpack-cli] ✖ Incorrect use of help
 [webpack-cli] ✖ Please use: 'webpack help [command] [option]' | 'webpack [command] --help'
-[webpack-cli] ✖ Run 'webpack --help' to see available commands and options"
+[webpack-cli] ✖ Run 'webpack --help' to see available commands and options
 `;
 
-exports[`help should log error for invalid command using the "--help" option #2: stdout 1`] = `""`;
+exports[`help > should log error for invalid command using the \"--help\" option #2 2`] = `
 
-exports[`help should log error for invalid command using the "--help" option #3: stderr 1`] = `
-"[webpack-cli] ✖ Incorrect use of help
+`;
+
+exports[`help > should log error for invalid command using the \"--help\" option #3 1`] = `
+[webpack-cli] ✖ Incorrect use of help
 [webpack-cli] ✖ Please use: 'webpack help [command] [option]' | 'webpack [command] --help'
-[webpack-cli] ✖ Run 'webpack --help' to see available commands and options"
+[webpack-cli] ✖ Run 'webpack --help' to see available commands and options
 `;
 
-exports[`help should log error for invalid command using the "--help" option #3: stdout 1`] = `""`;
+exports[`help > should log error for invalid command using the \"--help\" option #3 2`] = `
 
-exports[`help should log error for invalid command using the "--help" option: stderr 1`] = `"[webpack-cli] ✖ Unknown value for '--help' option, please use '--help=verbose'"`;
-
-exports[`help should log error for invalid command using the "--help" option: stdout 1`] = `""`;
-
-exports[`help should log error for invalid flag with the "--help" option #2: stderr 1`] = `"[webpack-cli] ✖ Unknown value for '--help' option, please use '--help=verbose'"`;
-
-exports[`help should log error for invalid flag with the "--help" option #2: stdout 1`] = `""`;
-
-exports[`help should log error for invalid flag with the "--help" option #3 1`] = `"[webpack-cli] ✖ Unknown value for '--help' option, please use '--help=verbose'"`;
-
-exports[`help should log error for invalid flag with the "--help" option #4 1`] = `
-"[webpack-cli] ✖ Can't find and load command 'unknown'
-[webpack-cli] ✖ Run 'webpack --help' to see available commands and options"
 `;
 
-exports[`help should log error for invalid flag with the "--help" option: stderr 1`] = `
-"[webpack-cli] ✖ Incorrect use of help
+exports[`help > should log error for invalid command using the \"--help\" option 1`] = `
+[webpack-cli] ✖ Unknown value for '--help' option, please use '--help=verbose'
+`;
+
+exports[`help > should log error for invalid command using the \"--help\" option 2`] = `
+
+`;
+
+exports[`help > should log error for invalid flag with the \"--help\" option #2 1`] = `
+[webpack-cli] ✖ Unknown value for '--help' option, please use '--help=verbose'
+`;
+
+exports[`help > should log error for invalid flag with the \"--help\" option #2 2`] = `
+
+`;
+
+exports[`help > should log error for invalid flag with the \"--help\" option #3 1`] = `
+[webpack-cli] ✖ Unknown value for '--help' option, please use '--help=verbose'
+`;
+
+exports[`help > should log error for invalid flag with the \"--help\" option #4 1`] = `
+[webpack-cli] ✖ Can't find and load command 'unknown'
+[webpack-cli] ✖ Run 'webpack --help' to see available commands and options
+`;
+
+exports[`help > should log error for invalid flag with the \"--help\" option 1`] = `
+[webpack-cli] ✖ Incorrect use of help
 [webpack-cli] ✖ Please use: 'webpack help [command] [option]' | 'webpack [command] --help'
-[webpack-cli] ✖ Run 'webpack --help' to see available commands and options"
+[webpack-cli] ✖ Run 'webpack --help' to see available commands and options
 `;
 
-exports[`help should log error for invalid flag with the "--help" option: stdout 1`] = `""`;
+exports[`help > should log error for invalid flag with the \"--help\" option 2`] = `
 
-exports[`help should log error for unknown command using command syntax #2: stderr 1`] = `
-"[webpack-cli] ✖ Can't find and load command 'verbose'
-[webpack-cli] ✖ Run 'webpack --help' to see available commands and options."
 `;
 
-exports[`help should log error for unknown command using command syntax #2: stdout 1`] = `""`;
-
-exports[`help should log error for unknown command using command syntax: stderr 1`] = `
-"[webpack-cli] ✖ Can't find and load command 'myCommand'
-[webpack-cli] ✖ Run 'webpack --help' to see available commands and options."
+exports[`help > should log error for unknown command using command syntax #2 1`] = `
+[webpack-cli] ✖ Can't find and load command 'verbose'
+[webpack-cli] ✖ Run 'webpack --help' to see available commands and options.
 `;
 
-exports[`help should log error for unknown command using command syntax: stdout 1`] = `""`;
+exports[`help > should log error for unknown command using command syntax #2 2`] = `
 
-exports[`help should log error for unknown option using command syntax #2: stderr 1`] = `
-"[webpack-cli] ✖ Unknown option '--made'
-[webpack-cli] ✖ Run 'webpack --help' to see available commands and options"
 `;
 
-exports[`help should log error for unknown option using command syntax #2: stdout 1`] = `""`;
-
-exports[`help should log error for unknown option using command syntax #3: stderr 1`] = `
-"[webpack-cli] ✖ Unknown option '--made'
-[webpack-cli] ✖ Run 'webpack --help' to see available commands and options"
+exports[`help > should log error for unknown command using command syntax 1`] = `
+[webpack-cli] ✖ Can't find and load command 'myCommand'
+[webpack-cli] ✖ Run 'webpack --help' to see available commands and options.
 `;
 
-exports[`help should log error for unknown option using command syntax #3: stdout 1`] = `""`;
+exports[`help > should log error for unknown command using command syntax 2`] = `
 
-exports[`help should log error for unknown option using command syntax #4: stderr 1`] = `
-"[webpack-cli] ✖ Can't find and load command 'bui'
-[webpack-cli] ✖ Run 'webpack --help' to see available commands and options"
 `;
 
-exports[`help should log error for unknown option using command syntax #4: stdout 1`] = `""`;
+exports[`help > should log error for unknown option using command syntax #2 1`] = `
+[webpack-cli] ✖ Unknown option '--made'
+[webpack-cli] ✖ Run 'webpack --help' to see available commands and options
+`;
 
-exports[`help should show help information and respect the "--color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should log error for unknown option using command syntax #2 2`] = `
 
-exports[`help should show help information and respect the "--color" flag using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should log error for unknown option using command syntax #3 1`] = `
+[webpack-cli] ✖ Unknown option '--made'
+[webpack-cli] ✖ Run 'webpack --help' to see available commands and options
+`;
+
+exports[`help > should log error for unknown option using command syntax #3 2`] = `
+
+`;
+
+exports[`help > should log error for unknown option using command syntax #4 1`] = `
+[webpack-cli] ✖ Can't find and load command 'bui'
+[webpack-cli] ✖ Run 'webpack --help' to see available commands and options
+`;
+
+exports[`help > should log error for unknown option using command syntax #4 2`] = `
+
+`;
+
+exports[`help > should show help information and respect the \"--color\" flag using the \"--help\" option 1`] = `
+
+`;
+
+exports[`help > should show help information and respect the \"--color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack
 ────────────────────────────────────────────────────────────────────────
 The build tool for modern web applications.
@@ -147,13 +177,15 @@ Commands
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information and respect the "--no-color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information and respect the \"--no-color\" flag using the \"--help\" option 1`] = `
 
-exports[`help should show help information and respect the "--no-color" flag using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information and respect the \"--no-color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack
 ────────────────────────────────────────────────────────────────────────
 The build tool for modern web applications.
@@ -207,13 +239,15 @@ Commands
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information and taking precedence when "--help" and "--version" option using together: stderr 1`] = `""`;
+exports[`help > should show help information and taking precedence when \"--help\" and \"--version\" option using together 1`] = `
 
-exports[`help should show help information and taking precedence when "--help" and "--version" option using together: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information and taking precedence when \"--help\" and \"--version\" option using together 2`] = `
+
 ⬡ webpack
 ────────────────────────────────────────────────────────────────────────
 The build tool for modern web applications.
@@ -267,13 +301,15 @@ Commands
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'b' command using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information for 'b' command using command syntax 1`] = `
 
-exports[`help should show help information for 'b' command using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'b' command using command syntax 2`] = `
+
 ⬡ webpack build
 ────────────────────────────────────────────────────────────────────────
 Run webpack (default command, can be omitted).
@@ -316,13 +352,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'b' command using the "--help verbose" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'b' command using the \"--help verbose\" option 1`] = `
 
-exports[`help should show help information for 'b' command using the "--help verbose" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'b' command using the \"--help verbose\" option 2`] = `
+
 ⬡ webpack build
 ────────────────────────────────────────────────────────────────────────
 Run webpack (default command, can be omitted).
@@ -354,62 +392,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'b' command using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'b' command using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'b' command using the "--help" option: stdout 1`] = `
-"
-⬡ webpack build
-────────────────────────────────────────────────────────────────────────
-Run webpack (default command, can be omitted).
-
-Usage: webpack build|bundle|b [entries...] [options]
-
-Options
-────────────────────────────────────────────────────────────────────────
-  -c, --config <pathToConfigFile...>  Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
-  --config-name <name...>             Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.
-  -m, --merge                         Merge two or more configurations using 'webpack-merge'.
-  --env <value...>                    Environment variables passed to the configuration when it is a function, e.g. "myvar" or "myvar=myval".
-  --config-node-env <value>           Sets process.env.NODE_ENV to the specified value for access within the configuration.
-  --analyze                           It invokes webpack-bundle-analyzer plugin to get bundle information.
-  --progress [value]                  Print compilation progress during build.
-  -j, --json [pathToJsonFile]         Prints result as JSON or store it in a file.
-  --fail-on-warnings                  Stop webpack-cli process with non-zero exit code on warnings from webpack.
-  --disable-interpret                 Disable interpret for loading the config file.
-  -d, --devtool <value>               <description>
-  --no-devtool                        Negative 'devtool' option.
-  --entry <value...>                  <description>
-  -e, --extends <value...>            <description>
-  --mode <value>                      <description>
-  --name <value>                      <description>
-  -o, --output-path <value>           <description>
-  --stats [value]                     <description>
-  -t, --target <value...>             <description>
-  -w, --watch                         <description>
-  --watch-options-stdin               <description>
-
-Global options
-────────────────────────────────────────────────────────────────────────
-  --color                             Enable colors on console.
-  --no-color                          Disable colors on console.
-  -v, --version                       Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
-  -h, --help [verbose]                Display help for commands and options.
-
-────────────────────────────────────────────────────────────────────────
-ℹ Run 'webpack --help=verbose' to see all available commands and options.
-
-Webpack documentation:  https://webpack.js.org/
-CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
 `;
 
-exports[`help should show help information for 'build' and respect the "--color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'b' command using the \"--help\" option 2`] = `
 
-exports[`help should show help information for 'build' and respect the "--color" flag using the "--help" option: stdout 1`] = `
-"
 ⬡ webpack build
 ────────────────────────────────────────────────────────────────────────
 Run webpack (default command, can be omitted).
@@ -452,13 +443,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'build' and respect the "--no-color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'build' and respect the \"--color\" flag using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'build' and respect the "--no-color" flag using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'build' and respect the \"--color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack build
 ────────────────────────────────────────────────────────────────────────
 Run webpack (default command, can be omitted).
@@ -501,13 +494,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'build' command using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information for 'build' and respect the \"--no-color\" flag using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'build' command using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'build' and respect the \"--no-color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack build
 ────────────────────────────────────────────────────────────────────────
 Run webpack (default command, can be omitted).
@@ -550,51 +545,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'build' command using the "--help verbose" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'build' command using command syntax 1`] = `
 
-exports[`help should show help information for 'build' command using the "--help verbose" option: stdout 1`] = `
-"
-⬡ webpack build
-────────────────────────────────────────────────────────────────────────
-Run webpack (default command, can be omitted).
-
-Usage: webpack build|bundle|b [entries...] [options]
-
-Options
-────────────────────────────────────────────────────────────────────────
-  -c, --config <pathToConfigFile...>  Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
-  --config-name <name...>  Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.
-  -m, --merge  Merge two or more configurations using 'webpack-merge'.
-  --env <value...>  Environment variables passed to the configuration when it is a function, e.g. "myvar" or "myvar=myval".
-  --config-node-env <value>  Sets process.env.NODE_ENV to the specified value for access within the configuration.
-  --analyze  It invokes webpack-bundle-analyzer plugin to get bundle information.
-  --progress [value]  Print compilation progress during build.
-  -j, --json [pathToJsonFile]  Prints result as JSON or store it in a file.
-  --fail-on-warnings  Stop webpack-cli process with non-zero exit code on warnings from webpack.
-  --disable-interpret  Disable interpret for loading the config file.
-  <webpack options>
-
-Global options
-────────────────────────────────────────────────────────────────────────
-  --color  Enable colors on console.
-  --no-color  Disable colors on console.
-  -v, --version  Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
-  -h, --help [verbose]  Display help for commands and options.
-
-────────────────────────────────────────────────────────────────────────
-
-Webpack documentation:  https://webpack.js.org/
-CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
 `;
 
-exports[`help should show help information for 'build' command using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'build' command using command syntax 2`] = `
 
-exports[`help should show help information for 'build' command using the "--help" option: stdout 1`] = `
-"
 ⬡ webpack build
 ────────────────────────────────────────────────────────────────────────
 Run webpack (default command, can be omitted).
@@ -637,13 +596,106 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'configtest' and respect the "--color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'build' command using the \"--help verbose\" option 1`] = `
 
-exports[`help should show help information for 'configtest' and respect the "--color" flag using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'build' command using the \"--help verbose\" option 2`] = `
+
+⬡ webpack build
+────────────────────────────────────────────────────────────────────────
+Run webpack (default command, can be omitted).
+
+Usage: webpack build|bundle|b [entries...] [options]
+
+Options
+────────────────────────────────────────────────────────────────────────
+  -c, --config <pathToConfigFile...>  Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
+  --config-name <name...>  Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.
+  -m, --merge  Merge two or more configurations using 'webpack-merge'.
+  --env <value...>  Environment variables passed to the configuration when it is a function, e.g. "myvar" or "myvar=myval".
+  --config-node-env <value>  Sets process.env.NODE_ENV to the specified value for access within the configuration.
+  --analyze  It invokes webpack-bundle-analyzer plugin to get bundle information.
+  --progress [value]  Print compilation progress during build.
+  -j, --json [pathToJsonFile]  Prints result as JSON or store it in a file.
+  --fail-on-warnings  Stop webpack-cli process with non-zero exit code on warnings from webpack.
+  --disable-interpret  Disable interpret for loading the config file.
+  <webpack options>
+
+Global options
+────────────────────────────────────────────────────────────────────────
+  --color  Enable colors on console.
+  --no-color  Disable colors on console.
+  -v, --version  Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+  -h, --help [verbose]  Display help for commands and options.
+
+────────────────────────────────────────────────────────────────────────
+
+Webpack documentation:  https://webpack.js.org/
+CLI documentation:  https://webpack.js.org/api/cli/
+Made with ♥ by the webpack team
+`;
+
+exports[`help > should show help information for 'build' command using the \"--help\" option 1`] = `
+
+`;
+
+exports[`help > should show help information for 'build' command using the \"--help\" option 2`] = `
+
+⬡ webpack build
+────────────────────────────────────────────────────────────────────────
+Run webpack (default command, can be omitted).
+
+Usage: webpack build|bundle|b [entries...] [options]
+
+Options
+────────────────────────────────────────────────────────────────────────
+  -c, --config <pathToConfigFile...>  Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
+  --config-name <name...>             Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.
+  -m, --merge                         Merge two or more configurations using 'webpack-merge'.
+  --env <value...>                    Environment variables passed to the configuration when it is a function, e.g. "myvar" or "myvar=myval".
+  --config-node-env <value>           Sets process.env.NODE_ENV to the specified value for access within the configuration.
+  --analyze                           It invokes webpack-bundle-analyzer plugin to get bundle information.
+  --progress [value]                  Print compilation progress during build.
+  -j, --json [pathToJsonFile]         Prints result as JSON or store it in a file.
+  --fail-on-warnings                  Stop webpack-cli process with non-zero exit code on warnings from webpack.
+  --disable-interpret                 Disable interpret for loading the config file.
+  -d, --devtool <value>               <description>
+  --no-devtool                        Negative 'devtool' option.
+  --entry <value...>                  <description>
+  -e, --extends <value...>            <description>
+  --mode <value>                      <description>
+  --name <value>                      <description>
+  -o, --output-path <value>           <description>
+  --stats [value]                     <description>
+  -t, --target <value...>             <description>
+  -w, --watch                         <description>
+  --watch-options-stdin               <description>
+
+Global options
+────────────────────────────────────────────────────────────────────────
+  --color                             Enable colors on console.
+  --no-color                          Disable colors on console.
+  -v, --version                       Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+  -h, --help [verbose]                Display help for commands and options.
+
+────────────────────────────────────────────────────────────────────────
+ℹ Run 'webpack --help=verbose' to see all available commands and options.
+
+Webpack documentation:  https://webpack.js.org/
+CLI documentation:      https://webpack.js.org/api/cli/
+Made with ♥ by the webpack team
+`;
+
+exports[`help > should show help information for 'configtest' and respect the \"--color\" flag using the \"--help\" option 1`] = `
+
+`;
+
+exports[`help > should show help information for 'configtest' and respect the \"--color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack configtest
 ────────────────────────────────────────────────────────────────────────
 Validate a webpack configuration.
@@ -662,13 +714,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'configtest' and respect the "--no-color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'configtest' and respect the \"--no-color\" flag using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'configtest' and respect the "--no-color" flag using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'configtest' and respect the \"--no-color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack configtest
 ────────────────────────────────────────────────────────────────────────
 Validate a webpack configuration.
@@ -687,13 +741,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'configtest' command using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information for 'configtest' command using command syntax 1`] = `
 
-exports[`help should show help information for 'configtest' command using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'configtest' command using command syntax 2`] = `
+
 ⬡ webpack configtest
 ────────────────────────────────────────────────────────────────────────
 Validate a webpack configuration.
@@ -712,13 +768,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'configtest' command using the "--help verbose" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'configtest' command using the \"--help verbose\" option 1`] = `
 
-exports[`help should show help information for 'configtest' command using the "--help verbose" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'configtest' command using the \"--help verbose\" option 2`] = `
+
 ⬡ webpack configtest
 ────────────────────────────────────────────────────────────────────────
 Validate a webpack configuration.
@@ -736,13 +794,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'configtest' command using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'configtest' command using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'configtest' command using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'configtest' command using the \"--help\" option 2`] = `
+
 ⬡ webpack configtest
 ────────────────────────────────────────────────────────────────────────
 Validate a webpack configuration.
@@ -761,13 +821,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'i' command using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information for 'i' command using command syntax 1`] = `
 
-exports[`help should show help information for 'i' command using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'i' command using command syntax 2`] = `
+
 ⬡ webpack info
 ────────────────────────────────────────────────────────────────────────
 Outputs information about your system.
@@ -791,13 +853,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'i' command using the "--help verbose" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'i' command using the \"--help verbose\" option 1`] = `
 
-exports[`help should show help information for 'i' command using the "--help verbose" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'i' command using the \"--help verbose\" option 2`] = `
+
 ⬡ webpack info
 ────────────────────────────────────────────────────────────────────────
 Outputs information about your system.
@@ -820,43 +884,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'i' command using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'i' command using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'i' command using the "--help" option: stdout 1`] = `
-"
-⬡ webpack info
-────────────────────────────────────────────────────────────────────────
-Outputs information about your system.
-
-Usage: webpack info|i [options]
-
-Options
-────────────────────────────────────────────────────────────────────────
-  -o, --output <value>                 To get the output in a specified format (accept json or markdown)
-  -a, --additional-package <value...>  Adds additional packages to the output
-
-Global options
-────────────────────────────────────────────────────────────────────────
-  --color                              Enable colors on console.
-  --no-color                           Disable colors on console.
-  -v, --version                        Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
-  -h, --help [verbose]                 Display help for commands and options.
-
-────────────────────────────────────────────────────────────────────────
-ℹ Run 'webpack --help=verbose' to see all available commands and options.
-
-Webpack documentation:  https://webpack.js.org/
-CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
 `;
 
-exports[`help should show help information for 'info' and respect the "--color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'i' command using the \"--help\" option 2`] = `
 
-exports[`help should show help information for 'info' and respect the "--color" flag using the "--help" option: stdout 1`] = `
-"
 ⬡ webpack info
 ────────────────────────────────────────────────────────────────────────
 Outputs information about your system.
@@ -880,13 +916,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'info' and respect the "--no-color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'info' and respect the \"--color\" flag using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'info' and respect the "--no-color" flag using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'info' and respect the \"--color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack info
 ────────────────────────────────────────────────────────────────────────
 Outputs information about your system.
@@ -910,13 +948,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'info' command using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information for 'info' and respect the \"--no-color\" flag using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'info' command using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'info' and respect the \"--no-color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack info
 ────────────────────────────────────────────────────────────────────────
 Outputs information about your system.
@@ -940,42 +980,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'info' command using the "--help verbose" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'info' command using command syntax 1`] = `
 
-exports[`help should show help information for 'info' command using the "--help verbose" option: stdout 1`] = `
-"
-⬡ webpack info
-────────────────────────────────────────────────────────────────────────
-Outputs information about your system.
-
-Usage: webpack info|i [options]
-
-Options
-────────────────────────────────────────────────────────────────────────
-  -o, --output <value>                 To get the output in a specified format (accept json or markdown)
-  -a, --additional-package <value...>  Adds additional packages to the output
-
-Global options
-────────────────────────────────────────────────────────────────────────
-  --color                              Enable colors on console.
-  --no-color                           Disable colors on console.
-  -v, --version                        Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
-  -h, --help [verbose]                 Display help for commands and options.
-
-────────────────────────────────────────────────────────────────────────
-
-Webpack documentation:  https://webpack.js.org/
-CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
 `;
 
-exports[`help should show help information for 'info' command using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'info' command using command syntax 2`] = `
 
-exports[`help should show help information for 'info' command using the "--help" option: stdout 1`] = `
-"
 ⬡ webpack info
 ────────────────────────────────────────────────────────────────────────
 Outputs information about your system.
@@ -999,13 +1012,78 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 's' command using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information for 'info' command using the \"--help verbose\" option 1`] = `
 
-exports[`help should show help information for 's' command using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'info' command using the \"--help verbose\" option 2`] = `
+
+⬡ webpack info
+────────────────────────────────────────────────────────────────────────
+Outputs information about your system.
+
+Usage: webpack info|i [options]
+
+Options
+────────────────────────────────────────────────────────────────────────
+  -o, --output <value>                 To get the output in a specified format (accept json or markdown)
+  -a, --additional-package <value...>  Adds additional packages to the output
+
+Global options
+────────────────────────────────────────────────────────────────────────
+  --color                              Enable colors on console.
+  --no-color                           Disable colors on console.
+  -v, --version                        Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+  -h, --help [verbose]                 Display help for commands and options.
+
+────────────────────────────────────────────────────────────────────────
+
+Webpack documentation:  https://webpack.js.org/
+CLI documentation:      https://webpack.js.org/api/cli/
+Made with ♥ by the webpack team
+`;
+
+exports[`help > should show help information for 'info' command using the \"--help\" option 1`] = `
+
+`;
+
+exports[`help > should show help information for 'info' command using the \"--help\" option 2`] = `
+
+⬡ webpack info
+────────────────────────────────────────────────────────────────────────
+Outputs information about your system.
+
+Usage: webpack info|i [options]
+
+Options
+────────────────────────────────────────────────────────────────────────
+  -o, --output <value>                 To get the output in a specified format (accept json or markdown)
+  -a, --additional-package <value...>  Adds additional packages to the output
+
+Global options
+────────────────────────────────────────────────────────────────────────
+  --color                              Enable colors on console.
+  --no-color                           Disable colors on console.
+  -v, --version                        Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+  -h, --help [verbose]                 Display help for commands and options.
+
+────────────────────────────────────────────────────────────────────────
+ℹ Run 'webpack --help=verbose' to see all available commands and options.
+
+Webpack documentation:  https://webpack.js.org/
+CLI documentation:      https://webpack.js.org/api/cli/
+Made with ♥ by the webpack team
+`;
+
+exports[`help > should show help information for 's' command using command syntax 1`] = `
+
+`;
+
+exports[`help > should show help information for 's' command using command syntax 2`] = `
+
 ⬡ webpack serve
 ────────────────────────────────────────────────────────────────────────
 Run the webpack dev server and watch for source file changes while serving.
@@ -1050,13 +1128,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 's' command using the "--help verbose" option: stderr 1`] = `""`;
+exports[`help > should show help information for 's' command using the \"--help verbose\" option 1`] = `
 
-exports[`help should show help information for 's' command using the "--help verbose" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 's' command using the \"--help verbose\" option 2`] = `
+
 ⬡ webpack serve
 ────────────────────────────────────────────────────────────────────────
 Run the webpack dev server and watch for source file changes while serving.
@@ -1090,13 +1170,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 's' command using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 's' command using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 's' command using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 's' command using the \"--help\" option 2`] = `
+
 ⬡ webpack serve
 ────────────────────────────────────────────────────────────────────────
 Run the webpack dev server and watch for source file changes while serving.
@@ -1141,13 +1223,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'serve' and respect the "--color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'serve' and respect the \"--color\" flag using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'serve' and respect the "--color" flag using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'serve' and respect the \"--color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack serve
 ────────────────────────────────────────────────────────────────────────
 Run the webpack dev server and watch for source file changes while serving.
@@ -1192,13 +1276,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'serve' and respect the "--no-color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'serve' and respect the \"--no-color\" flag using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'serve' and respect the "--no-color" flag using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'serve' and respect the \"--no-color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack serve
 ────────────────────────────────────────────────────────────────────────
 Run the webpack dev server and watch for source file changes while serving.
@@ -1243,13 +1329,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'serve' command using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information for 'serve' command using command syntax 1`] = `
 
-exports[`help should show help information for 'serve' command using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'serve' command using command syntax 2`] = `
+
 ⬡ webpack serve
 ────────────────────────────────────────────────────────────────────────
 Run the webpack dev server and watch for source file changes while serving.
@@ -1294,13 +1382,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'serve' command using the "--help verbose" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'serve' command using the \"--help verbose\" option 1`] = `
 
-exports[`help should show help information for 'serve' command using the "--help verbose" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'serve' command using the \"--help verbose\" option 2`] = `
+
 ⬡ webpack serve
 ────────────────────────────────────────────────────────────────────────
 Run the webpack dev server and watch for source file changes while serving.
@@ -1334,13 +1424,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'serve' command using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'serve' command using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'serve' command using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'serve' command using the \"--help\" option 2`] = `
+
 ⬡ webpack serve
 ────────────────────────────────────────────────────────────────────────
 Run the webpack dev server and watch for source file changes while serving.
@@ -1385,13 +1477,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'server' command using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information for 'server' command using command syntax 1`] = `
 
-exports[`help should show help information for 'server' command using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'server' command using command syntax 2`] = `
+
 ⬡ webpack serve
 ────────────────────────────────────────────────────────────────────────
 Run the webpack dev server and watch for source file changes while serving.
@@ -1436,13 +1530,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'server' command using the "--help verbose" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'server' command using the \"--help verbose\" option 1`] = `
 
-exports[`help should show help information for 'server' command using the "--help verbose" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'server' command using the \"--help verbose\" option 2`] = `
+
 ⬡ webpack serve
 ────────────────────────────────────────────────────────────────────────
 Run the webpack dev server and watch for source file changes while serving.
@@ -1476,13 +1572,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'server' command using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'server' command using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'server' command using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'server' command using the \"--help\" option 2`] = `
+
 ⬡ webpack serve
 ────────────────────────────────────────────────────────────────────────
 Run the webpack dev server and watch for source file changes while serving.
@@ -1527,13 +1625,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 't' command using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information for 't' command using command syntax 1`] = `
 
-exports[`help should show help information for 't' command using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 't' command using command syntax 2`] = `
+
 ⬡ webpack configtest
 ────────────────────────────────────────────────────────────────────────
 Validate a webpack configuration.
@@ -1552,13 +1652,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 't' command using the "--help verbose" option: stderr 1`] = `""`;
+exports[`help > should show help information for 't' command using the \"--help verbose\" option 1`] = `
 
-exports[`help should show help information for 't' command using the "--help verbose" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 't' command using the \"--help verbose\" option 2`] = `
+
 ⬡ webpack configtest
 ────────────────────────────────────────────────────────────────────────
 Validate a webpack configuration.
@@ -1576,13 +1678,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 't' command using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 't' command using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 't' command using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 't' command using the \"--help\" option 2`] = `
+
 ⬡ webpack configtest
 ────────────────────────────────────────────────────────────────────────
 Validate a webpack configuration.
@@ -1601,13 +1705,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'w' command using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information for 'w' command using command syntax 1`] = `
 
-exports[`help should show help information for 'w' command using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'w' command using command syntax 2`] = `
+
 ⬡ webpack watch
 ────────────────────────────────────────────────────────────────────────
 Run webpack and watch for files changes.
@@ -1649,13 +1755,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'w' command using the "--help verbose" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'w' command using the \"--help verbose\" option 1`] = `
 
-exports[`help should show help information for 'w' command using the "--help verbose" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'w' command using the \"--help verbose\" option 2`] = `
+
 ⬡ webpack watch
 ────────────────────────────────────────────────────────────────────────
 Run webpack and watch for files changes.
@@ -1687,13 +1795,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'w' command using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'w' command using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'w' command using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'w' command using the \"--help\" option 2`] = `
+
 ⬡ webpack watch
 ────────────────────────────────────────────────────────────────────────
 Run webpack and watch for files changes.
@@ -1735,13 +1845,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'watch' and respect the "--color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'watch' and respect the \"--color\" flag using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'watch' and respect the "--color" flag using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'watch' and respect the \"--color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack watch
 ────────────────────────────────────────────────────────────────────────
 Run webpack and watch for files changes.
@@ -1783,13 +1895,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'watch' and respect the "--no-color" flag using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'watch' and respect the \"--no-color\" flag using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'watch' and respect the "--no-color" flag using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'watch' and respect the \"--no-color\" flag using the \"--help\" option 2`] = `
+
 ⬡ webpack watch
 ────────────────────────────────────────────────────────────────────────
 Run webpack and watch for files changes.
@@ -1831,13 +1945,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'watch' command using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information for 'watch' command using command syntax 1`] = `
 
-exports[`help should show help information for 'watch' command using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'watch' command using command syntax 2`] = `
+
 ⬡ webpack watch
 ────────────────────────────────────────────────────────────────────────
 Run webpack and watch for files changes.
@@ -1879,13 +1995,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'watch' command using the "--help verbose" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'watch' command using the \"--help verbose\" option 1`] = `
 
-exports[`help should show help information for 'watch' command using the "--help verbose" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'watch' command using the \"--help verbose\" option 2`] = `
+
 ⬡ webpack watch
 ────────────────────────────────────────────────────────────────────────
 Run webpack and watch for files changes.
@@ -1917,13 +2035,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:  https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information for 'watch' command using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information for 'watch' command using the \"--help\" option 1`] = `
 
-exports[`help should show help information for 'watch' command using the "--help" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information for 'watch' command using the \"--help\" option 2`] = `
+
 ⬡ webpack watch
 ────────────────────────────────────────────────────────────────────────
 Run webpack and watch for files changes.
@@ -1965,13 +2085,15 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using command syntax: stderr 1`] = `""`;
+exports[`help > should show help information using command syntax 1`] = `
 
-exports[`help should show help information using command syntax: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using command syntax 2`] = `
+
 ⬡ webpack
 ────────────────────────────────────────────────────────────────────────
 The build tool for modern web applications.
@@ -2025,13 +2147,77 @@ Commands
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "--help" option with the "verbose" value #2: stderr 1`] = `""`;
+exports[`help > should show help information using the \"--help\" option 1`] = `
 
-exports[`help should show help information using the "--help" option with the "verbose" value #2: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"--help\" option 2`] = `
+
+⬡ webpack
+────────────────────────────────────────────────────────────────────────
+The build tool for modern web applications.
+
+Usage: webpack [entries...] [options] | webpack [command] [options]
+
+Options
+────────────────────────────────────────────────────────────────────────
+  -c, --config <pathToConfigFile...>     Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
+  --config-name <name...>                Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.
+  -m, --merge                            Merge two or more configurations using 'webpack-merge'.
+  --env <value...>                       Environment variables passed to the configuration when it is a function, e.g. "myvar" or "myvar=myval".
+  --config-node-env <value>              Sets process.env.NODE_ENV to the specified value for access within the configuration.
+  --analyze                              It invokes webpack-bundle-analyzer plugin to get bundle information.
+  --progress [value]                     Print compilation progress during build.
+  -j, --json [pathToJsonFile]            Prints result as JSON or store it in a file.
+  --fail-on-warnings                     Stop webpack-cli process with non-zero exit code on warnings from webpack.
+  --disable-interpret                    Disable interpret for loading the config file.
+  -d, --devtool <value>                  <description>
+  --no-devtool                           Negative 'devtool' option.
+  --entry <value...>                     <description>
+  -e, --extends <value...>               <description>
+  --mode <value>                         <description>
+  --name <value>                         <description>
+  -o, --output-path <value>              <description>
+  --stats [value]                        <description>
+  -t, --target <value...>                <description>
+  -w, --watch                            <description>
+  --watch-options-stdin                  <description>
+
+Global options
+────────────────────────────────────────────────────────────────────────
+  --color                                Enable colors on console.
+  --no-color                             Disable colors on console.
+  -v, --version                          Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+  -h, --help [verbose]                   Display help for commands and options.
+
+Commands
+────────────────────────────────────────────────────────────────────────
+  build|bundle|b [entries...] [options]  Run webpack (default command, can be omitted).
+  complete [shell]                       Generate shell completion scripts.
+  configtest|t [config-path]             Validate a webpack configuration.
+  help|h [command] [option]              Display help for commands and options.
+  info|i [options]                       Outputs information about your system.
+  serve|server|s [entries...] [options]  Run the webpack dev server and watch for source file changes while serving.
+  version|v [options]                    Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+  watch|w [entries...] [options]         Run webpack and watch for files changes.
+
+────────────────────────────────────────────────────────────────────────
+ℹ Run 'webpack --help=verbose' to see all available commands and options.
+
+Webpack documentation:  https://webpack.js.org/
+CLI documentation:      https://webpack.js.org/api/cli/
+Made with ♥ by the webpack team
+`;
+
+exports[`help > should show help information using the \"--help\" option with the \"verbose\" value #2 1`] = `
+
+`;
+
+exports[`help > should show help information using the \"--help\" option with the \"verbose\" value #2 2`] = `
+
 ⬡ webpack
 ────────────────────────────────────────────────────────────────────────
 The build tool for modern web applications.
@@ -2040,13 +2226,15 @@ Usage: webpack [
 ...
 pack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "--help" option with the "verbose" value: stderr 1`] = `""`;
+exports[`help > should show help information using the \"--help\" option with the \"verbose\" value 1`] = `
 
-exports[`help should show help information using the "--help" option with the "verbose" value: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"--help\" option with the \"verbose\" value 2`] = `
+
 ⬡ webpack
 ────────────────────────────────────────────────────────────────────────
 The build tool for modern web applications.
@@ -2055,92 +2243,15 @@ Usage: webpack [
 ...
 pack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "--help" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help --cache-type\" option 1`] = `
 
-exports[`help should show help information using the "--help" option: stdout 1`] = `
-"
-⬡ webpack
-────────────────────────────────────────────────────────────────────────
-The build tool for modern web applications.
-
-Usage: webpack [entries...] [options] | webpack [command] [options]
-
-Options
-────────────────────────────────────────────────────────────────────────
-  -c, --config <pathToConfigFile...>     Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
-  --config-name <name...>                Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.
-  -m, --merge                            Merge two or more configurations using 'webpack-merge'.
-  --env <value...>                       Environment variables passed to the configuration when it is a function, e.g. "myvar" or "myvar=myval".
-  --config-node-env <value>              Sets process.env.NODE_ENV to the specified value for access within the configuration.
-  --analyze                              It invokes webpack-bundle-analyzer plugin to get bundle information.
-  --progress [value]                     Print compilation progress during build.
-  -j, --json [pathToJsonFile]            Prints result as JSON or store it in a file.
-  --fail-on-warnings                     Stop webpack-cli process with non-zero exit code on warnings from webpack.
-  --disable-interpret                    Disable interpret for loading the config file.
-  -d, --devtool <value>                  <description>
-  --no-devtool                           Negative 'devtool' option.
-  --entry <value...>                     <description>
-  -e, --extends <value...>               <description>
-  --mode <value>                         <description>
-  --name <value>                         <description>
-  -o, --output-path <value>              <description>
-  --stats [value]                        <description>
-  -t, --target <value...>                <description>
-  -w, --watch                            <description>
-  --watch-options-stdin                  <description>
-
-Global options
-────────────────────────────────────────────────────────────────────────
-  --color                                Enable colors on console.
-  --no-color                             Disable colors on console.
-  -v, --version                          Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
-  -h, --help [verbose]                   Display help for commands and options.
-
-Commands
-────────────────────────────────────────────────────────────────────────
-  build|bundle|b [entries...] [options]  Run webpack (default command, can be omitted).
-  complete [shell]                       Generate shell completion scripts.
-  configtest|t [config-path]             Validate a webpack configuration.
-  help|h [command] [option]              Display help for commands and options.
-  info|i [options]                       Outputs information about your system.
-  serve|server|s [entries...] [options]  Run the webpack dev server and watch for source file changes while serving.
-  version|v [options]                    Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
-  watch|w [entries...] [options]         Run webpack and watch for files changes.
-
-────────────────────────────────────────────────────────────────────────
-ℹ Run 'webpack --help=verbose' to see all available commands and options.
-
-Webpack documentation:  https://webpack.js.org/
-CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
 `;
 
-exports[`help should show help information using the "help --cache-type" option when using serve: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help --cache-type\" option 2`] = `
 
-exports[`help should show help information using the "help --cache-type" option when using serve: stdout 1`] = `
-"
-⬡ --cache-type
-────────────────────────────────────────────────────────────────────────
-  Usage: webpack serve --cache-type <value>
-  Description: <description>
-  Possible values: <values>
-  Documentation: https://webpack.js.org/configuration/cache/
-────────────────────────────────────────────────────────────────────────
-
-ℹ Run 'webpack --help=verbose' to see all available commands and options.
-
-Webpack documentation:  https://webpack.js.org/
-CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
-`;
-
-exports[`help should show help information using the "help --cache-type" option: stderr 1`] = `""`;
-
-exports[`help should show help information using the "help --cache-type" option: stdout 1`] = `
-"
 ⬡ --cache-type
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack --cache-type <value>
@@ -2153,13 +2264,36 @@ exports[`help should show help information using the "help --cache-type" option:
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help --color" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help --cache-type\" option when using serve 1`] = `
 
-exports[`help should show help information using the "help --color" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help --cache-type\" option when using serve 2`] = `
+
+⬡ --cache-type
+────────────────────────────────────────────────────────────────────────
+  Usage: webpack serve --cache-type <value>
+  Description: <description>
+  Possible values: <values>
+  Documentation: https://webpack.js.org/configuration/cache/
+────────────────────────────────────────────────────────────────────────
+
+ℹ Run 'webpack --help=verbose' to see all available commands and options.
+
+Webpack documentation:  https://webpack.js.org/
+CLI documentation:      https://webpack.js.org/api/cli/
+Made with ♥ by the webpack team
+`;
+
+exports[`help > should show help information using the \"help --color\" option 1`] = `
+
+`;
+
+exports[`help > should show help information using the \"help --color\" option 2`] = `
+
 ⬡ --color
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack --color
@@ -2170,13 +2304,15 @@ exports[`help should show help information using the "help --color" option: stdo
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help --mode" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help --mode\" option 1`] = `
 
-exports[`help should show help information using the "help --mode" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help --mode\" option 2`] = `
+
 ⬡ --mode
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack --mode <value>
@@ -2189,13 +2325,15 @@ exports[`help should show help information using the "help --mode" option: stdou
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help --no-color" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help --no-color\" option 1`] = `
 
-exports[`help should show help information using the "help --no-color" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help --no-color\" option 2`] = `
+
 ⬡ --no-color
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack --no-color
@@ -2206,13 +2344,15 @@ exports[`help should show help information using the "help --no-color" option: s
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help --no-stats" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help --no-stats\" option 1`] = `
 
-exports[`help should show help information using the "help --no-stats" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help --no-stats\" option 2`] = `
+
 ⬡ --no-stats
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack --no-stats
@@ -2224,13 +2364,15 @@ exports[`help should show help information using the "help --no-stats" option: s
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help --output-chunk-format" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help --output-chunk-format\" option 1`] = `
 
-exports[`help should show help information using the "help --output-chunk-format" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help --output-chunk-format\" option 2`] = `
+
 ⬡ --output-chunk-format
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack --output-chunk-format <value>
@@ -2243,13 +2385,15 @@ exports[`help should show help information using the "help --output-chunk-format
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help --server-type" option when using serve: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help --server-type\" option when using serve 1`] = `
 
-exports[`help should show help information using the "help --server-type" option when using serve: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help --server-type\" option when using serve 2`] = `
+
 ⬡ --server-type
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack serve --server-type <value>
@@ -2262,13 +2406,15 @@ exports[`help should show help information using the "help --server-type" option
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help --stats" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help --stats\" option 1`] = `
 
-exports[`help should show help information using the "help --stats" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help --stats\" option 2`] = `
+
 ⬡ --stats
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack --stats [value]
@@ -2281,13 +2427,15 @@ exports[`help should show help information using the "help --stats" option: stdo
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help --target" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help --target\" option 1`] = `
 
-exports[`help should show help information using the "help --target" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help --target\" option 2`] = `
+
 ⬡ --target
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack --target <value...>
@@ -2301,13 +2449,15 @@ exports[`help should show help information using the "help --target" option: std
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help --version" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help --version\" option 1`] = `
 
-exports[`help should show help information using the "help --version" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help --version\" option 2`] = `
+
 ⬡ --version
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack --version
@@ -2319,13 +2469,15 @@ exports[`help should show help information using the "help --version" option: st
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help -v" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help -v\" option 1`] = `
 
-exports[`help should show help information using the "help -v" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help -v\" option 2`] = `
+
 ⬡ --version
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack --version
@@ -2337,13 +2489,15 @@ exports[`help should show help information using the "help -v" option: stdout 1`
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help serve --color" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help serve --color\" option 1`] = `
 
-exports[`help should show help information using the "help serve --color" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help serve --color\" option 2`] = `
+
 ⬡ --color
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack serve --color
@@ -2354,13 +2508,15 @@ exports[`help should show help information using the "help serve --color" option
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help serve --mode" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help serve --mode\" option 1`] = `
 
-exports[`help should show help information using the "help serve --mode" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help serve --mode\" option 2`] = `
+
 ⬡ --mode
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack serve --mode <value>
@@ -2373,13 +2529,15 @@ exports[`help should show help information using the "help serve --mode" option:
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information using the "help serve --no-color" option: stderr 1`] = `""`;
+exports[`help > should show help information using the \"help serve --no-color\" option 1`] = `
 
-exports[`help should show help information using the "help serve --no-color" option: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information using the \"help serve --no-color\" option 2`] = `
+
 ⬡ --no-color
 ────────────────────────────────────────────────────────────────────────
   Usage: webpack serve --no-color
@@ -2390,13 +2548,15 @@ exports[`help should show help information using the "help serve --no-color" opt
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show help information with options for sub commands: stderr 1`] = `""`;
+exports[`help > should show help information with options for sub commands 1`] = `
 
-exports[`help should show help information with options for sub commands: stdout 1`] = `
-"
+`;
+
+exports[`help > should show help information with options for sub commands 2`] = `
+
 ⬡ webpack info
 ────────────────────────────────────────────────────────────────────────
 Outputs information about your system.
@@ -2420,15 +2580,19 @@ Global options
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show the same information using the "--help" option and command syntax: stderr from command syntax 1`] = `""`;
+exports[`help > should show the same information using the \"--help\" option and command syntax 1`] = `
 
-exports[`help should show the same information using the "--help" option and command syntax: stderr from option 1`] = `""`;
+`;
 
-exports[`help should show the same information using the "--help" option and command syntax: stdout from command syntax 1`] = `
-"
+exports[`help > should show the same information using the \"--help\" option and command syntax 2`] = `
+
+`;
+
+exports[`help > should show the same information using the \"--help\" option and command syntax 3`] = `
+
 ⬡ webpack
 ────────────────────────────────────────────────────────────────────────
 The build tool for modern web applications.
@@ -2482,11 +2646,11 @@ Commands
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;
 
-exports[`help should show the same information using the "--help" option and command syntax: stdout from option 1`] = `
-"
+exports[`help > should show the same information using the \"--help\" option and command syntax 4`] = `
+
 ⬡ webpack
 ────────────────────────────────────────────────────────────────────────
 The build tool for modern web applications.
@@ -2540,5 +2704,5 @@ Commands
 
 Webpack documentation:  https://webpack.js.org/
 CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team"
+Made with ♥ by the webpack team
 `;

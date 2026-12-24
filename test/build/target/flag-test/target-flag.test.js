@@ -1,5 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../../utils/assert");
 const { cleanStderr, normalizeStderr, normalizeStdout, run } = require("../../../utils/test-utils");
 
 const targetValues = [
@@ -18,26 +21,26 @@ describe("--target flag", () => {
     it(`should accept ${val} with --target flag`, async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--target", `${val}`]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain(`target: [ '${val}' ]`);
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, `target: [ '${val}' ]`);
     });
 
     it(`should accept ${val} with -t alias`, async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["-t", `${val}`]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain(`target: [ '${val}' ]`);
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, `target: [ '${val}' ]`);
     });
   }
 
-  it("should throw error with invalid value for --target", async () => {
+  it("should throw error with invalid value for --target", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--target", "invalid"]);
 
-    expect(exitCode).toBe(2);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+    assert.strictEqual(exitCode, 2);
+    t.assert.snapshot(normalizeStderr(stderr));
+    t.assert.snapshot(normalizeStdout(stdout));
   });
 
   it("should allow multiple targets", async () => {
@@ -48,12 +51,12 @@ describe("--target flag", () => {
       "async-node",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("target: [ 'node', 'async-node' ]");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "target: [ 'node', 'async-node' ]");
   });
 
-  it("should throw an error for invalid target in multiple syntax", async () => {
+  it("should throw an error for invalid target in multiple syntax", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, [
       "--target",
       "node",
@@ -61,9 +64,9 @@ describe("--target flag", () => {
       "invalid",
     ]);
 
-    expect(exitCode).toBe(2);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+    assert.strictEqual(exitCode, 2);
+    t.assert.snapshot(normalizeStderr(stderr));
+    t.assert.snapshot(normalizeStdout(stdout));
   });
 
   it("should allow multiple different targets", async () => {
@@ -74,12 +77,12 @@ describe("--target flag", () => {
       "web",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("target: [ 'node', 'web' ]");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "target: [ 'node', 'web' ]");
   });
 
-  it("should reset the `target` option when the `--target-reset` is used", async () => {
+  it("should reset the `target` option when the `--target-reset` is used", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, [
       "--config",
       "target.web.config.js",
@@ -88,12 +91,12 @@ describe("--target flag", () => {
       "node",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("target: [ 'node' ]");
+    assert.strictEqual(exitCode, 0);
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "target: [ 'node' ]");
   });
 
-  it("should reset the `target` option when the `--target-reset` is used for multiple targets", async () => {
+  it("should reset the `target` option when the `--target-reset` is used for multiple targets", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, [
       "--config",
       "multiple-target.config.js",
@@ -104,16 +107,16 @@ describe("--target flag", () => {
       "async-node",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("target: [ 'node', 'async-node' ]");
+    assert.strictEqual(exitCode, 0);
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "target: [ 'node', 'async-node' ]");
   });
 
-  it("should throw error if target is an empty array", async () => {
+  it("should throw error if target is an empty array", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--target-reset"]);
 
-    expect(exitCode).toBe(2);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+    assert.strictEqual(exitCode, 2);
+    t.assert.snapshot(normalizeStderr(stderr));
+    t.assert.snapshot(normalizeStdout(stdout));
   });
 });

@@ -1,8 +1,11 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { after, before, describe, it } = require("node:test");
+const { assertNotIncludes } = require("../../utils/assert");
 const { cleanStderr, run } = require("../../utils/test-utils");
 
 const CLI_PATH = path.resolve(__dirname, "../../../packages/webpack-cli/bin/cli.js");
@@ -10,7 +13,7 @@ const CLI_PATH = path.resolve(__dirname, "../../../packages/webpack-cli/bin/cli.
 describe("import local", () => {
   let directory;
 
-  beforeAll(() => {
+  before(() => {
     // A project with its own installation of `webpack-cli`
     directory = fs.mkdtempSync(path.join(os.tmpdir(), "webpack-cli-import-local-"));
 
@@ -24,16 +27,16 @@ describe("import local", () => {
     fs.writeFileSync(path.join(bin, "cli.js"), 'console.log("local webpack-cli");\n');
   });
 
-  afterAll(() => {
+  after(() => {
     fs.rmSync(directory, { recursive: true, force: true });
   });
 
   it("should run the local installation", async () => {
     const { exitCode, stderr, stdout } = await run(directory, ["--version"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout.trim()).toBe("local webpack-cli");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.strictEqual(stdout.trim(), "local webpack-cli");
   });
 
   it("should run using `require()`, as an older global installation does", async () => {
@@ -44,9 +47,9 @@ describe("import local", () => {
       { cwd: directory, reject: false },
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout.trim()).toBe("local webpack-cli");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.strictEqual(stdout.trim(), "local webpack-cli");
   });
 
   it("should skip the local installation when supplied", async () => {
@@ -54,16 +57,16 @@ describe("import local", () => {
       env: { WEBPACK_CLI_SKIP_IMPORT_LOCAL: true },
     });
 
-    expect(exitCode).toBe(0);
-    expect(stdout).toBeTruthy();
-    expect(stdout).not.toContain("local webpack-cli");
+    assert.strictEqual(exitCode, 0);
+    assert.ok(stdout);
+    assertNotIncludes(stdout, "local webpack-cli");
   });
 
   it("should build without a local installation", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, []);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 });

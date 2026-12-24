@@ -1,13 +1,15 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
 const { normalizeStderr, normalizeStdout, run } = require("../../utils/test-utils");
 
 describe("'configtest' command without the configuration path option", () => {
-  it("should validate default configuration", async () => {
+  it("should validate default configuration", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["configtest"]);
 
-    expect(exitCode).toBe(0);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+    assert.strictEqual(exitCode, 0);
+    t.assert.snapshot(normalizeStderr(stderr));
+    t.assert.snapshot(normalizeStdout(stdout));
   });
 });

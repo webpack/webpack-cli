@@ -1,35 +1,38 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { existsSync } = require("node:fs");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../../utils/assert");
 const { cleanStderr, readdir, run } = require("../../../utils/test-utils");
 
 describe("source-map object", () => {
   it("should not write a source map for obj config", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.eval.config.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("devtool: 'eval-cheap-module-source-map'");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "devtool: 'eval-cheap-module-source-map'");
 
     let files;
 
     try {
       files = await readdir(resolve(__dirname, "dist"));
     } catch (error) {
-      expect(error).toBeNull();
+      assert.strictEqual(error, null);
     }
 
-    expect(files.length).toBeGreaterThanOrEqual(1);
+    assert.ok(files.length >= 1);
   });
 
   it("should write a sourcemap file", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.source.config.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("devtool: 'source-map'");
-    expect(existsSync(resolve(__dirname, "dist/dist-amd.js.map"))).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "devtool: 'source-map'");
+    assert.ok(existsSync(resolve(__dirname, "dist/dist-amd.js.map")));
   });
 
   it("should override config with source-map", async () => {
@@ -39,10 +42,10 @@ describe("source-map object", () => {
       false,
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("devtool: 'source-map'");
-    expect(existsSync(resolve(__dirname, "binary/dist-amd.js.map"))).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "devtool: 'source-map'");
+    assert.ok(existsSync(resolve(__dirname, "binary/dist-amd.js.map")));
   });
 
   it("should override config with devtool false", async () => {
@@ -52,9 +55,9 @@ describe("source-map object", () => {
       false,
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("devtool: false");
-    expect(existsSync(resolve(__dirname, "binary/dist-amd.js.map"))).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "devtool: false");
+    assert.ok(existsSync(resolve(__dirname, "binary/dist-amd.js.map")));
   });
 });

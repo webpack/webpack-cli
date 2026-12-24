@@ -1,5 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../../utils/assert");
 const { cleanStderr, run } = require("../../../utils/test-utils");
 
 describe("multiple configuration files", () => {
@@ -12,10 +15,10 @@ describe("multiple configuration files", () => {
     ]);
 
     // Should contain the correct exit code
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
     // Should spawn multiple compilers
-    expect(stdout).toContain("amd:");
-    expect(stdout).toContain("commonjs:");
+    assertIncludes(stdout, "amd:");
+    assertIncludes(stdout, "commonjs:");
   });
 });

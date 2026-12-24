@@ -1,7 +1,10 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { writeFileSync } = require("node:fs");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const { cleanStderr, processKill, run, runWatch } = require("../../utils/test-utils");
 
 const wordsInStatsv5 = ["asset", "index.js", "compiled successfully"];
@@ -14,9 +17,9 @@ describe("basic", () => {
       "--no-watch",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it("should recompile upon file change using the `--watch` option", async () => {
@@ -29,7 +32,7 @@ describe("basic", () => {
 
           if (data.includes("index.js")) {
             for (const word of wordsInStatsv5) {
-              expect(data).toContain(word);
+              assertIncludes(data, word);
             }
 
             if (!modified) {
@@ -50,14 +53,15 @@ describe("basic", () => {
         proc.stderr.on("data", (chunk) => {
           const data = chunk.toString();
 
-          expect(data).not.toContain(
+          assertNotIncludes(
+            data,
             " No need to use the 'watch' command together with '{ watch: true | false }' or '--watch'/'--no-watch' configuration, it does not make sense.",
           );
         });
       },
     });
 
-    expect(modified).toBe(true);
+    assert.strictEqual(modified, true);
   });
 
   it("should recompile upon file change using the `watch` command", async () => {
@@ -70,7 +74,7 @@ describe("basic", () => {
 
           if (data.includes("index.js")) {
             for (const word of wordsInStatsv5) {
-              expect(data).toContain(word);
+              assertIncludes(data, word);
             }
 
             if (!modified) {
@@ -91,14 +95,15 @@ describe("basic", () => {
         proc.stderr.on("data", (chunk) => {
           const data = chunk.toString();
 
-          expect(data).not.toContain(
+          assertNotIncludes(
+            data,
             " No need to use the 'watch' command together with '{ watch: true | false }' or '--watch'/'--no-watch' configuration, it does not make sense.",
           );
         });
       },
     });
 
-    expect(modified).toBe(true);
+    assert.strictEqual(modified, true);
   });
 
   it("should recompile upon file change using the `watch` command and entries syntax", async () => {
@@ -113,7 +118,7 @@ describe("basic", () => {
 
           if (data.includes("entry.js")) {
             for (const word of wordsInStatsv5Entries) {
-              expect(data).toContain(word);
+              assertIncludes(data, word);
             }
 
             if (!modified) {
@@ -133,7 +138,7 @@ describe("basic", () => {
       },
     });
 
-    expect(modified).toBe(true);
+    assert.strictEqual(modified, true);
   });
 
   it("should log warning about the `watch` option in the configuration and recompile upon file change using the `watch` command", async () => {
@@ -149,7 +154,7 @@ describe("basic", () => {
 
             if (data.includes("index.js")) {
               for (const word of wordsInStatsv5) {
-                expect(data).toContain(word);
+                assertIncludes(data, word);
               }
 
               if (!modified) {
@@ -170,7 +175,8 @@ describe("basic", () => {
           proc.stderr.on("data", (chunk) => {
             const data = chunk.toString();
 
-            expect(data).toContain(
+            assertIncludes(
+              data,
               " No need to use the 'watch' command together with '{ watch: true | false }' or '--watch'/'--no-watch' configuration, it does not make sense.",
             );
           });
@@ -178,7 +184,7 @@ describe("basic", () => {
       },
     );
 
-    expect(modified).toBe(true);
+    assert.strictEqual(modified, true);
   });
 
   it("should log warning about the `watch` option in the configuration and recompile upon file change using the `watch` command #2", async () => {
@@ -194,7 +200,7 @@ describe("basic", () => {
 
             if (data.includes("index.js")) {
               for (const word of wordsInStatsv5) {
-                expect(data).toContain(word);
+                assertIncludes(data, word);
               }
 
               if (!modified) {
@@ -215,7 +221,8 @@ describe("basic", () => {
           proc.stderr.on("data", (chunk) => {
             const data = chunk.toString();
 
-            expect(data).toContain(
+            assertIncludes(
+              data,
               "No need to use the 'watch' command together with '{ watch: true | false }' or '--watch'/'--no-watch' configuration, it does not make sense.",
             );
           });
@@ -223,7 +230,7 @@ describe("basic", () => {
       },
     );
 
-    expect(modified).toBe(true);
+    assert.strictEqual(modified, true);
   });
 
   it("should log supplied config with watch", async () => {
@@ -237,9 +244,9 @@ describe("basic", () => {
           stderr += data;
 
           if (/Compiler finished/.test(data)) {
-            expect(stderr).toContain("Compiler starting...");
-            expect(stderr).toContain("Compiler is using config: 'log.config.js'");
-            expect(stderr).toContain("Compiler finished");
+            assertIncludes(stderr, "Compiler starting...");
+            assertIncludes(stderr, "Compiler is using config: 'log.config.js'");
+            assertIncludes(stderr, "Compiler finished");
 
             processKill(proc);
           }
@@ -258,7 +265,7 @@ describe("basic", () => {
 
           if (data.includes("index.js")) {
             for (const word of wordsInStatsv5) {
-              expect(data).toContain(word);
+              assertIncludes(data, word);
             }
 
             if (!modified) {
@@ -279,14 +286,15 @@ describe("basic", () => {
         proc.stderr.on("data", (chunk) => {
           const data = chunk.toString();
 
-          expect(data).toContain(
+          assertIncludes(
+            data,
             "No need to use the 'watch' command together with '{ watch: true | false }' or '--watch'/'--no-watch' configuration, it does not make sense.",
           );
         });
       },
     });
 
-    expect(modified).toBe(true);
+    assert.strictEqual(modified, true);
   });
 
   it("should recompile upon file change using the `command` option and the `--watch` option and log warning #2", async () => {
@@ -299,7 +307,7 @@ describe("basic", () => {
 
           if (data.includes("index.js")) {
             for (const word of wordsInStatsv5) {
-              expect(data).toContain(word);
+              assertIncludes(data, word);
             }
 
             if (!modified) {
@@ -320,13 +328,14 @@ describe("basic", () => {
         proc.stderr.on("data", (chunk) => {
           const data = chunk.toString();
 
-          expect(data).toContain(
+          assertIncludes(
+            data,
             "No need to use the 'watch' command together with '{ watch: true | false }' or '--watch'/'--no-watch' configuration, it does not make sense.",
           );
         });
       },
     });
 
-    expect(modified).toBe(true);
+    assert.strictEqual(modified, true);
   });
 });

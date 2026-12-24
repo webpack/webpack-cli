@@ -1,30 +1,33 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 const { cleanStderr, run } = require("../../utils/test-utils");
 
 describe("bundle command", () => {
   it("should work without command (default command)", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, []);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it("should work without command and options (default command)", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--mode", "development"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it("should work with multiple entries syntax without command (default command)", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["./src/index.js", "./src/other.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it("should work with multiple entries syntax without command with options (default command)", async () => {
@@ -35,9 +38,9 @@ describe("bundle command", () => {
       "development",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it("should work with multiple entries syntax without command with options #2 (default command)", async () => {
@@ -48,9 +51,9 @@ describe("bundle command", () => {
       "./src/other.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it("should work with multiple entries syntax without command with options #3 (default command)", async () => {
@@ -61,9 +64,9 @@ describe("bundle command", () => {
       "./src/again.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it("should work with and override entries from the configuration", async () => {
@@ -74,57 +77,57 @@ describe("bundle command", () => {
       "./entry.config.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it('should work with the "build" alias', async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["build"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it('should work with "bundle" alias', async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["bundle"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it('should work with the "b" alias', async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["b"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it('should work with entries syntax using the "build" alias', async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["build", "./src/index.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it('should work with entries syntax using the "bundle" alias', async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["bundle", "./src/index.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it('should work with entries syntax using the "b" alias', async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["b", "./src/index.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it('should work with multiple entries syntax using the "build" alias', async () => {
@@ -134,9 +137,9 @@ describe("bundle command", () => {
       "./src/other.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it('should work with multiple entries syntax using the "build" alias and options', async () => {
@@ -148,9 +151,9 @@ describe("bundle command", () => {
       "development",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it('should work with multiple entries syntax using the "build" alias and options #2', async () => {
@@ -162,30 +165,30 @@ describe("bundle command", () => {
       "./src/other.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   // cSpell:ignore buil
   it('should log error and suggest right name on the "buil" command', async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["buil"]);
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain("Unknown command or entry 'buil'");
-    expect(stderr).toContain("Did you mean 'build' (alias 'bundle, b')?");
-    expect(stderr).toContain("Run 'webpack --help' to see available commands and options");
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "Unknown command or entry 'buil'");
+    assertIncludes(stderr, "Did you mean 'build' (alias 'bundle, b')?");
+    assertIncludes(stderr, "Run 'webpack --help' to see available commands and options");
+    assert.strictEqual(stdout, "");
   });
 
   it("should log supplied config when logging level is log", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--config", "./log.config.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr).toContain("Compiler starting...");
-    expect(stderr).toContain("Compiler is using config: './log.config.js'");
-    expect(stderr).toContain("Compiler finished");
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assertIncludes(stderr, "Compiler starting...");
+    assertIncludes(stderr, "Compiler is using config: './log.config.js'");
+    assertIncludes(stderr, "Compiler finished");
+    assert.ok(stdout);
   });
 
   it("should not enable an option which can only be disabled by default", async () => {
@@ -196,8 +199,8 @@ describe("bundle command", () => {
       "--no-performance",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr).toBeFalsy();
-    expect(stdout).toContain("compiled successfully");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr, "");
+    assertIncludes(stdout, "compiled successfully");
   });
 });

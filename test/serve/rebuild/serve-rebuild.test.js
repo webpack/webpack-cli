@@ -1,7 +1,10 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { readFileSync, writeFileSync } = require("node:fs");
 const { resolve } = require("node:path");
+const { afterEach, beforeEach, describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 const { getFreePort, processKill, runWatch } = require("../../utils/test-utils");
 
 const entryPath = resolve(__dirname, "./src/index.js");
@@ -46,7 +49,7 @@ describe("serve recompilation", () => {
       },
     });
 
-    expect(compilations).toBe(2);
+    assert.strictEqual(compilations, 2);
   });
 
   it("should serve the updated bundle from memory after recompiling", async () => {
@@ -82,12 +85,11 @@ describe("serve recompilation", () => {
       },
     });
 
-    expect(updatedBody).toContain("serve rebuild test updated");
+    assertIncludes(updatedBody, "serve rebuild test updated");
   });
 
-  it.each(["app", "worker"])(
-    "should rebuild and serve changes to the %s compiler",
-    async (name) => {
+  for (const name of ["app", "worker"]) {
+    it(`should rebuild and serve changes to the ${name} compiler`, async () => {
       let updatedBody;
       let requestError;
       const { stdout } = await runWatch(
@@ -141,12 +143,12 @@ describe("serve recompilation", () => {
         },
       );
 
-      expect(requestError).toBeUndefined();
-      expect(updatedBody).toContain(`updated ${name} bundle`);
-      expect(stdout).toContain("Watch app: 10");
-      expect(stdout).toContain("Watch worker: 30");
-      expect(stdout.match(/Closed app/g)).toHaveLength(1);
-      expect(stdout.match(/Closed worker/g)).toHaveLength(1);
-    },
-  );
+      assert.strictEqual(requestError, undefined);
+      assertIncludes(updatedBody, `updated ${name} bundle`);
+      assertIncludes(stdout, "Watch app: 10");
+      assertIncludes(stdout, "Watch worker: 30");
+      assert.strictEqual(stdout.match(/Closed app/g).length, 1);
+      assert.strictEqual(stdout.match(/Closed worker/g).length, 1);
+    });
+  }
 });

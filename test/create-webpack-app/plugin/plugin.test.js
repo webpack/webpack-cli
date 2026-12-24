@@ -1,11 +1,11 @@
+const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
 const { existsSync, mkdirSync, readFileSync } = require("node:fs");
 const { join, resolve } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 const { normalizeStdout, uniqueDirectoryForTest } = require("../test.utils");
 const { createPathDependentUtils } = require("../test.utils");
-
-// eslint-disable-next-line jest/no-confusing-set-timeout
-jest.setTimeout(480000);
 
 const webpackCliUtils = createPathDependentUtils("webpack-cli");
 const { runPromptWithAnswers } = createPathDependentUtils("create-webpack-app");
@@ -37,10 +37,10 @@ describe("plugin command", () => {
     const { defaultPluginPath, defaultTemplateFiles } = dataForTests(assetsPath);
     const { stdout } = await runPromptWithAnswers(assetsPath, ["plugin", "."], [ENTER, ENTER]);
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Check if the output directory exists with the appropriate plugin name
-    expect(existsSync(defaultPluginPath)).toBeTruthy();
+    assert.ok(existsSync(defaultPluginPath));
 
     // Skip test in case installation fails
     if (!existsSync(resolve(defaultPluginPath, "./package-lock.json"))) {
@@ -49,7 +49,7 @@ describe("plugin command", () => {
 
     // Test regressively files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(join(defaultPluginPath, file))).toBeTruthy();
+      assert.ok(existsSync(join(defaultPluginPath, file)));
     }
 
     // Check if the generated plugin works successfully
@@ -57,18 +57,23 @@ describe("plugin command", () => {
       "--config",
       "./examples/simple/webpack.config.js",
     ]);
-    expect(normalizeStdout(stdout2)).toContain("Hello World!");
+    assertIncludes(normalizeStdout(stdout2), "Hello World!");
 
     // The scaffolded tests have to pass too
     const { scripts } = JSON.parse(readFileSync(join(defaultPluginPath, "package.json"), "utf8"));
     const { status, stdout: testOutput } = spawnSync(
       process.execPath,
       scripts.test.split(" ").slice(1),
-      { cwd: defaultPluginPath, encoding: "utf8" },
+      {
+        cwd: defaultPluginPath,
+        encoding: "utf8",
+        // These tests run on their own, not as a part of this file
+        env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+      },
     );
 
-    expect(testOutput).toMatch(/fail 0/);
-    expect(status).toBe(0);
+    assert.match(testOutput, /fail 0/);
+    assert.strictEqual(status, 0);
   });
 
   it("should scaffold plugin template with a given name", async () => {
@@ -80,10 +85,10 @@ describe("plugin command", () => {
       [`${pluginName}${ENTER}`, ENTER],
     );
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Check if the output directory exists with the appropriate plugin name
-    expect(existsSync(pluginPath)).toBeTruthy();
+    assert.ok(existsSync(pluginPath));
 
     // Skip test in case installation fails
     if (!existsSync(resolve(pluginPath, "./package-lock.json"))) {
@@ -92,7 +97,7 @@ describe("plugin command", () => {
 
     // Test regressively files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(join(pluginPath, file))).toBeTruthy();
+      assert.ok(existsSync(join(pluginPath, file)));
     }
 
     // Check if the generated plugin works successfully
@@ -100,7 +105,7 @@ describe("plugin command", () => {
       "--config",
       "./examples/simple/webpack.config.js",
     ]);
-    expect(normalizeStdout(stdout2)).toContain("Hello World!");
+    assertIncludes(normalizeStdout(stdout2), "Hello World!");
   });
 
   it("should scaffold plugin template in the specified path", async () => {
@@ -112,10 +117,10 @@ describe("plugin command", () => {
       [`${pluginName}${ENTER}`, ENTER],
     );
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Check if the output directory exists with the appropriate plugin name
-    expect(existsSync(customPluginPath)).toBeTruthy();
+    assert.ok(existsSync(customPluginPath));
 
     // Skip test in case installation fails
     if (!existsSync(resolve(customPluginPath, "./package-lock.json"))) {
@@ -124,7 +129,7 @@ describe("plugin command", () => {
 
     // Test regressively files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(join(customPluginPath, file))).toBeTruthy();
+      assert.ok(existsSync(join(customPluginPath, file)));
     }
 
     // Check if the generated plugin works successfully
@@ -132,7 +137,7 @@ describe("plugin command", () => {
       "--config",
       "./examples/simple/webpack.config.js",
     ]);
-    expect(normalizeStdout(stdout2)).toContain("Hello World!");
+    assertIncludes(normalizeStdout(stdout2), "Hello World!");
   });
 
   it("should scaffold plugin template in the current directory", async () => {
@@ -150,10 +155,10 @@ describe("plugin command", () => {
       [`${pluginName}${ENTER}`, ENTER],
     );
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Check if the output directory exists with the appropriate plugin name
-    expect(existsSync(customPluginPath)).toBeTruthy();
+    assert.ok(existsSync(customPluginPath));
 
     // Skip test in case installation fails
     if (!existsSync(resolve(customPluginPath, "./package-lock.json"))) {
@@ -162,7 +167,7 @@ describe("plugin command", () => {
 
     // Test regressively files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(join(customPluginPath, file))).toBeTruthy();
+      assert.ok(existsSync(join(customPluginPath, file)));
     }
 
     // Check if the generated plugin works successfully
@@ -170,7 +175,7 @@ describe("plugin command", () => {
       "--config",
       "./examples/simple/webpack.config.js",
     ]);
-    expect(normalizeStdout(stdout2)).toContain("Hello World!");
+    assertIncludes(normalizeStdout(stdout2), "Hello World!");
   });
 
   it("should prompt on supplying an invalid template", async () => {
@@ -182,11 +187,11 @@ describe("plugin command", () => {
       [ENTER, ENTER, ENTER],
     );
 
-    expect(stderr).toContain("unknown is not a valid template");
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(stderr, "unknown is not a valid template");
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Check if the output directory exists with the appropriate plugin name
-    expect(existsSync(defaultPluginPath)).toBeTruthy();
+    assert.ok(existsSync(defaultPluginPath));
 
     // Skip test in case installation fails
     if (!existsSync(resolve(defaultPluginPath, "./package-lock.json"))) {
@@ -195,7 +200,7 @@ describe("plugin command", () => {
 
     // Test regressively files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(join(defaultPluginPath, file))).toBeTruthy();
+      assert.ok(existsSync(join(defaultPluginPath, file)));
     }
 
     // Check if the generated plugin works successfully
@@ -203,7 +208,7 @@ describe("plugin command", () => {
       "--config",
       "./examples/simple/webpack.config.js",
     ]));
-    expect(normalizeStdout(stdout)).toContain("Hello World!");
+    assertIncludes(normalizeStdout(stdout), "Hello World!");
   });
 
   it("recognizes '-t' as an alias for '--template'", async () => {
@@ -215,10 +220,10 @@ describe("plugin command", () => {
       [ENTER, ENTER],
     );
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Check if the output directory exists with the appropriate plugin name
-    expect(existsSync(defaultPluginPath)).toBeTruthy();
+    assert.ok(existsSync(defaultPluginPath));
 
     // Skip test in case installation fails
     if (!existsSync(resolve(defaultPluginPath, "./package-lock.json"))) {
@@ -227,7 +232,7 @@ describe("plugin command", () => {
 
     // Test regressively files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(join(defaultPluginPath, file))).toBeTruthy();
+      assert.ok(existsSync(join(defaultPluginPath, file)));
     }
 
     // Check if the generated plugin works successfully
@@ -235,7 +240,7 @@ describe("plugin command", () => {
       "--config",
       "./examples/simple/webpack.config.js",
     ]);
-    expect(normalizeStdout(stdout2)).toContain("Hello World!");
+    assertIncludes(normalizeStdout(stdout2), "Hello World!");
   });
 
   it("uses yarn as the package manager when opted", async () => {
@@ -247,10 +252,10 @@ describe("plugin command", () => {
       [ENTER, `${DOWN}${ENTER}`],
     );
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Check if the output directory exists with the appropriate plugin name
-    expect(existsSync(defaultPluginPath)).toBeTruthy();
+    assert.ok(existsSync(defaultPluginPath));
 
     // Skip test in case installation fails
     if (!existsSync(resolve(defaultPluginPath, "./yarn.lock"))) {
@@ -264,7 +269,7 @@ describe("plugin command", () => {
     ];
 
     for (const file of files) {
-      expect(existsSync(join(defaultPluginPath, file))).toBeTruthy();
+      assert.ok(existsSync(join(defaultPluginPath, file)));
     }
 
     // Check if the generated plugin works successfully
@@ -272,6 +277,6 @@ describe("plugin command", () => {
       "--config",
       "./examples/simple/webpack.config.js",
     ]);
-    expect(normalizeStdout(stdout2)).toContain("Hello World!");
+    assertIncludes(normalizeStdout(stdout2), "Hello World!");
   });
 });

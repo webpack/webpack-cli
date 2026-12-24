@@ -16,11 +16,11 @@ const packageManagerEnv = {
   npm_config_audit: "false",
   npm_config_fund: "false",
   npm_config_update_notifier: "false",
-  // Yarn 1 breaks its cache when two installs fill it at the same time, as tests in parallel
-  // Jest workers do, so each worker gets its own
+  // Yarn 1 breaks its cache when two installs fill it at the same time, as test files
+  // running in parallel do, so each file gets its own
   YARN_CACHE_FOLDER: path.join(
     os.tmpdir(),
-    `webpack-cli-yarn-cache-${process.env.JEST_WORKER_ID || 1}`,
+    `webpack-cli-yarn-cache-${path.basename(process.argv[1])}`,
   ),
   // Yarn 1 fails on packages which require a newer Node.js version than the one running tests,
   // the tests check the generated projects and not the engines of the installed packages
@@ -41,6 +41,10 @@ const checkInstall = (result) => {
   return result;
 };
 
+/**
+ * @param {string} cli name of a package
+ * @returns {Record<string, (...args: unknown[]) => unknown>} utils which run the package
+ */
 function createPathDependentUtils(cli) {
   const CLI_PATH = path.resolve(__dirname, `../../packages/${cli}/bin/cli.js`);
 
