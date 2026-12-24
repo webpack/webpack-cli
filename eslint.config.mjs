@@ -39,6 +39,7 @@ export default defineConfig([
       "./test/build/env/{array,object}/*.test.js",
       "./test/build/import-local/*.test.js",
       "./test/create-webpack-app/init/generators.test.js",
+      "./test/create-webpack-app/utils/*.test.js",
     ],
     extends: [configs["node-recommended-module"]],
     rules: {

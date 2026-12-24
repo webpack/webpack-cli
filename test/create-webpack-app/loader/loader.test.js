@@ -13,7 +13,8 @@ const {
   uniqueDirectoryForTest,
 } = require("../test.utils");
 
-const { runPromptWithAnswers } = createPathDependentUtils("create-webpack-app");
+const { runPromptWithAnswers, runPromptWithFailedInstall } =
+  createPathDependentUtils("create-webpack-app");
 const { run } = createPathDependentUtils("webpack-cli");
 const firstPrompt = "? Loader name? (my-loader)";
 const ENTER = "\r";
@@ -278,5 +279,17 @@ describe("loader command", () => {
     ({ stdout } = await run(path, []));
 
     assertIncludes(stdout, "my-loader");
+  });
+
+  it("should fail when packages can't be installed", async () => {
+    const assetsPath = await uniqueDirectoryForTest();
+    const { stderr } = await runPromptWithFailedInstall(
+      assetsPath,
+      ["loader", "."],
+      [ENTER, ENTER],
+    );
+
+    assertIncludes(stderr, "Failed to initialize the loader template!");
+    assertIncludes(stderr, "Error occurred while installing packages");
   });
 });

@@ -40,4 +40,11 @@ describe("config loading errors", () => {
     assertIncludes(stderr, "SyntaxError");
     assert.strictEqual(stdout, "");
   });
+
+  it("should surface a cause which is not an error", async () => {
+    const { exitCode, stderr } = await run(__dirname, ["-c", "./string-cause.config.js"]);
+
+    assert.strictEqual(exitCode, 2);
+    assert.match(stderr, /Caused by:\s+settings are missing/);
+  });
 });

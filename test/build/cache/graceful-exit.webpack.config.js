@@ -5,6 +5,7 @@ class InfiniteWaitPlugin {
     compiler.hooks.shutdown.tapPromise("Graceful Exit Test", async () => {
       await new Promise((resolve) => {
         setTimeout(() => {
+          console.log("Compiler is closed");
           resolve();
         }, 3000);
       });

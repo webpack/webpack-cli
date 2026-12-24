@@ -1,4 +1,5 @@
 import { beforeEach, describe, it } from "node:test";
+import { stripVTControlCharacters } from "node:util";
 import webpack from "webpack";
 import CLI from "../../packages/webpack-cli/lib/webpack-cli.mjs";
 
@@ -26,6 +27,64 @@ describe("CLI API", () => {
       });
 
       command.parseAsync([], { from: "user" });
+    });
+
+    it("should not make the same command twice", async (t) => {
+      cli.program.commands = [];
+
+      const options = { rawName: "command", name: "command", action: () => {} };
+
+      t.assert.strictEqual(await cli.makeCommand(options), await cli.makeCommand(options));
+    });
+
+    it("should install missing dependencies of a command", async (t) => {
+      cli.program.commands = [];
+
+      const installPackage = t.mock.method(cli, "installPackage", async (name, { preMessage }) => {
+        preMessage();
+
+        return name;
+      });
+      const error = t.mock.method(cli.logger, "error", () => {});
+
+      await cli.makeCommand({
+        rawName: "command",
+        name: "command",
+        dependencies: ["missing-dependency"],
+        action: () => {},
+      });
+
+      t.assert.strictEqual(installPackage.mock.calls[0].arguments[0], "missing-dependency");
+      t.assert.strictEqual(
+        stripVTControlCharacters(error.mock.calls[0].arguments[0]),
+        "For using 'command' command you need to install: 'missing-dependency' package.",
+      );
+    });
+
+    it("should not ask for options of a command with missing dependencies in help", async (t) => {
+      const options = t.mock.fn(() => []);
+
+      cli.program.commands = [];
+      // All instances share the program
+      cli.program.forHelp = true;
+      t.after(() => {
+        cli.program.forHelp = undefined;
+      });
+
+      const command = await cli.makeCommand({
+        rawName: "command",
+        name: "command",
+        description: "Description.",
+        dependencies: ["missing-dependency"],
+        options,
+        action: () => {},
+      });
+
+      t.assert.strictEqual(options.mock.callCount(), 0);
+      t.assert.strictEqual(
+        command.description(),
+        "Description. To see all available options you need to install 'missing-dependency'.",
+      );
     });
 
     it("should make command with Boolean option by default", async (t) => {

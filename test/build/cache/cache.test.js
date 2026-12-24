@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { describe, it } = require("node:test");
 const url = require("node:url");
-const { assertIncludes } = require("../../utils/assert");
+const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const { isWindows, processKill, run, runWatch } = require("../../utils/test-utils");
 
 describe("cache", () => {
@@ -395,6 +395,32 @@ describe("cache", () => {
         stdout,
         "Gracefully shutting down. To force exit, press ^C again. Please wait...",
       );
+    });
+
+    it("should stop at once on the second signal", async () => {
+      let isStopping = false;
+
+      const { exitCode, stdout } = await runWatch(
+        __dirname,
+        ["--config", "./graceful-exit.webpack.config.js", "--watch"],
+        {
+          handler: (proc) => {
+            proc.stdout.on("data", (chunk) => {
+              const data = chunk.toString();
+
+              if (!isStopping && data.includes("app.bundle.js")) {
+                isStopping = true;
+                proc.kill("SIGINT");
+              } else if (data.includes("Gracefully shutting down")) {
+                proc.kill("SIGINT");
+              }
+            });
+          },
+        },
+      );
+
+      assert.strictEqual(exitCode, 0);
+      assertNotIncludes(stdout, "Compiler is closed");
     });
   }
 });

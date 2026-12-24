@@ -6,7 +6,8 @@ const { beforeEach, describe, it } = require("node:test");
 const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const { createPathDependentUtils, isWindows, uniqueDirectoryForTest } = require("../test.utils");
 
-const { run, runPromptWithAnswers } = createPathDependentUtils("create-webpack-app");
+const { run, runPromptWithAnswers, runPromptWithFailedInstall } =
+  createPathDependentUtils("create-webpack-app");
 
 const ENTER = "\r";
 const DOWN = "\u001B[B";
@@ -676,5 +677,13 @@ describe("create-webpack-app cli", () => {
 
     t.assert.snapshot(readFromPkgJSON(dir));
     t.assert.snapshot(readFromWebpackConfig(dir, "webpack.config.ts"));
+  });
+
+  it("should fail when packages can't be installed", async () => {
+    const dir = await uniqueDirectoryForTest();
+    const { stderr } = await runPromptWithFailedInstall(dir, ["init", ".", "--force"]);
+
+    assertIncludes(stderr, "Failed to initialize the project with webpack!");
+    assertIncludes(stderr, "Error occurred while installing packages");
   });
 });

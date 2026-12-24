@@ -8,7 +8,8 @@ const { normalizeStdout, uniqueDirectoryForTest } = require("../test.utils");
 const { createPathDependentUtils } = require("../test.utils");
 
 const webpackCliUtils = createPathDependentUtils("webpack-cli");
-const { runPromptWithAnswers } = createPathDependentUtils("create-webpack-app");
+const { runPromptWithAnswers, runPromptWithFailedInstall } =
+  createPathDependentUtils("create-webpack-app");
 const { run } = webpackCliUtils;
 
 const ENTER = "\r";
@@ -278,5 +279,17 @@ describe("plugin command", () => {
       "./examples/simple/webpack.config.js",
     ]);
     assertIncludes(normalizeStdout(stdout2), "Hello World!");
+  });
+
+  it("should fail when packages can't be installed", async () => {
+    const assetsPath = await uniqueDirectoryForTest();
+    const { stderr } = await runPromptWithFailedInstall(
+      assetsPath,
+      ["plugin", "."],
+      [ENTER, ENTER],
+    );
+
+    assertIncludes(stderr, "Failed to initialize the plugin template!");
+    assertIncludes(stderr, "Error occurred while installing packages");
   });
 });
