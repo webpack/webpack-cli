@@ -74,39 +74,52 @@ const DATA_FORMAT_LOADERS: Record<string, { package: string; method: "parse" | "
 // entry at all, so `tsx` is the only fallback).
 const TSX_LOADABLE_EXTENSIONS = new Set([".ts", ".tsx", ".cts", ".mts", ".jsx"]);
 
-// Pages of https://webpack.js.org/configuration/ which are named differently than options
-const DOCUMENTATION_PAGES: Record<string, string> = {
-  context: "entry-context",
-  devServer: "dev-server",
-  entry: "entry-context",
-  extends: "extending-configurations",
-  externalsPresets: "externals",
-  externalsType: "externals",
-  resolveLoader: "resolve",
-  watchOptions: "watch",
-};
-const DOCUMENTATION_OTHER_OPTIONS = new Set([
-  "amd",
-  "bail",
-  "dependencies",
-  "ignoreWarnings",
-  "loader",
-  "name",
-  "parallelism",
-  "profile",
-  "recordsInputPath",
-  "recordsOutputPath",
-  "recordsPath",
-  "snapshot",
-  "validate",
+// Pages of https://webpack.js.org/configuration/ which document the options of webpack
+const DOCUMENTATION_PAGES = new Map([
+  ["amd", "other-options"],
+  ["bail", "other-options"],
+  ["cache", "cache"],
+  ["context", "entry-context"],
+  ["dependencies", "other-options"],
+  ["devServer", "dev-server"],
+  ["devtool", "devtool"],
+  ["dotenv", "dotenv"],
+  ["entry", "entry-context"],
+  ["experiments", "experiments"],
+  ["extends", "extending-configurations"],
+  ["externals", "externals"],
+  ["externalsPresets", "externals"],
+  ["externalsType", "externals"],
+  ["ignoreWarnings", "other-options"],
+  ["infrastructureLogging", "infrastructureLogging"],
+  ["mode", "mode"],
+  ["module", "module"],
+  ["name", "other-options"],
+  ["node", "node"],
+  ["optimization", "optimization"],
+  ["output", "output"],
+  ["parallelism", "other-options"],
+  ["performance", "performance"],
+  ["profile", "other-options"],
+  ["recordsInputPath", "other-options"],
+  ["recordsOutputPath", "other-options"],
+  ["recordsPath", "other-options"],
+  ["resolve", "resolve"],
+  ["resolveLoader", "resolve"],
+  ["snapshot", "other-options"],
+  ["stats", "stats"],
+  ["target", "target"],
+  ["validate", "other-options"],
+  ["watch", "watch"],
+  ["watchOptions", "watch"],
 ]);
 
-const getDocumentationPage = (optionPath: string): string => {
+const getDocumentationPath = (optionPath: string): string => {
   const [name] = optionPath.split(/[.[]/, 1);
+  const page = DOCUMENTATION_PAGES.get(name);
 
-  return DOCUMENTATION_OTHER_OPTIONS.has(name)
-    ? "other-options"
-    : DOCUMENTATION_PAGES[name] || name;
+  // An option of a newer webpack may not have a page yet
+  return page ? `configuration/${page}/` : "configuration/";
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -567,7 +580,7 @@ class WebpackCLI {
   // actually present (instead of all ~850) when setting up a command.
   #argvForParsing: readonly string[] | undefined;
 
-  #documentationPages = new WeakMap<Option, string>();
+  #documentationPaths = new WeakMap<Option, string>();
 
   program: Command;
 
@@ -1072,7 +1085,7 @@ class WebpackCLI {
 
           if (option.documentation) {
             for (const added of command.options.slice(length)) {
-              this.#documentationPages.set(added, option.documentation);
+              this.#documentationPaths.set(added, option.documentation);
             }
           }
         }
@@ -1460,7 +1473,9 @@ class WebpackCLI {
         description: meta.description,
         hidden: !this.#minimumHelpOptions.has(name),
         negativeHidden: !this.#minimumNegativeHelpOptions.has(name),
-        documentation: schema ? "dev-server" : getDocumentationPage(meta.configs[0].path),
+        documentation: schema
+          ? "configuration/dev-server/"
+          : getDocumentationPath(meta.configs[0].path),
         ...override,
       };
     }
@@ -1803,11 +1818,11 @@ class WebpackCLI {
         }
       }
 
-      const documentation = this.#documentationPages.get(option);
+      const documentation = this.#documentationPaths.get(option);
 
       if (documentation) {
         this.logger.raw(
-          `${INDENT}${bold("Documentation:")} https://webpack.js.org/configuration/${documentation}/`,
+          `${INDENT}${bold("Documentation:")} https://webpack.js.org/${documentation}`,
         );
       }
 

@@ -1,4 +1,5 @@
 const { after, afterEach, before, beforeEach, describe, it, mock } = require("node:test");
+const webpack = require("webpack");
 
 let CLI;
 
@@ -1576,6 +1577,18 @@ describe("CLI API", () => {
       command.parseAsync(["--no-boolean"], { from: "user" });
 
       t.assert.ok(command.helpInformation().includes("--no-boolean  Negated description"));
+    });
+  });
+
+  describe("schemaToOptions", () => {
+    // Add a new option of webpack to `DOCUMENTATION_PAGES` when it fails
+    it("should know the documentation page of every option of webpack", (t) => {
+      const unknown = cli
+        .schemaToOptions(webpack)
+        .filter(({ documentation }) => documentation === "configuration/")
+        .map(({ name }) => name);
+
+      t.assert.deepStrictEqual(unknown, []);
     });
   });
 
