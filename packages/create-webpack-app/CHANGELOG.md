@@ -1,5 +1,13 @@
 # Change Log
 
+## 2.2.3
+
+### Patch Changes
+
+- Fix the generated projects: `npm run serve` no longer crashes, application routes survive a reload, TypeScript projects type check and load `webpack.config.ts` on every supported Node.js version, and the loader and plugin templates build and pass their tests. (by [@alexander-akait](https://github.com/alexander-akait) in [#4931](https://github.com/webpack/webpack-cli/pull/4931))
+
+- Install TypeScript 7 and `ts-loader@10` in TypeScript projects, or TypeScript 6 and `ts-loader@9` on Node.js below 22.12, because mixing them failed the installation. (by [@alexander-akait](https://github.com/alexander-akait) in [#4927](https://github.com/webpack/webpack-cli/pull/4927))
+
 ## 2.2.2
 
 ### Patch Changes

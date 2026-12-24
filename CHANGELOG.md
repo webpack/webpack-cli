@@ -1,5 +1,13 @@
 # Change Log
 
+## 7.3.4
+
+### Patch Changes
+
+- Resolve a relative `extends` next to the configuration that declares it when the working directory has no such file, and warn when both files exist. (by [@alexander-akait](https://github.com/alexander-akait) in [#4926](https://github.com/webpack/webpack-cli/pull/4926))
+
+- Allow every `0.0.x` release of the optional `@bomb.sh/tab` peer dependency starting with `0.0.22`. (by [@alexander-akait](https://github.com/alexander-akait) in [#4927](https://github.com/webpack/webpack-cli/pull/4927))
+
 ## 7.3.3
 
 ### Patch Changes
