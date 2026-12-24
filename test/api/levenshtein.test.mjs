@@ -1,15 +1,11 @@
-const assert = require("node:assert/strict");
-const { before, describe, it } = require("node:test");
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { distance } from "../../packages/webpack-cli/lib/webpack-cli.mjs";
 
 // The CLI uses this through the private `WebpackCLI.#distance`; it is exported
 // from the module so these unit tests can exercise the algorithm directly.
-let distance;
 
 describe("distance", () => {
-  before(async () => {
-    ({ distance } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
-  });
-
   it("should return 0 for equal strings", () => {
     assert.strictEqual(distance("", ""), 0);
     assert.strictEqual(distance("webpack", "webpack"), 0);

@@ -1,9 +1,11 @@
-const assert = require("node:assert/strict");
-const { createRequire } = require("node:module");
-const path = require("node:path");
-const { describe, it } = require("node:test");
-const { pathToFileURL } = require("node:url");
-const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { describe, it } from "node:test";
+import { pathToFileURL } from "node:url";
+import { assertIncludes, assertNotIncludes } from "../../utils/assert.js";
+
+const __dirname = import.meta.dirname;
 
 const LIB = path.resolve(__dirname, "../../../packages/create-webpack-app/lib");
 // The version which `create-webpack-app` renders its templates with
@@ -173,7 +175,9 @@ describe("create-webpack-app generators", () => {
   });
 
   it("requires a version of Node.js which can load the generated configuration", async () => {
-    const { engines } = require("../../../packages/webpack-cli/package.json");
+    const { engines } = createRequire(import.meta.url)(
+      "../../../packages/webpack-cli/package.json",
+    );
 
     for (const tsCompiler of ["built-in", "ts-loader"]) {
       const answers = { langType: "Typescript", cssTool: "none", tsCompiler };

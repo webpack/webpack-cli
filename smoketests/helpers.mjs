@@ -1,6 +1,9 @@
-const fs = require("node:fs");
-const path = require("node:path");
-const { stripVTControlCharacters } = require("node:util");
+import fs from "node:fs";
+import path from "node:path";
+import { stripVTControlCharacters } from "node:util";
+import { execa } from "execa";
+
+const __dirname = import.meta.dirname;
 
 const ROOT_PATH = process.env.GITHUB_WORKSPACE || path.resolve(__dirname, "..");
 
@@ -25,7 +28,6 @@ const runTest = async (pkg, cliArgs = [], logMessage = undefined, isSubPackage =
   // Simulate package missing
   swapPkgName(pkg, isSubPackage);
 
-  const { execa } = await import("execa");
   const abortController = new AbortController();
   const proc = execa(CLI_ENTRY_PATH, cliArgs, {
     cwd: __dirname,
@@ -88,7 +90,6 @@ const runTestStdout = async ({ packageName, cliArgs, logMessage, isSubPackage, c
   // Simulate package missing
   swapPkgName(packageName, isSubPackage);
 
-  const { execa } = await import("execa");
   const abortController = new AbortController();
   const proc = execa(CLI_ENTRY_PATH, cliArgs, {
     cwd: cwd || __dirname,
@@ -147,7 +148,6 @@ const runTestStdoutWithInput = async ({
   // Simulate package missing
   swapPkgName(packageName, isSubPackage);
 
-  const { execa } = await import("execa");
   const abortController = new AbortController();
   const proc = execa(CLI_ENTRY_PATH, cliArgs, {
     cwd: __dirname,
@@ -205,7 +205,6 @@ const runTestWithHelp = async (pkg, cliArgs = [], logMessage = undefined, isSubP
   // Simulate package missing
   swapPkgName(pkg, isSubPackage);
 
-  const { execa } = await import("execa");
   const abortController = new AbortController();
   const proc = execa(CLI_ENTRY_PATH, cliArgs, {
     cwd: __dirname,
@@ -264,9 +263,4 @@ const runTestWithHelp = async (pkg, cliArgs = [], logMessage = undefined, isSubP
   });
 };
 
-module.exports = {
-  runTest,
-  runTestStdout,
-  runTestStdoutWithInput,
-  runTestWithHelp,
-};
+export { runTest, runTestStdout, runTestStdoutWithInput, runTestWithHelp };

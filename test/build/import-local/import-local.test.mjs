@@ -1,12 +1,13 @@
-"use strict";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { after, before, describe, it } from "node:test";
+import { execa } from "execa";
+import { assertNotIncludes } from "../../utils/assert.js";
+import { cleanStderr, run } from "../../utils/test-utils.js";
 
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
-const { after, before, describe, it } = require("node:test");
-const { assertNotIncludes } = require("../../utils/assert");
-const { cleanStderr, run } = require("../../utils/test-utils");
+const __dirname = import.meta.dirname;
 
 const CLI_PATH = path.resolve(__dirname, "../../../packages/webpack-cli/bin/cli.js");
 
@@ -40,8 +41,7 @@ describe("import local", () => {
   });
 
   it("should run using `require()`, as an older global installation does", async () => {
-    const execa = await import("execa");
-    const { exitCode, stderr, stdout } = await execa.execa(
+    const { exitCode, stderr, stdout } = await execa(
       process.execPath,
       ["-e", `require(${JSON.stringify(CLI_PATH)})`, "--", "--version"],
       { cwd: directory, reject: false },

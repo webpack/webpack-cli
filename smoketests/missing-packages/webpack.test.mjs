@@ -1,8 +1,8 @@
-"use strict";
+import path from "node:path";
 
-const path = require("node:path");
+import { runTest, runTestStdout } from "../helpers.mjs";
 
-const { runTest, runTestStdout } = require("../helpers");
+const __dirname = import.meta.dirname;
 
 const noCommand = () => {
   const packageName = "webpack";
@@ -73,8 +73,8 @@ const configtestCommand = () => {
   return runTest(packageName, args, logMessage);
 };
 
-module.exports.name = "Missing webpack";
-module.exports.run = [
+export const name = "Missing webpack";
+export const run = [
   noCommand,
   buildCommand,
   watchCommand,

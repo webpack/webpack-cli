@@ -1,13 +1,8 @@
-const { after, afterEach, before, beforeEach, describe, it, mock } = require("node:test");
-const webpack = require("webpack");
-
-let CLI;
+import { after, afterEach, beforeEach, describe, it, mock } from "node:test";
+import webpack from "webpack";
+import CLI from "../../packages/webpack-cli/lib/webpack-cli.mjs";
 
 describe("CLI API", () => {
-  before(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
-  });
-
   let cli;
 
   beforeEach(() => {
@@ -1596,12 +1591,12 @@ describe("CLI API", () => {
     let consoleSpy;
     let exitSpy;
 
-    beforeEach(async () => {
+    beforeEach(() => {
       consoleSpy = mock.method(globalThis.console, "log");
       exitSpy = mock.method(process, "exit", () => {});
     });
 
-    afterEach(async () => {
+    afterEach(() => {
       consoleSpy.mock.restore();
       exitSpy.mock.restore();
     });

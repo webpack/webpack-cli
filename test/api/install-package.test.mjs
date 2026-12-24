@@ -1,15 +1,11 @@
-"use strict";
-
-const assert = require("node:assert/strict");
-const { EventEmitter } = require("node:events");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
-const { afterEach, before, beforeEach, describe, it, mock } = require("node:test");
-const { stripVTControlCharacters } = require("node:util");
-const { assertIncludes } = require("../utils/assert");
-
-let CLI;
+import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
+import { stripVTControlCharacters } from "node:util";
+import { assertIncludes } from "../utils/assert.js";
 
 const readlineQuestionMock = mock.fn();
 
@@ -31,6 +27,9 @@ mock.module("node:child_process", {
   defaultExport: { spawn: spawnMock },
   namedExports: { spawn: spawnMock },
 });
+
+// The mocks have to be registered before `webpack-cli` is loaded
+const { default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs");
 
 /**
  * Checks the command which installs the package.
@@ -57,10 +56,6 @@ const expectInstallCommand = (packageManager, args) => {
 };
 
 describe("installPackage", () => {
-  before(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
-  });
-
   let cli;
   let getDefaultPackageManagerSpy;
 
@@ -179,6 +174,7 @@ describe("installPackage", () => {
 
       fs.mkdirSync(bin, { recursive: true });
       fs.writeFileSync(path.join(bin, "npm.cmd"), "");
+      // eslint-disable-next-line node-test/no-process-env-mutation -- `afterEach` restores it
       process.env.PATH = bin;
 
       await cli.installPackage('a"b&c');

@@ -1,10 +1,10 @@
-const assert = require("node:assert/strict");
-const { EventEmitter } = require("node:events");
-const fs = require("node:fs");
-const path = require("node:path");
-const { before, beforeEach, describe, it, mock } = require("node:test");
+import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import fs from "node:fs";
+import path from "node:path";
+import { before, beforeEach, describe, it, mock } from "node:test";
 
-let CLI;
+const __dirname = import.meta.dirname;
 
 /**
  * Creates a process which exits with the status, or fails to start with the error.
@@ -29,6 +29,9 @@ mock.module("node:child_process", {
   namedExports: { spawn: spawnMock },
 });
 
+// The mocks have to be registered before `webpack-cli` is loaded
+const { default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs");
+
 describe("getPackageManager", () => {
   let cli;
 
@@ -43,9 +46,7 @@ describe("getPackageManager", () => {
 
   const cwdSpy = mock.method(process, "cwd");
 
-  before(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
-
+  before(() => {
     // package-lock.json is ignored by .gitignore, so we simply
     // write a lockfile here for testing
     if (!fs.existsSync(testNpmLockPath)) {

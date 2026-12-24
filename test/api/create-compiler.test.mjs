@@ -1,21 +1,16 @@
-"use strict";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
+import webpack from "webpack";
+import CLI from "../../packages/webpack-cli/lib/webpack-cli.mjs";
 
-const assert = require("node:assert/strict");
-const path = require("node:path");
-const { afterEach, before, beforeEach, describe, it, mock } = require("node:test");
-const webpack = require("webpack");
-
-let CLI;
+const __dirname = import.meta.dirname;
 
 const configPath = (name) => path.resolve(__dirname, "create-compiler", name);
 
 class ExitError extends Error {}
 
 describe("createCompiler", () => {
-  before(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
-  });
-
   let cli;
 
   beforeEach(() => {

@@ -31,7 +31,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["./test/**/*.{js,mjs,ts}"],
+    files: ["./test/**/*.{js,mjs,ts}", "./smoketests/**/*.mjs"],
     rules: {
       // Fixtures and tests are never published and use features of the versions they test
       camelcase: "off",
@@ -43,6 +43,10 @@ export default defineConfig([
       "no-loop-func": "off",
       // It takes `test-utils.js` for a test
       "node-test/no-import-test-files": "off",
+      // Mocks of modules and in hooks are shared by tests, and are restored in hooks
+      "node-test/prefer-context-mock": "off",
+      // It doesn't know the helpers from `test/utils/assert.js`
+      "node-test/require-assertion": "off",
     },
   },
   {
