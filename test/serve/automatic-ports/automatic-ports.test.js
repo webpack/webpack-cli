@@ -1,12 +1,7 @@
-/* eslint-disable jest/require-top-level-describe -- Version-gated describe */
-
 const net = require("node:net");
-const [devServerVersion] = require("webpack-dev-server/package.json").version;
 const { getFreePort, runWatch } = require("../../utils/test-utils");
 
-const describeDevServer6 = devServerVersion === "5" ? describe.skip : describe;
-
-describeDevServer6("automatic dev server ports", () => {
+describe("automatic dev server ports", () => {
   let occupied;
   let basePort;
 
@@ -25,7 +20,7 @@ describeDevServer6("automatic dev server ports", () => {
     });
   });
 
-  test.each(["omitted", "auto", "explicit"])(
+  it.each(["omitted", "auto", "explicit"])(
     "should assign distinct available ports with %s ports",
     async (mode) => {
       const explicitPort = await getFreePort();

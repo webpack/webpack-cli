@@ -46,13 +46,7 @@ const WEBPACK_DEV_SERVER_PACKAGE = WEBPACK_DEV_SERVER_PACKAGE_IS_CUSTOM
   : "webpack-dev-server";
 const COMPLETION_PACKAGE = "@bomb.sh/tab";
 
-// `webpack-dev-server` v6 is ESM and exposes the server as its `default` export,
-// while v5 exports it directly
-type DevServerConstructor = typeof import("webpack-dev-server") extends {
-  default: infer Server;
-}
-  ? Server
-  : typeof import("webpack-dev-server");
+type DevServerConstructor = (typeof import("webpack-dev-server"))["default"];
 
 const EXIT_SIGNALS = ["SIGINT", "SIGTERM"];
 const DEFAULT_CONFIGURATION_FILES = [
@@ -2353,278 +2347,209 @@ class WebpackCLI {
           }
         };
 
-        // TODO in the next major release, require `webpack-dev-server@6` and remove the `else` branch
-        if (typeof (DevServer.prototype as { apply?: unknown }).apply === "function") {
-          // TODO in the next major release, use `DevServer` directly, the cast is only
-          // needed for `webpack-dev-server@5` typings, which lack the plugin constructor
-          const DevServerPlugin = DevServer as unknown as new (options: DevServerConfiguration) => {
-            apply(compiler: Compiler | MultiCompiler): void;
-            listen(): Promise<void>;
-          };
-          type DevServerPluginInstance = InstanceType<typeof DevServerPlugin>;
+        type DevServerInstance = InstanceType<DevServerConstructor>;
 
-          // `webpack-dev-server` is a dual package, so a configuration which uses `require()`
-          // gets another class than the CLI, which uses `import()`
-          const isDevServerPlugin = (plugin: unknown): plugin is DevServerPluginInstance => {
-            if (plugin instanceof DevServer) {
-              return true;
-            }
+        // `webpack-dev-server` is a dual package, so a configuration which uses `require()`
+        // gets another class than the CLI, which uses `import()`
+        const isDevServerPlugin = (plugin: unknown): plugin is DevServerInstance => {
+          if (plugin instanceof DevServer) {
+            return true;
+          }
 
-            if (typeof plugin !== "object" || plugin === null) {
-              return false;
-            }
+          if (typeof plugin !== "object" || plugin === null) {
+            return false;
+          }
 
-            const { apply, listen, start, stop } = plugin as Record<string, unknown>;
-            const PluginConstructor = (plugin as { constructor?: Record<string, unknown> })
-              .constructor;
+          const { apply, listen, start, stop } = plugin as Record<string, unknown>;
+          const PluginConstructor = (plugin as { constructor?: Record<string, unknown> })
+            .constructor;
 
-            return (
-              typeof apply === "function" &&
-              typeof listen === "function" &&
-              typeof start === "function" &&
-              typeof stop === "function" &&
-              typeof PluginConstructor?.getFreePort === "function" &&
-              typeof PluginConstructor?.getHostname === "function"
-            );
-          };
-          const getDevServerPlugins = (plugins: unknown): DevServerPluginInstance[] =>
-            Array.isArray(plugins) ? plugins.filter(isDevServerPlugin) : [];
-          // TODO remove it when webpack-dev-server reports listen failures to the compiler
-          // A dev server only logs a failure to listen, e.g. a port already in use, and the
-          // CLI would keep watching without it, so exit like dev servers without plugin
-          // support do
-          const exitOnListenFailure = (
-            plugin: DevServerPluginInstance,
-            compiler: Compiler | MultiCompiler,
-          ): void => {
-            const { listen } = plugin;
-
-            plugin.listen = () =>
-              listen.call(plugin).catch((error: unknown) => {
-                process.exitCode = 2;
-
-                compiler.close(() => {
-                  process.exit();
-                });
-
-                throw error;
-              });
-          };
-          let rawMultiCompilerPlugins: unknown;
-
-          const compiler = await this.createCompiler(
-            webpackCLIOptions,
-            await this.#createWebpackCallback(webpackCLIOptions),
-            (configOptions) => {
-              const isMultiConfiguration = this.isMultipleConfiguration(configOptions);
-
-              rawMultiCompilerPlugins = isMultiConfiguration ? configOptions.plugins : undefined;
-
-              // The CLI drives compilation like the `watch` command
-              for (const configuration of isMultiConfiguration ? configOptions : [configOptions]) {
-                configuration.watch = true;
-              }
-            },
-            // Dev server options are read from the created compiler, so options set by plugins
-            // are respected, it runs before the compilation starts
-            async (compiler) => {
-              const compilers = this.isMultipleCompiler(compiler) ? compiler.compilers : [compiler];
-              const userMultiCompilerServers = getDevServerPlugins(rawMultiCompilerPlugins);
-              // A compiler which already has a dev server in `plugins` is served by it, adding
-              // another one would serve it with different, e.g. less restrictive, options
-              const compilersWithUserServers = new Set<Compiler>();
-              let hasUserServers = userMultiCompilerServers.length > 0;
-
-              for (const userServer of userMultiCompilerServers) {
-                exitOnListenFailure(userServer, compiler);
-              }
-
-              for (const childCompiler of compilers) {
-                for (const userServer of getDevServerPlugins(childCompiler.options.plugins)) {
-                  exitOnListenFailure(userServer, compiler);
-                  compilersWithUserServers.add(childCompiler);
-                  hasUserServers = true;
-                }
-              }
-
-              // Compilers with `devServer`, otherwise the first one unless a dev server from
-              // `plugins` runs, a dev server of the multi compiler serves every compiler
-              let candidates = compilers.filter((childCompiler) => childCompiler.options.devServer);
-
-              if (userMultiCompilerServers.length > 0) {
-                candidates = [];
-              } else if (candidates.length === 0 && !hasUserServers) {
-                candidates = [compilers[0]];
-              }
-
-              const devServers = candidates
-                .filter(
-                  (childCompiler) =>
-                    (childCompiler.options.devServer as unknown) !== false &&
-                    !compilersWithUserServers.has(childCompiler),
-                )
-                .map((childCompiler) => {
-                  const devServerOptions = getDevServerOptions(
-                    childCompiler.options.devServer as DevServerConfiguration,
-                  );
-
-                  // Validate all explicit ports before assigning automatic ones
-                  validatePort(devServerOptions.port);
-
-                  return { compiler: childCompiler, devServerOptions };
-                });
-
-              if (devServers.length === 0) {
-                if (!hasUserServers) {
-                  this.logger.error("No dev server configurations to run");
-                  process.exit(2);
-                }
-
-                if (
-                  Object.keys(options).some(
-                    (name) => name !== "argv" && devServerArgs[this.toKebabCase(name)],
-                  )
-                ) {
-                  this.logger.error(
-                    "Dev server options from the command line can't be applied to a webpack-dev-server from 'plugins' of your webpack configuration, set them in its options instead.",
-                  );
-                  process.exit(2);
-                }
-
-                return;
-              }
-
-              // A dev server of the multi compiler would also serve compilers which already
-              // have their own dev server, so every dev server serves only its own compiler then
-              const isDevServerPerCompiler =
-                compilers.length === 1 || Boolean(options.devServerPerCompiler) || hasUserServers;
-
-              const basePort = process.env.WEBPACK_DEV_SERVER_BASE_PORT;
-              let nextBasePort = Number.parseInt(basePort ?? "8080", 10);
-
-              for (const { compiler: childCompiler, devServerOptions } of devServers) {
-                // Servers select ports before any of them listens, so they can't do it themselves
-                if (
-                  devServers.length > 1 &&
-                  !devServerOptions.ipc &&
-                  (typeof devServerOptions.port === "undefined" || devServerOptions.port === "auto")
-                ) {
-                  const host = await DevServer.getHostname(devServerOptions.host as string);
-
-                  // The dev server searches for a free port from the base one
-                  do {
-                    process.env.WEBPACK_DEV_SERVER_BASE_PORT = String(nextBasePort);
-                    devServerOptions.port = Number(await DevServer.getFreePort("auto", host));
-                    nextBasePort = devServerOptions.port + 1;
-                  } while (usedPorts.includes(devServerOptions.port));
-
-                  usedPorts.push(devServerOptions.port);
-                }
-
-                // By default, every dev server serves all compilers, the same as dev servers
-                // without plugin support do. The CLI handles signals and closes the compiler.
-                const plugin = new DevServerPlugin({
-                  ...devServerOptions,
-                  setupExitSignals: false,
-                });
-
-                exitOnListenFailure(plugin, compiler);
-                plugin.apply(isDevServerPerCompiler ? childCompiler : compiler);
-              }
-
-              if (typeof basePort === "undefined") {
-                delete process.env.WEBPACK_DEV_SERVER_BASE_PORT;
-              } else {
-                process.env.WEBPACK_DEV_SERVER_BASE_PORT = basePort;
-              }
-
-              // The middleware leaves printing stats to the CLI, the first dev server wins
-              for (const childCompiler of compilers) {
-                const devServer = isDevServerPerCompiler
-                  ? devServers.find((item) => item.compiler === childCompiler)
-                  : devServers[0];
-                const middlewareStats = devServer?.devServerOptions.devMiddleware?.stats;
-
-                if (typeof middlewareStats !== "undefined") {
-                  (childCompiler.options as Configuration).stats = middlewareStats;
-                  this.#setupStats(childCompiler.options as Configuration);
-                }
-              }
-            },
+          return (
+            typeof apply === "function" &&
+            typeof listen === "function" &&
+            typeof start === "function" &&
+            typeof stop === "function" &&
+            typeof PluginConstructor?.getFreePort === "function" &&
+            typeof PluginConstructor?.getHostname === "function"
           );
+        };
+        const getDevServerPlugins = (plugins: unknown): DevServerInstance[] =>
+          Array.isArray(plugins) ? plugins.filter(isDevServerPlugin) : [];
+        // TODO remove it when webpack-dev-server reports listen failures to the compiler
+        // A dev server only logs a failure to listen, e.g. a port already in use, and the
+        // CLI would keep watching without it, so exit
+        const exitOnListenFailure = (
+          plugin: DevServerInstance,
+          compiler: Compiler | MultiCompiler,
+        ): void => {
+          // The method is private in the types
+          const server = plugin as unknown as { listen(): Promise<void> };
+          const { listen } = server;
 
-          // Closing the compiler stops dev servers, failures keep the exit code
-          this.#setupGracefulShutdown(compiler, true);
+          server.listen = () =>
+            listen.call(server).catch((error: unknown) => {
+              process.exitCode = 2;
 
-          if (this.#needWatchStdin(compiler)) {
-            process.stdin.on("end", () => {
               compiler.close(() => {
                 process.exit();
               });
+
+              throw error;
             });
-            process.stdin.resume();
-          }
-        } else {
-          const compiler = await this.createCompiler(webpackCLIOptions);
+        };
+        let rawMultiCompilerPlugins: unknown;
 
-          if (!compiler) {
-            return;
-          }
+        const compiler = await this.createCompiler(
+          webpackCLIOptions,
+          await this.#createWebpackCallback(webpackCLIOptions),
+          (configOptions) => {
+            const isMultiConfiguration = this.isMultipleConfiguration(configOptions);
 
-          if (options.devServerPerCompiler) {
-            this.logger.warn(
-              "The '--dev-server-per-compiler' option requires webpack-dev-server with plugin support (v6 or later), all compilers will be served by every dev server.",
-            );
-          }
+            rawMultiCompilerPlugins = isMultiConfiguration ? configOptions.plugins : undefined;
 
-          const servers: InstanceType<DevServerConstructor>[] = [];
+            // The CLI drives compilation like the `watch` command
+            for (const configuration of isMultiConfiguration ? configOptions : [configOptions]) {
+              configuration.watch = true;
+            }
+          },
+          // Dev server options are read from the created compiler, so options set by plugins
+          // are respected, it runs before the compilation starts
+          async (compiler) => {
+            const compilers = this.isMultipleCompiler(compiler) ? compiler.compilers : [compiler];
+            const userMultiCompilerServers = getDevServerPlugins(rawMultiCompilerPlugins);
+            // A compiler which already has a dev server in `plugins` is served by it, adding
+            // another one would serve it with different, e.g. less restrictive, options
+            const compilersWithUserServers = new Set<Compiler>();
+            let hasUserServers = userMultiCompilerServers.length > 0;
 
-          if (this.#needWatchStdin(compiler)) {
-            process.stdin.on("end", () => {
-              Promise.all(servers.map((server) => server.stop())).then(() => {
-                process.exit(0);
-              });
-            });
-            process.stdin.resume();
-          }
-
-          const compilers = this.isMultipleCompiler(compiler) ? compiler.compilers : [compiler];
-          const possibleCompilers = compilers.filter((compiler) => compiler.options.devServer);
-          const compilersForDevServer =
-            possibleCompilers.length > 0 ? possibleCompilers : [compilers[0]];
-
-          for (const compilerForDevServer of compilersForDevServer) {
-            if (compilerForDevServer.options.devServer === false) {
-              continue;
+            for (const userServer of userMultiCompilerServers) {
+              exitOnListenFailure(userServer, compiler);
             }
 
-            const devServerConfiguration = getDevServerOptions(
-              compilerForDevServer.options.devServer,
-            );
+            for (const childCompiler of compilers) {
+              for (const userServer of getDevServerPlugins(childCompiler.options.plugins)) {
+                exitOnListenFailure(userServer, compiler);
+                compilersWithUserServers.add(childCompiler);
+                hasUserServers = true;
+              }
+            }
 
-            validatePort(devServerConfiguration.port);
+            // Compilers with `devServer`, otherwise the first one unless a dev server from
+            // `plugins` runs, a dev server of the multi compiler serves every compiler
+            let candidates = compilers.filter((childCompiler) => childCompiler.options.devServer);
 
-            try {
-              const server = new DevServer(devServerConfiguration, compiler);
+            if (userMultiCompilerServers.length > 0) {
+              candidates = [];
+            } else if (candidates.length === 0 && !hasUserServers) {
+              candidates = [compilers[0]];
+            }
 
-              await server.start();
+            const devServers = candidates
+              .filter(
+                (childCompiler) =>
+                  (childCompiler.options.devServer as unknown) !== false &&
+                  !compilersWithUserServers.has(childCompiler),
+              )
+              .map((childCompiler) => {
+                const devServerOptions = getDevServerOptions(
+                  childCompiler.options.devServer as DevServerConfiguration,
+                );
 
-              servers.push(server as unknown as InstanceType<DevServerConstructor>);
-            } catch (error) {
-              if (this.isValidationError(error as Error)) {
-                this.logger.error((error as Error).message);
-              } else {
-                this.logger.error(error);
+                // Validate all explicit ports before assigning automatic ones
+                validatePort(devServerOptions.port);
+
+                return { compiler: childCompiler, devServerOptions };
+              });
+
+            if (devServers.length === 0) {
+              if (!hasUserServers) {
+                this.logger.error("No dev server configurations to run");
+                process.exit(2);
               }
 
-              process.exit(2);
-            }
-          }
+              if (
+                Object.keys(options).some(
+                  (name) => name !== "argv" && devServerArgs[this.toKebabCase(name)],
+                )
+              ) {
+                this.logger.error(
+                  "Dev server options from the command line can't be applied to a webpack-dev-server from 'plugins' of your webpack configuration, set them in its options instead.",
+                );
+                process.exit(2);
+              }
 
-          if (servers.length === 0) {
-            this.logger.error("No dev server configurations to run");
-            process.exit(2);
-          }
+              return;
+            }
+
+            // A dev server of the multi compiler would also serve compilers which already
+            // have their own dev server, so every dev server serves only its own compiler then
+            const isDevServerPerCompiler =
+              compilers.length === 1 || Boolean(options.devServerPerCompiler) || hasUserServers;
+
+            const basePort = process.env.WEBPACK_DEV_SERVER_BASE_PORT;
+            let nextBasePort = Number.parseInt(basePort ?? "8080", 10);
+
+            for (const { compiler: childCompiler, devServerOptions } of devServers) {
+              // Servers select ports before any of them listens, so they can't do it themselves
+              if (
+                devServers.length > 1 &&
+                !devServerOptions.ipc &&
+                (typeof devServerOptions.port === "undefined" || devServerOptions.port === "auto")
+              ) {
+                const host = await DevServer.getHostname(devServerOptions.host as string);
+
+                // The dev server searches for a free port from the base one
+                do {
+                  process.env.WEBPACK_DEV_SERVER_BASE_PORT = String(nextBasePort);
+                  devServerOptions.port = Number(await DevServer.getFreePort("auto", host));
+                  nextBasePort = devServerOptions.port + 1;
+                } while (usedPorts.includes(devServerOptions.port));
+
+                usedPorts.push(devServerOptions.port);
+              }
+
+              // By default, every dev server serves all compilers. The CLI handles signals and
+              // closes the compiler.
+              const plugin = new DevServer({
+                ...devServerOptions,
+                setupExitSignals: false,
+              });
+
+              exitOnListenFailure(plugin, compiler);
+              plugin.apply(isDevServerPerCompiler ? childCompiler : compiler);
+            }
+
+            if (typeof basePort === "undefined") {
+              delete process.env.WEBPACK_DEV_SERVER_BASE_PORT;
+            } else {
+              process.env.WEBPACK_DEV_SERVER_BASE_PORT = basePort;
+            }
+
+            // The middleware leaves printing stats to the CLI, the first dev server wins
+            for (const childCompiler of compilers) {
+              const devServer = isDevServerPerCompiler
+                ? devServers.find((item) => item.compiler === childCompiler)
+                : devServers[0];
+              const middlewareStats = devServer?.devServerOptions.devMiddleware?.stats;
+
+              if (typeof middlewareStats !== "undefined") {
+                (childCompiler.options as Configuration).stats = middlewareStats;
+                this.#setupStats(childCompiler.options as Configuration);
+              }
+            }
+          },
+        );
+
+        // Closing the compiler stops dev servers, failures keep the exit code
+        this.#setupGracefulShutdown(compiler, true);
+
+        if (this.#needWatchStdin(compiler)) {
+          process.stdin.on("end", () => {
+            compiler.close(() => {
+              process.exit();
+            });
+          });
+          process.stdin.resume();
         }
       },
     },
@@ -4106,9 +4031,6 @@ class WebpackCLI {
     const config = await this.loadConfig(options);
 
     const multiCompilerPlugins = (await configure?.(config.options)) || [];
-    const [major, minor] = webpack.version.split(".").map(Number);
-    // TODO in the next major release, require `webpack@^5.112.0` and remove it
-    const isMultiCompilerPluginsSupported = major > 5 || minor >= 112;
 
     let compiler: Compiler | MultiCompiler;
 
@@ -4129,23 +4051,14 @@ class WebpackCLI {
       return process.exit(2);
     };
     const isMultiConfiguration = this.isMultipleConfiguration(config.options);
-    // TODO in the next major release, remove it, older versions of webpack don't apply
-    // `plugins` of multi configurations, so apply them before the compilation starts
-    const legacyMultiCompilerPlugins =
-      isMultiConfiguration && !isMultiCompilerPluginsSupported
-        ? [
-            ...(((config.options as MultiConfiguration).plugins || []) as MultiCompilerPlugin[]),
-            ...multiCompilerPlugins,
-          ]
-        : [];
     // Create the compiler without starting the compilation, so the compiler can be prepared
-    const deferStart = Boolean(prepare) || legacyMultiCompilerPlugins.length > 0;
+    const deferStart = Boolean(prepare);
     const configurations: readonly Configuration[] = isMultiConfiguration
       ? (config.options as MultiConfiguration)
       : [config.options as Configuration];
 
     try {
-      if (isMultiConfiguration && isMultiCompilerPluginsSupported) {
+      if (isMultiConfiguration) {
         (config.options as MultiConfiguration).plugins = [
           ...((config.options as MultiConfiguration).plugins || []),
           ...multiCompilerPlugins,
@@ -4178,17 +4091,6 @@ class WebpackCLI {
     }
 
     if (deferStart) {
-      for (const plugin of legacyMultiCompilerPlugins as unknown[]) {
-        if (typeof plugin === "function") {
-          (plugin as (this: MultiCompiler, compiler: MultiCompiler) => void).call(
-            compiler as MultiCompiler,
-            compiler as MultiCompiler,
-          );
-        } else if (plugin) {
-          (plugin as MultiCompilerPlugin).apply(compiler as MultiCompiler);
-        }
-      }
-
       try {
         await prepare?.(compiler);
       } catch (error) {

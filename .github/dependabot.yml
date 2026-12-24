@@ -8,10 +8,6 @@ updates:
     labels:
       - dependencies
     versioning-strategy: widen
-    ignore:
-      # These need Node.js 22.22.2, but the packages support 22.18.0
-      - dependency-name: "@inquirer/*"
-        versions: [">=6"]
     groups:
       dependencies:
         patterns:

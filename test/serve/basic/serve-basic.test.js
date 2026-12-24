@@ -1,7 +1,6 @@
 "use strict";
 
 const path = require("node:path");
-const [devServerVersion] = require("webpack-dev-server/package.json").version;
 const {
   getFreePort,
   normalizeStderr,
@@ -10,8 +9,6 @@ const {
 } = require("../../utils/test-utils");
 
 const testPath = path.resolve(__dirname);
-
-const describeDevServer6 = devServerVersion === "5" ? describe.skip : describe;
 
 const normalStdKillOptions = {
   stdoutKillStr: /webpack \d+\.\d+\.\d/,
@@ -98,9 +95,7 @@ describe("basic serve usage", () => {
     expect(stdout).toContain("second-output/main.js");
   });
 
-  // TODO in the next major release, remove the condition, only dev servers with plugin support
-  // select distinct ports for configurations without them
-  describeDevServer6("with multiple dev servers", () => {
+  describe("with multiple dev servers", () => {
     it("should work in multi compiler mode without ports", async () => {
       const ports = [];
       const responses = {};

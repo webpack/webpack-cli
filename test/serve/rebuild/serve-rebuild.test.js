@@ -2,7 +2,6 @@
 
 const { readFileSync, writeFileSync } = require("node:fs");
 const { resolve } = require("node:path");
-const [devServerVersion] = require("webpack-dev-server/package.json").version;
 const { getFreePort, processKill, runWatch } = require("../../utils/test-utils");
 
 const entryPath = resolve(__dirname, "./src/index.js");
@@ -146,10 +145,8 @@ describe("serve recompilation", () => {
       expect(updatedBody).toContain(`updated ${name} bundle`);
       expect(stdout).toContain("Watch app: 10");
       expect(stdout).toContain("Watch worker: 30");
-      if (devServerVersion !== "5") {
-        expect(stdout.match(/Closed app/g)).toHaveLength(1);
-        expect(stdout.match(/Closed worker/g)).toHaveLength(1);
-      }
+      expect(stdout.match(/Closed app/g)).toHaveLength(1);
+      expect(stdout.match(/Closed worker/g)).toHaveLength(1);
     },
   );
 });
