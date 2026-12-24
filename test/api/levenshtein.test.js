@@ -1,8 +1,12 @@
 // The CLI uses this through the private `WebpackCLI.#distance`; it is exported
 // from the module so these unit tests can exercise the algorithm directly.
-const { distance } = require("../../packages/webpack-cli/lib/webpack-cli");
+let distance;
 
 describe("distance", () => {
+  beforeAll(async () => {
+    ({ distance } = await import("../../packages/webpack-cli/lib/webpack-cli"));
+  });
+
   it("should return 0 for equal strings", () => {
     expect(distance("", "")).toBe(0);
     expect(distance("webpack", "webpack")).toBe(0);

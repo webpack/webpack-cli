@@ -1,21 +1,20 @@
 #!/usr/bin/env node
 
-"use strict";
+import fs from "node:fs";
+import module from "node:module";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 
-// `module.enableCompileCache` is only available on Node.js >= 22.8.0
-// eslint-disable-next-line n/no-unsupported-features/node-builtins
-const { constants, enableCompileCache } = require("node:module");
-
-if (enableCompileCache) {
+// Other runtimes, e.g. Bun, can lack the compile cache
+if (module.enableCompileCache) {
   try {
-    const { status, directory } = enableCompileCache();
+    const { status, directory } = module.enableCompileCache();
 
     // Minimizer workers and other child processes start without the cache;
     // the variable Node reads at startup hands them the same directory. Only a
     // fresh start returns the base directory, which children tag by version.
     if (
-      // eslint-disable-next-line n/no-unsupported-features/node-builtins
-      status === constants.compileCacheStatus.ENABLED &&
+      status === module.constants.compileCacheStatus.ENABLED &&
       process.env.NODE_COMPILE_CACHE === undefined
     ) {
       process.env.NODE_COMPILE_CACHE = directory;
@@ -26,20 +25,18 @@ if (enableCompileCache) {
 }
 
 /**
- * Runs the local installation of `webpack-cli` resolved from the current directory, unless it is
+ * Finds the local installation of `webpack-cli` resolved from the current directory, unless it is
  * this file, the same as `import-local` does.
- * @returns {boolean} whether the local installation was run
+ * @returns {string | undefined} path to the CLI of the local installation
  */
-const runLocalCLI = () => {
-  const path = require("node:path");
-
+const findLocalCLI = () => {
   let cwd;
 
   try {
-    cwd = require("node:fs").realpathSync(process.cwd());
+    cwd = fs.realpathSync(process.cwd());
   } catch (error) {
     if (error.code !== "ENOENT") {
-      return false;
+      return undefined;
     }
 
     cwd = path.resolve(process.cwd());
@@ -48,41 +45,42 @@ const runLocalCLI = () => {
   let localFile;
 
   try {
-    localFile = require("node:module")
-      .createRequire(path.join(cwd, "noop.js"))
-      .resolve("webpack-cli/bin/cli.js");
+    localFile = module.createRequire(path.join(cwd, "noop.js")).resolve("webpack-cli/bin/cli.js");
   } catch {
-    return false;
+    return undefined;
   }
 
   const localNodeModules = path.join(process.cwd(), "node_modules");
   const isInLocalNodeModules =
-    !path.relative(localNodeModules, __filename).startsWith("..") &&
+    !path.relative(localNodeModules, import.meta.filename).startsWith("..") &&
     // On Windows, `path.relative()` returns the second path when the paths are on different drives
-    path.parse(localNodeModules).root === path.parse(__filename).root;
+    path.parse(localNodeModules).root === path.parse(import.meta.filename).root;
 
-  // `path.relative()` because the case of `__filename` is inconsistent on Windows
-  if (isInLocalNodeModules || path.relative(localFile, __filename) === "") {
-    return false;
+  // `path.relative()` because the case of the file name is inconsistent on Windows
+  if (isInLocalNodeModules || path.relative(localFile, import.meta.filename) === "") {
+    return undefined;
   }
 
-  require(localFile);
-
-  return true;
+  return localFile;
 };
 
-// Prefer the local installation of `webpack-cli` when one exists. Run this
-// before requiring the (heavier) CLI implementation: a delegated run then never
-// loads it, and `WEBPACK_CLI_SKIP_IMPORT_LOCAL` skips the lookup too.
-if (!process.env.WEBPACK_CLI_SKIP_IMPORT_LOCAL && runLocalCLI()) {
-  return;
-}
-
-process.title = "webpack";
-
-const WebpackCLI = require("../lib/webpack-cli").default;
-
+// An older global `webpack-cli` loads this file using `require()`, which doesn't support top-level
+// `await`, so it can't be used here and in the modules which are loaded statically.
 const runCLI = async (args) => {
+  // Prefer the local installation of `webpack-cli` when one exists. Look for it
+  // before loading the (heavier) CLI implementation: a delegated run then never
+  // loads it, and `WEBPACK_CLI_SKIP_IMPORT_LOCAL` skips the lookup too.
+  const localCLI = process.env.WEBPACK_CLI_SKIP_IMPORT_LOCAL ? undefined : findLocalCLI();
+
+  if (localCLI) {
+    await import(pathToFileURL(localCLI).href);
+
+    return;
+  }
+
+  process.title = "webpack";
+
+  const { default: WebpackCLI } = await import("../lib/webpack-cli.js");
   const cli = new WebpackCLI();
 
   try {
@@ -93,4 +91,5 @@ const runCLI = async (args) => {
   }
 };
 
+// eslint-disable-next-line unicorn/prefer-top-level-await -- see above
 runCLI(process.argv);

@@ -145,8 +145,6 @@ const runPromptWithAnswers = async (cwd, args, answers = [], options = {}) => {
   const execa = await import("execa");
   const proc = createProcess(execa, cwd, args, {
     ...options,
-    // TODO remove me when node@18 will be removed from support
-    cleanup: false,
   });
 
   proc.stdin.setDefaultEncoding("utf8");

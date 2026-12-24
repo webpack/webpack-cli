@@ -34,6 +34,8 @@ import {
 } from "webpack";
 import { type Configuration as DevServerConfiguration } from "webpack-dev-server";
 
+const require = createRequire(import.meta.url);
+
 const WEBPACK_PACKAGE_IS_CUSTOM = Boolean(process.env.WEBPACK_PACKAGE);
 const WEBPACK_PACKAGE = WEBPACK_PACKAGE_IS_CUSTOM
   ? (process.env.WEBPACK_PACKAGE as string)
@@ -760,7 +762,7 @@ class WebpackCLI {
     }
 
     // Fallback using fs
-    let dir = __dirname;
+    let dir = import.meta.dirname;
 
     do {
       try {
@@ -1334,9 +1336,7 @@ class WebpackCLI {
     }
 
     if (negativeOption) {
-      const optionForCommand = new Option(negativeOption.flags, negativeOption.description).default(
-        false,
-      );
+      const optionForCommand = new Option(negativeOption.flags, negativeOption.description);
 
       optionForCommand.hidden = option.hidden || option.negativeHidden || false;
 
@@ -3935,10 +3935,7 @@ class WebpackCLI {
       process.exit(2);
     }
 
-    // Node's CJS interop nests the class under `.default.default`; Bun honors
-    // `__esModule` and unwraps once already, leaving the class one level up.
-    const cliPluginModule = (await import("./plugins/cli-plugin.js")).default;
-    const CLIPlugin = cliPluginModule.default ?? cliPluginModule;
+    const { default: CLIPlugin } = await import("./plugins/cli-plugin.js");
 
     // `getArguments()` already returns a name-keyed map of exactly the argument
     // metadata `processArguments` consumes, so use it directly (cached) instead

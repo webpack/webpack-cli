@@ -2,7 +2,8 @@
 
 const path = require("node:path");
 const webpack = require("webpack");
-const CLI = require("../../packages/webpack-cli/lib/webpack-cli").default;
+
+let CLI;
 
 const configPath = (name) => path.resolve(__dirname, "create-compiler", name);
 
@@ -16,6 +17,10 @@ const legacyWebpack = new Proxy(webpack, {
 class ExitError extends Error {}
 
 describe("createCompiler", () => {
+  beforeAll(async () => {
+    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli"));
+  });
+
   let cli;
 
   beforeEach(() => {

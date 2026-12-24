@@ -22,7 +22,7 @@ export default defineConfig([
   ]),
   {
     extends: [config],
-    ignores: ["./packages/create-webpack-app/**/*"],
+    ignores: ["./packages/create-webpack-app/**/*", "./packages/webpack-cli/bin/**/*"],
     rules: {
       // We are CLI, so using `console.log` is normal
       "no-console": "off",
@@ -38,7 +38,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["./packages/create-webpack-app/**/*"],
+    files: ["./packages/create-webpack-app/**/*", "./packages/webpack-cli/bin/**/*"],
     extends: [configs["node-recommended-module"]],
     rules: {
       // We are CLI, so using `console.log` is normal
@@ -47,10 +47,20 @@ export default defineConfig([
     },
   },
   {
-    files: ["./packages/create-webpack-app/src/**/*.ts"],
+    files: ["./packages/*/{bin,src}/**/*.{js,ts}"],
     rules: {
-      // Works in every supported version, the rule waits for the first stable one, Node.js 24
-      "n/no-unsupported-features/node-builtins": ["error", { ignores: ["import.meta.dirname"] }],
+      // Work in every supported version, the rule waits for the first stable one, Node.js 24
+      "n/no-unsupported-features/node-builtins": [
+        "error",
+        {
+          ignores: [
+            "import.meta.dirname",
+            "import.meta.filename",
+            "module.constants.compileCacheStatus",
+            "module.enableCompileCache",
+          ],
+        },
+      ],
     },
   },
   {

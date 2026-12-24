@@ -1,7 +1,8 @@
 const { EventEmitter } = require("node:events");
 const fs = require("node:fs");
 const path = require("node:path");
-const CLI = require("../../packages/webpack-cli/lib/webpack-cli").default;
+
+let CLI;
 
 /**
  * Creates a process which exits with the status, or fails to start with the error.
@@ -21,7 +22,10 @@ const installed = processWith(0);
 const missing = processWith(Object.assign(new Error("spawn ENOENT"), { code: "ENOENT" }));
 const spawnMock = jest.fn(installed);
 
-jest.unstable_mockModule("node:child_process", () => ({ spawn: spawnMock }));
+jest.unstable_mockModule("node:child_process", () => ({
+  default: { spawn: spawnMock },
+  spawn: spawnMock,
+}));
 
 describe("getPackageManager", () => {
   let cli;
@@ -37,7 +41,9 @@ describe("getPackageManager", () => {
 
   const cwdSpy = jest.spyOn(process, "cwd");
 
-  beforeAll(() => {
+  beforeAll(async () => {
+    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli"));
+
     // package-lock.json is ignored by .gitignore, so we simply
     // write a lockfile here for testing
     if (!fs.existsSync(testNpmLockPath)) {

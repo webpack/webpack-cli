@@ -5,7 +5,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { stripVTControlCharacters } = require("node:util");
-const CLI = require("../../packages/webpack-cli/lib/webpack-cli").default;
+
+let CLI;
 
 const readlineQuestionMock = jest.fn();
 
@@ -26,7 +27,10 @@ const spawnMock = jest.fn(() => {
   return child;
 });
 
-jest.unstable_mockModule("node:child_process", () => ({ spawn: spawnMock }));
+jest.unstable_mockModule("node:child_process", () => ({
+  default: { spawn: spawnMock },
+  spawn: spawnMock,
+}));
 
 /**
  * Checks the command which installs the package.
@@ -49,6 +53,10 @@ const expectInstallCommand = (packageManager, args) => {
 };
 
 describe("installPackage", () => {
+  beforeAll(async () => {
+    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli"));
+  });
+
   let cli;
   let getDefaultPackageManagerSpy;
 

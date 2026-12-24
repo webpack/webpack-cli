@@ -5,6 +5,8 @@ const os = require("node:os");
 const path = require("node:path");
 const { cleanStderr, run } = require("../../utils/test-utils");
 
+const CLI_PATH = path.resolve(__dirname, "../../../packages/webpack-cli/bin/cli.js");
+
 describe("import local", () => {
   let directory;
 
@@ -28,6 +30,19 @@ describe("import local", () => {
 
   it("should run the local installation", async () => {
     const { exitCode, stderr, stdout } = await run(directory, ["--version"]);
+
+    expect(exitCode).toBe(0);
+    expect(cleanStderr(stderr)).toBeFalsy();
+    expect(stdout.trim()).toBe("local webpack-cli");
+  });
+
+  it("should run using `require()`, as an older global installation does", async () => {
+    const execa = await import("execa");
+    const { exitCode, stderr, stdout } = await execa.execa(
+      process.execPath,
+      ["-e", `require(${JSON.stringify(CLI_PATH)})`, "--", "--version"],
+      { cwd: directory, reject: false },
+    );
 
     expect(exitCode).toBe(0);
     expect(cleanStderr(stderr)).toBeFalsy();
