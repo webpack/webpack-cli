@@ -22,11 +22,15 @@ const processWith = (result) => () => {
 
 const installed = processWith(0);
 const missing = processWith(Object.assign(new Error("spawn ENOENT"), { code: "ENOENT" }));
-const spawnMock = mock.fn(installed);
 
+let spawnMock;
+
+const spawn = (...args) => spawnMock(...args);
+
+// eslint-disable-next-line node-test/prefer-context-mock -- All tests share the module
 mock.module("node:child_process", {
-  defaultExport: { spawn: spawnMock },
-  namedExports: { spawn: spawnMock },
+  defaultExport: { spawn },
+  namedExports: { spawn },
 });
 
 // The mocks have to be registered before `webpack-cli` is loaded
@@ -34,6 +38,7 @@ const { default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cl
 
 describe("getPackageManager", () => {
   let cli;
+  let cwdSpy;
 
   const testYarnLockPath = path.resolve(__dirname, "test-yarn-lock");
   const testNpmLockPath = path.resolve(__dirname, "test-npm-lock");
@@ -43,8 +48,6 @@ describe("getPackageManager", () => {
   const testYarnAndPnpmPath = path.resolve(__dirname, "test-yarn-and-pnpm");
   const testAllPath = path.resolve(__dirname, "test-all-lock");
   const noLockPath = path.resolve(__dirname, "no-lock-files");
-
-  const cwdSpy = mock.method(process, "cwd");
 
   before(() => {
     // package-lock.json is ignored by .gitignore, so we simply
@@ -59,11 +62,11 @@ describe("getPackageManager", () => {
     fs.writeFileSync(path.resolve(testAllPath, "package-lock.json"), "");
   });
 
-  beforeEach(() => {
+  beforeEach((t) => {
     cli = new CLI();
 
-    spawnMock.mock.resetCalls();
-    spawnMock.mock.mockImplementation(installed);
+    cwdSpy = t.mock.method(process, "cwd");
+    spawnMock = t.mock.fn(installed);
   });
 
   it("should find yarn.lock", async () => {
@@ -140,19 +143,16 @@ describe("getPackageManager", () => {
     assert.strictEqual(spawnMock.mock.callCount(), 3);
   });
 
-  it("should throw error if no package manager is found", async () => {
+  it("should throw error if no package manager is found", async (t) => {
     cwdSpy.mock.mockImplementation(() => noLockPath);
     spawnMock.mock.mockImplementation(missing);
-    const mockExit = mock.method(process, "exit", () => {});
+    const mockExit = t.mock.method(process, "exit", () => {});
     // Do not print warning in CI
-    const consoleMock = mock.method(console, "error", () => {});
+    const consoleMock = t.mock.method(console, "error", () => {});
 
-    assert.ok(!(await cli.getDefaultPackageManager()));
-    assert.deepStrictEqual(mockExit.mock.calls[0].arguments, [2]);
-    assert.strictEqual(consoleMock.mock.callCount(), 1);
-    assert.strictEqual(spawnMock.mock.callCount(), 3); // 3 calls for npm, yarn and pnpm
-
-    mockExit.mock.restore();
-    consoleMock.mock.restore();
+    t.assert.ok(!(await cli.getDefaultPackageManager()));
+    t.assert.deepStrictEqual(mockExit.mock.calls[0].arguments, [2]);
+    t.assert.strictEqual(consoleMock.mock.callCount(), 1);
+    t.assert.strictEqual(spawnMock.mock.callCount(), 3); // 3 calls for npm, yarn and pnpm
   });
 });

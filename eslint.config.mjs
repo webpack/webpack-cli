@@ -59,10 +59,6 @@ export default defineConfig([
       "no-loop-func": "off",
       // It takes `test-utils.js` for a test
       "node-test/no-import-test-files": "off",
-      // Mocks of modules and in hooks are shared by tests, and are restored in hooks
-      "node-test/prefer-context-mock": "off",
-      // It doesn't know the helpers from `test/utils/assert.js`
-      "node-test/require-assertion": "off",
     },
   },
   {

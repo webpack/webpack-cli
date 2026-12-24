@@ -1,18 +1,14 @@
-import { after, afterEach, beforeEach, describe, it, mock } from "node:test";
+import { beforeEach, describe, it } from "node:test";
 import webpack from "webpack";
 import CLI from "../../packages/webpack-cli/lib/webpack-cli.mjs";
 
 describe("CLI API", () => {
   let cli;
 
-  beforeEach(() => {
-    mock.method(console, "error", () => {});
+  beforeEach((t) => {
+    t.mock.method(console, "error", () => {});
 
     cli = new CLI();
-  });
-
-  after(() => {
-    mock.restoreAll();
   });
 
   describe("makeCommand", () => {
@@ -1591,14 +1587,9 @@ describe("CLI API", () => {
     let consoleSpy;
     let exitSpy;
 
-    beforeEach(() => {
-      consoleSpy = mock.method(globalThis.console, "log");
-      exitSpy = mock.method(process, "exit", () => {});
-    });
-
-    afterEach(() => {
-      consoleSpy.mock.restore();
-      exitSpy.mock.restore();
+    beforeEach((t) => {
+      consoleSpy = t.mock.method(globalThis.console, "log");
+      exitSpy = t.mock.method(process, "exit", () => {});
     });
 
     it("should display help information", async (t) => {
