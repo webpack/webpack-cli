@@ -3,7 +3,7 @@ const { describe, it } = require("node:test");
 const { assertIncludes } = require("../../../utils/assert");
 const { run } = require("../../../utils/test-utils");
 
-// webpack-cli reads and parses TOML config files directly (without `interpret`)
+// webpack-cli reads and parses TOML config files directly,
 // but does not ship the parser. When the required `toml` package is not
 // installed, webpack-cli should not crash opaquely — it should tell the user
 // exactly which package to install. This pins that developer-experience

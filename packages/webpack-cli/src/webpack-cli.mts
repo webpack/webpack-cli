@@ -16,7 +16,6 @@ import {
   program,
 } from "commander";
 import { type Config as EnvinfoConfig, type Options as EnvinfoOptions } from "envinfo";
-import { type prepare } from "rechoir";
 import {
   type Argument as WebpackArgument,
   type Colors as WebpackColors,
@@ -56,7 +55,7 @@ const DEFAULT_CONFIGURATION_FILES = [
 ];
 
 // Non-JavaScript configuration formats that Node.js cannot `import()`.
-// webpack-cli reads and parses these itself instead of relying on `interpret`.
+// webpack-cli reads and parses these itself.
 // The parsers are intentionally not shipped: the relevant package is imported
 // on demand from the user's project, and a helpful error is shown when it is
 // missing. `method` is the parser's entry point (`json5`/`toml` expose `parse`,
@@ -68,11 +67,32 @@ const DATA_FORMAT_LOADERS: Record<string, { package: string; method: "parse" | "
   ".toml": { package: "toml", method: "parse" },
 };
 
-// TypeScript and JSX configuration files that `tsx` can load through its
-// CommonJS require hook (`tsx/cjs`). Used as a fallback when the loaders
-// listed in `interpret` are unavailable (for `.mts` there is no `interpret`
-// entry at all, so `tsx` is the only fallback).
-const TSX_LOADABLE_EXTENSIONS = new Set([".ts", ".tsx", ".cts", ".mts", ".jsx"]);
+const MIGRATION_GUIDE_URL =
+  "https://github.com/webpack/webpack-cli/blob/main/MIGRATION.md#configuration-files";
+
+// Extensions of default configurations, in order of priority
+const NODE_EXTENSIONS = [".js", ".mjs", ".cjs"];
+const TYPESCRIPT_EXTENSIONS = [".ts", ".cts", ".mts"];
+const DATA_EXTENSIONS = [".json", ...Object.keys(DATA_FORMAT_LOADERS)];
+// Node.js can't load most of these without a loader, e.g. `NODE_OPTIONS="--require=@babel/register"`.
+// They are still looked up, otherwise webpack would silently ignore such a configuration.
+const LOADER_EXTENSIONS = [
+  ...[".babel", ".esbuild", ".sucrase", ".swc"].flatMap((name) =>
+    [".js", ".jsx", ".ts", ".tsx"].map((extension) => name + extension),
+  ),
+  ".esm.js",
+  ".jsx",
+  ".tsx",
+  ".coffee",
+  ".coffee.md",
+  ".litcoffee",
+  ".mdx",
+];
+const DEFAULT_CONFIGURATION_EXTENSIONS = [
+  ...NODE_EXTENSIONS,
+  ...TYPESCRIPT_EXTENSIONS,
+  ...[...DATA_EXTENSIONS, ...LOADER_EXTENSIONS].toSorted(),
+];
 
 // Pages of https://webpack.js.org/configuration/ which document the options of webpack
 const DOCUMENTATION_PAGES = new Map([
@@ -124,15 +144,6 @@ const getDocumentationPath = (optionPath: string): string => {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type RecordAny = Record<string, any>;
-
-interface Rechoir {
-  prepare: typeof prepare;
-}
-
-interface RechoirError extends Error {
-  failures: RechoirError[];
-  error: Error;
-}
 
 type PackageManager = "pnpm" | "yarn" | "npm";
 
@@ -300,7 +311,6 @@ interface KnownOptions {
   entry?: string | string[];
   merge?: boolean;
   configName?: string[];
-  disableInterpret?: boolean;
   extends?: string[];
   webpack: typeof webpack;
 }
@@ -2244,17 +2254,6 @@ class WebpackCLI {
       description: "Stop webpack-cli process with non-zero exit code on warnings from webpack.",
       hidden: false,
     },
-    {
-      name: "disable-interpret",
-      configs: [
-        {
-          type: "enum",
-          values: [true],
-        },
-      ],
-      description: "Disable interpret for loading the config file.",
-      hidden: false,
-    },
   ];
 
   #commands: KnownWebpackCLICommands = {
@@ -3246,24 +3245,6 @@ class WebpackCLI {
 
   // Finds the highest-priority default config file by reading each candidate directory once (case-insensitively) and confirming with `access`, instead of probing every `<name><ext>` combination separately.
   async #findDefaultConfigFile(): Promise<string | undefined> {
-    // Popular extensions, tried first. The common case (e.g. `webpack.config.js`)
-    // matches here, so `interpret` is never loaded — see `getExoticExtensions`.
-    const commonExtensions = [".js", ".mjs", ".cjs", ".ts", ".cts", ".mts"];
-
-    // `interpret`'s extra extensions (e.g. `.coffee`) are only needed when no
-    // common-extension config exists, so defer importing it until then.
-    let exoticExtensions: string[] | undefined;
-    const getExoticExtensions = async () => {
-      if (typeof exoticExtensions === "undefined") {
-        const interpret = await import("interpret");
-        const common = new Set(commonExtensions);
-
-        exoticExtensions = Object.keys(interpret.extensions).filter((ext) => !common.has(ext));
-      }
-
-      return exoticExtensions;
-    };
-
     const directoryEntriesCache = new Map<string, Set<string> | null>();
     const readDirectoryEntries = async (directory: string) => {
       let entries = directoryEntriesCache.get(directory);
@@ -3287,9 +3268,8 @@ class WebpackCLI {
       resolvedBase: string,
       basename: string,
       entries: Set<string> | null,
-      extensions: string[],
     ): Promise<string | undefined> => {
-      for (const ext of extensions) {
+      for (const ext of DEFAULT_CONFIGURATION_EXTENSIONS) {
         // Skip candidates absent from the listing, but when the directory can't be listed (`entries` is `null`) probe every candidate directly.
         if (entries && !entries.has((basename + ext).toLowerCase())) {
           continue;
@@ -3310,29 +3290,14 @@ class WebpackCLI {
       return undefined;
     };
 
-    // Order defines the priority, in decreasing order. Within each filename,
-    // common extensions take priority over the exotic ones (matching the
-    // previous combined ordering).
+    // Order defines the priority, in decreasing order
     for (const filename of DEFAULT_CONFIGURATION_FILES) {
       const resolvedBase = path.resolve(filename);
       const entries = await readDirectoryEntries(path.dirname(resolvedBase));
-      const basename = path.basename(resolvedBase);
+      const found = await findInExtensions(resolvedBase, path.basename(resolvedBase), entries);
 
-      const common = await findInExtensions(resolvedBase, basename, entries, commonExtensions);
-
-      if (common) {
-        return common;
-      }
-
-      const exotic = await findInExtensions(
-        resolvedBase,
-        basename,
-        entries,
-        await getExoticExtensions(),
-      );
-
-      if (exotic) {
-        return exotic;
+      if (found) {
+        return found;
       }
     }
 
@@ -3340,9 +3305,6 @@ class WebpackCLI {
   }
 
   async loadConfig(options: Options) {
-    const disableInterpret =
-      typeof options.disableInterpret !== "undefined" && options.disableInterpret;
-
     const loadConfigByPath = async (
       configPath: string,
       argv: Argv = { env: {} },
@@ -3407,79 +3369,10 @@ class WebpackCLI {
             loadingError = err;
           }
 
-          // Fallback logic when we can't use `import(...)`. `interpret`/`rechoir`
-          // still handle the JavaScript variants (`.ts`, `.coffee`,
-          // `.babel.js`, ...). This path is planned to be removed once those
-          // formats are loaded natively as well.
+          // `require(...)` loads JSON, and uses loaders registered by the user, e.g. with
+          // `NODE_OPTIONS="--require=ts-node/register"`, which `import(...)` ignores
           if (loadingError) {
             const configFilePath = isFileURL ? fileURLToPath(configPath) : path.resolve(configPath);
-            const { jsVariants, extensions } = await import("interpret");
-
-            // `path.extname()` returns only the last part of an extension like `.coffee.md`
-            let interpreted = Object.keys(jsVariants).find((variant) =>
-              configFilePath.toLowerCase().endsWith(variant),
-            );
-
-            if (!interpreted && ext.endsWith(".cts")) {
-              interpreted = jsVariants[".ts"] as string;
-            }
-
-            // `tsx` is missing from `interpret`'s loader tables, and it cannot
-            // be added there: its `tsx/cjs` entry point exists only in the
-            // package's `exports` map, which `rechoir`'s resolver does not
-            // support. Register it manually instead, resolved from the
-            // configuration file's location so the user's copy is picked up.
-            // Requiring `tsx/cjs` installs its require hook as a side effect.
-            const registerTsxLoader = (): Error | undefined => {
-              try {
-                createRequire(configFilePath)("tsx/cjs");
-
-                return undefined;
-              } catch (err) {
-                // `throw` may raise non-`Error` values; normalize so the
-                // error-reporting path can rely on `.message`.
-                return err instanceof Error ? err : new Error(String(err));
-              }
-            };
-
-            if (interpreted && !disableInterpret) {
-              const rechoir: Rechoir = (await import("rechoir")).default;
-
-              try {
-                rechoir.prepare(extensions, configFilePath);
-              } catch (error) {
-                // The loaders known to `interpret` take priority; `tsx` is
-                // only tried once all of them have failed.
-                const isTsxLoadable = TSX_LOADABLE_EXTENSIONS.has(ext);
-                const tsxFailure = isTsxLoadable ? registerTsxLoader() : undefined;
-
-                if (!isTsxLoadable || tsxFailure) {
-                  if ((error as RechoirError)?.failures) {
-                    this.logger.error(`Unable to load '${configPath}'`);
-                    this.logger.error((error as RechoirError).message);
-                    for (const failure of (error as RechoirError).failures) {
-                      this.logger.error(failure.error.message);
-                    }
-                    if (tsxFailure) {
-                      // Only the first line — `require` errors append a noisy
-                      // "Require stack" to the message.
-                      const [tsxFailureReason] = tsxFailure.message.split("\n", 1);
-                      this.logger.error(tsxFailureReason);
-                    }
-                    this.logger.error("Please install one of them");
-                    process.exit(2);
-                  }
-                  this.logger.error(error);
-                  process.exit(2);
-                }
-              }
-            } else if (TSX_LOADABLE_EXTENSIONS.has(ext) && !disableInterpret) {
-              // `.mts` has no entry in `interpret`'s tables, so `tsx` is the
-              // only loader we can offer. Best effort: when it is missing, the
-              // `require()` below fails and the original errors are reported,
-              // exactly as before.
-              registerTsxLoader();
-            }
 
             try {
               options = require(configFilePath);
@@ -3508,6 +3401,18 @@ class WebpackCLI {
       } catch (error) {
         if (error instanceof ConfigurationLoadingError) {
           this.logger.error(`Failed to load '${configPath}' config\n${error.message}`);
+
+          const lowerCasedPath = configPath.toLowerCase();
+
+          if (
+            [...TYPESCRIPT_EXTENSIONS, ...LOADER_EXTENSIONS].some((extension) =>
+              lowerCasedPath.endsWith(extension),
+            )
+          ) {
+            this.logger.error(
+              `webpack-cli doesn't use installed loaders for configuration files anymore. If this file needs one, see ${MIGRATION_GUIDE_URL}`,
+            );
+          }
         } else {
           this.logger.error(`Failed to load '${configPath}' config`);
           this.logger.error(error);

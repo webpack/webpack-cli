@@ -5,8 +5,8 @@ const { describe, it } = require("node:test");
 
 const { cleanStderr, run } = require("../../../utils/test-utils");
 
-// webpack-cli reads and parses YAML config files directly (without
-// `interpret`), but it does not ship the parser. The `js-yaml` package has to
+// webpack-cli reads and parses YAML config files directly,
+// but it does not ship the parser. The `js-yaml` package has to
 // be installed by the user (here it is available as a dev dependency) and is
 // imported on demand to parse `.yaml`/`.yml` files.
 describe("webpack cli", () => {
