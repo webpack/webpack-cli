@@ -1,5 +1,5 @@
 // Runs the tests using the test runner of Node.js:
-//   node scripts/test.js [--coverage] [--update-snapshots] [part of a path or an option of Node.js]...
+//   node scripts/test.js [--coverage] [--update-snapshots] [part of a path]... [options of Node.js]...
 
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -8,13 +8,14 @@ const { version } = require("webpack");
 const cleanupTest = require("./cleanup-test");
 
 const rootDirectory = path.resolve(__dirname, "..");
-const args = process.argv.slice(2);
-const isCoverage = args.includes("--coverage");
-const isUpdate = args.includes("--update-snapshots");
-const options = args.filter(
-  (arg) => arg.startsWith("-") && arg !== "--coverage" && arg !== "--update-snapshots",
-);
-const filters = args.filter((arg) => !arg.startsWith("-")).map((arg) => path.normalize(arg));
+const ownOptions = new Set(["--coverage", "--update-snapshots"]);
+const args = process.argv.slice(2).filter((arg) => !ownOptions.has(arg));
+const isCoverage = process.argv.includes("--coverage");
+const isUpdate = process.argv.includes("--update-snapshots");
+// An option can have a value after a space, so everything after the first one is for Node.js
+const optionsStart = args.findIndex((arg) => arg.startsWith("-"));
+const options = optionsStart === -1 ? [] : args.slice(optionsStart);
+const filters = args.slice(0, args.length - options.length).map((arg) => path.normalize(arg));
 const [major] = process.versions.node.split(".").map(Number);
 
 /**
@@ -87,6 +88,9 @@ const { status } = spawnSync(
   { cwd: rootDirectory, stdio: "inherit" },
 );
 
-cleanupTest();
+// The smoke tests don't create what it removes
+if (files.some((file) => file.startsWith(`test${path.sep}`))) {
+  cleanupTest();
+}
 
 process.exit(status === null ? 1 : status);
