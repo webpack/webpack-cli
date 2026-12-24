@@ -18,6 +18,7 @@ export default defineConfig([
     "test/build/config-format/auto/webpack.config.js",
     "test/build/config-format/typescript-tsx/webpack.config.jsx",
     "test/serve/error-handling/src/syntax-error.js",
+    "test/build/extends/config-in-subdirectory/esm/base.js",
   ]),
   {
     extends: [config],
