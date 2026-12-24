@@ -4,8 +4,13 @@ class InfiniteWaitPlugin {
   apply(compiler) {
     compiler.hooks.shutdown.tapPromise("Graceful Exit Test", async () => {
       await new Promise((resolve) => {
+        if (process.env.NEVER_SHUTDOWN) {
+          // Keeps the process alive
+          setInterval(() => {}, 1000);
+          return;
+        }
+
         setTimeout(() => {
-          console.log("Compiler is closed");
           resolve();
         }, 3000);
       });
