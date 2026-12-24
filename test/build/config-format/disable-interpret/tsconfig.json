@@ -1,4 +1,5 @@
 {
+  "files": ["webpack.config.ts"],
   "compilerOptions": {
     "types": ["node"],
     "module": "CommonJS",

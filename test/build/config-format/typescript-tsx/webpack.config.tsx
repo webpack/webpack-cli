@@ -8,7 +8,6 @@ interface Banner {
 }
 
 // `createElement` is consumed through the `@jsx` pragma above
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const createElement = (tag: string, props: { title: string }): Banner => ({ tag, props });
 const banner: Banner = <div title="quux" />;
 

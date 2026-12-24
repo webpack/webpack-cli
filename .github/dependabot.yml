@@ -8,6 +8,20 @@ updates:
     labels:
       - dependencies
     versioning-strategy: widen
+    # TODO in the next major release: remove the ignored updates which only wait for Node.js 22
+    ignore:
+      # These need Node.js 22, but the packages and the CI matrix support Node.js 20
+      - dependency-name: "commander"
+        versions: [">=15"]
+      - dependency-name: "@inquirer/*"
+        versions: [">=6"]
+      - dependency-name: "execa"
+        versions: [">=10"]
+      # `typescript-eslint` doesn't support TypeScript 7, which `ts-loader` 10 needs
+      - dependency-name: "typescript"
+        versions: [">=7"]
+      - dependency-name: "ts-loader"
+        versions: [">=10"]
     groups:
       dependencies:
         patterns:
