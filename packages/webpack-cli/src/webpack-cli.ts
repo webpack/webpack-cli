@@ -3750,8 +3750,10 @@ class WebpackCLI {
       const workingDirectoryFile = resolveConfigFile(path.resolve(extendsPath));
 
       if (!workingDirectoryFile) {
-        // Not the resolved file, the requested extension selects the loader
-        return siblingPath;
+        // The extension of a data format selects its parser, even when it is a directory
+        return DATA_FORMAT_LOADERS[path.extname(siblingPath).toLowerCase()]
+          ? siblingPath
+          : siblingFile;
       }
 
       if (toConfigIdentity(workingDirectoryFile) !== toConfigIdentity(siblingFile)) {

@@ -396,6 +396,17 @@ describe("extends property", () => {
       expect(stdout).not.toContain("data.json5/index.js");
     });
 
+    it("should extend an ES module without an extension and apply it only once", async () => {
+      const { exitCode, stderr, stdout } = await run(fixture, [
+        "--config",
+        "./esm/webpack.config.cjs",
+      ]);
+
+      expect(exitCode).toBe(0);
+      expect(cleanStderr(stderr)).toBeFalsy();
+      expect(stdout.match(/esm base applied/g)).toHaveLength(1);
+    });
+
     it("should report a file which exists in neither directory", async () => {
       const { exitCode, stderr } = await run(fixture, ["--config", "./configs/missing.config.js"]);
 
