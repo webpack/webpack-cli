@@ -73,3 +73,19 @@ Picking Sass, Less, Stylus or PostCSS adds only that tool's loader on top.
 Available templates for `loader` and `plugin` generators:
 
 - `default` (used by default when nothing specified) - generate bootstrap code
+
+### TypeScript
+
+The `default` template asks how TypeScript should be compiled:
+
+- by webpack itself, which strips the types without checking them
+- by `ts-loader`, which checks the types while it builds
+
+The `react`, `vue` and `svelte` templates always use `ts-loader`. The versions which are installed with it depend on the version of Node.js that runs `create-webpack-app`:
+
+| Node.js          | TypeScript | `ts-loader` |
+| ---------------- | ---------- | ----------- |
+| 22.12 or greater | 7          | 10          |
+| Below 22.12      | 6          | 9           |
+
+A TypeScript project has a `webpack.config.ts`, which Node.js 22.18 or greater loads itself. On older versions install `tsx` in the project.

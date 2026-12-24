@@ -100,7 +100,7 @@ export default async function defaultInitGenerator(plop: NodePlopAPI) {
 
       // the config template reads this, so it has to be set whatever the language is
       answers.useTsLoader = false;
-      // the first version which loads `webpack.config.ts` and strips types
+      // the first version which can strip types
       answers.nodeVersion = "22.6.0";
 
       switch (answers.langType) {
