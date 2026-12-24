@@ -27,6 +27,9 @@ const report = async (env) => {
     const { exitCode, stdout } = await run(__dirname, [], {
       env: {
         ...cleanEnv,
+        // Node.js >= 26.15.1 disables the compile cache while collecting coverage. It has to be
+        // empty, because Node.js hands the variable to child processes when it is missing
+        NODE_V8_COVERAGE: "",
         TMPDIR: temporaryDirectory,
         TMP: temporaryDirectory,
         TEMP: temporaryDirectory,

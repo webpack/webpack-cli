@@ -97,9 +97,9 @@ export default async function reactInitGenerator(plop: NodePlopAPI) {
           );
           break;
         case "Typescript":
-          // ts-loader 9 (its latest) throws on TypeScript 7, the native port, so pin
-          // the last release of the JavaScript line it still works with
-          devDependencies.push("typescript@6", "ts-loader", "@types/react", "@types/react-dom");
+          // ts-loader 10 needs TypeScript 7 and Node.js 22, ts-loader 9 throws on
+          // TypeScript 7, so pin the pair that works together
+          devDependencies.push("typescript@6", "ts-loader@9", "@types/react", "@types/react-dom");
           break;
       }
       if (answers.workboxWebpackPlugin) {
