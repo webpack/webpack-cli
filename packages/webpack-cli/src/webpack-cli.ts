@@ -3604,7 +3604,7 @@ class WebpackCLI {
 
             if (knownPaths && item.extends) {
               // `extends` is resolved next to the file, so every file needs its own object
-              const ownItem = { ...item };
+              const ownItem = { ...item, extends: item.extends };
 
               (config.options as Configuration[]).push(ownItem);
               config.path.set(ownItem, [loadedConfig.path]);
@@ -3737,7 +3737,8 @@ class WebpackCLI {
         : path.resolve(declaringPath);
       // A directory loads its index file
       const declaringFile = resolveConfigFile(declaringRequest) || declaringRequest;
-      const siblingFile = resolveConfigFile(path.resolve(path.dirname(declaringFile), extendsPath));
+      const siblingPath = path.resolve(path.dirname(declaringFile), extendsPath);
+      const siblingFile = resolveConfigFile(siblingPath);
 
       // A configuration can't extend itself, so it isn't a candidate
       if (!siblingFile || toConfigIdentity(siblingFile) === toConfigIdentity(declaringFile)) {
@@ -3749,7 +3750,8 @@ class WebpackCLI {
       const workingDirectoryFile = resolveConfigFile(path.resolve(extendsPath));
 
       if (!workingDirectoryFile) {
-        return siblingFile;
+        // Not the resolved file, the requested extension selects the loader
+        return siblingPath;
       }
 
       if (toConfigIdentity(workingDirectoryFile) !== toConfigIdentity(siblingFile)) {

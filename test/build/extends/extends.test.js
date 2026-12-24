@@ -385,6 +385,17 @@ describe("extends property", () => {
       expect(stderr).toContain("Failed to load './base.config.js' config");
     });
 
+    it("should not run a JavaScript file for an extension of a data format", async () => {
+      const { exitCode, stderr, stdout } = await run(fixture, [
+        "--config",
+        "./configs/data.config.js",
+      ]);
+
+      expect(exitCode).toBe(2);
+      expect(stderr).toContain("Failed to load");
+      expect(stdout).not.toContain("data.json5/index.js");
+    });
+
     it("should report a file which exists in neither directory", async () => {
       const { exitCode, stderr } = await run(fixture, ["--config", "./configs/missing.config.js"]);
 

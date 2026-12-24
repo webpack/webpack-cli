@@ -2,7 +2,7 @@
 
 const WebpackCLITestPlugin = require("../../../../utils/webpack-cli-test-plugin");
 
-module.exports = {
-  extends: "./shared-base.config.js",
+// An inherited `extends` has to be applied too
+module.exports = Object.assign(Object.create({ extends: "./shared-base.config.js" }), {
   plugins: [new WebpackCLITestPlugin()],
-};
+});
