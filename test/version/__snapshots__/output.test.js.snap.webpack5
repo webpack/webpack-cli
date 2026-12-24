@@ -9,10 +9,8 @@ Installed package versions.
 
 ⬡ Packages:
 ────────────────────────────────────────────────────────────────────────
-  css-loader:               ^x.x.x → x.x.x
   eslint-config-webpack:    ^x.x.x → x.x.x
   sass-loader:              ^x.x.x → x.x.x
-  style-loader:             ^x.x.x → x.x.x
   ts-loader:                ^x.x.x → x.x.x
   webpack:                  ^x.x.x → x.x.x
   webpack-bundle-analyzer:  ^x.x.x → x.x.x

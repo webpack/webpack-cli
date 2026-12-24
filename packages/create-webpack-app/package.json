@@ -41,7 +41,6 @@
   "dependencies": {
     "@inquirer/expand": "^7.0.2",
     "@inquirer/select": "^7.0.2",
-    "colorette": "^2.0.20",
     "commander": "^15.1.0",
     "ejs": "^7.0.2",
     "node-plop": "^0.32.3"
