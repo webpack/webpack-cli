@@ -110,14 +110,9 @@ Checkout [`OPTIONS.md`](https://github.com/webpack/webpack-cli/blob/main/OPTIONS
 
 ## Configuration files in TypeScript
 
-Webpack CLI loads `webpack.config.ts`, `webpack.config.mts` and `webpack.config.cts`:
+Webpack CLI loads `webpack.config.ts`, `webpack.config.mts` and `webpack.config.cts`. Nothing has to be installed, Node.js strips the types itself.
 
-| Node.js                              | What is needed                                     |
-| ------------------------------------ | -------------------------------------------------- |
-| 22.18 or greater, except 23.0 - 23.5 | Nothing, Node.js strips the types itself           |
-| Below 22.18, and 23.0 - 23.5         | A loader, for example `npm install --save-dev tsx` |
-
-Node.js strips only erasable syntax, so a configuration which uses `enum` or other syntax that needs a transformation requires a loader on every version. The same applies to imports through `paths` from `tsconfig.json`, which Node.js ignores. When a path has the name of an installed package, Node.js loads that package without an error; run webpack with `NODE_OPTIONS="--import tsx"` to use the path.
+Node.js strips only erasable syntax, so a configuration which uses `enum` or other syntax that needs a transformation requires a loader, for example `npm install --save-dev tsx`. The same applies to imports through `paths` from `tsconfig.json`, which Node.js ignores. When a path has the name of an installed package, Node.js loads that package without an error; run webpack with `NODE_OPTIONS="--import tsx"` to use the path.
 
 `ts-node` 10 doesn't support TypeScript 7, use `tsx` instead.
 

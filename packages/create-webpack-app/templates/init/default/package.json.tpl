@@ -4,7 +4,7 @@
   "name": "webpack-project",
   "type": "module",<% if (langType === "Typescript") { %>
   "engines": {
-    "node": "<%- nodeVersion %>"
+    "node": ">=22.18.0"
   },<% } %>
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",

@@ -51,26 +51,6 @@ const CSS_TOOLS = [
 ];
 
 /**
- * @param {string=} nodeVersion version of Node.js, the current one by default
- * @returns {Promise<string[]>} packages which are installed for `ts-loader`
- */
-const tsLoaderPackages = async (nodeVersion) => {
-  const module = await import(pathToFileURL(path.join(LIB, "utils/ts-loader-packages.js")));
-
-  return module.default(nodeVersion);
-};
-
-/**
- * @param {string=} nodeVersion version of Node.js, the current one by default
- * @returns {Promise<string[]>} packages which are installed to load `webpack.config.ts`
- */
-const typescriptConfigPackages = async (nodeVersion) => {
-  const module = await import(pathToFileURL(path.join(LIB, "utils/typescript-config-packages.js")));
-
-  return module.default(nodeVersion);
-};
-
-/**
  * Registers a generator against the few plop methods it calls, so its answer
  * handling can be exercised without a plop instance.
  * @param {string} template template name
@@ -181,47 +161,19 @@ describe("create-webpack-app generators", () => {
     });
     const installed = packagesFrom(actions);
 
-    expect(installed).toEqual(expect.arrayContaining(await tsLoaderPackages()));
-    expect(installed).not.toContain("typescript");
+    expect(installed).toEqual(expect.arrayContaining(["typescript", "ts-loader"]));
   });
 
   it("requires a version of Node.js which can load the generated configuration", async () => {
-    const answers = { langType: "Typescript", cssTool: "none" };
-    const { actions } = await generatorFor("default");
-    const withLoader = { ...BASE_ANSWERS, ...answers, tsCompiler: "ts-loader" };
-    const builtIn = { ...BASE_ANSWERS, ...answers, tsCompiler: "built-in" };
+    const { engines } = require("../../../packages/create-webpack-app/package.json");
 
-    actions(withLoader);
-    actions(builtIn);
+    for (const tsCompiler of ["built-in", "ts-loader"]) {
+      const answers = { langType: "Typescript", cssTool: "none", tsCompiler };
+      const files = await renderedFiles("default", answers);
 
-    const usesLatest = (await tsLoaderPackages()).includes("ts-loader@10");
-    const usesTsx = (await typescriptConfigPackages()).includes("tsx");
-    const withoutTsx = "^22.18.0 || >=23.6.0";
-
-    expect(withLoader.nodeVersion).toBe(
-      usesTsx ? (usesLatest ? ">=22.12.0" : ">=20.9.0") : withoutTsx,
-    );
-    expect(builtIn.nodeVersion).toBe(usesTsx ? ">=20.9.0" : withoutTsx);
-  });
-
-  it("installs a loader for webpack.config.ts when Node.js can't load it", async () => {
-    for (const version of ["20.9.0", "22.17.1", "23.0.0", "23.5.0"]) {
-      expect(await typescriptConfigPackages(version)).toEqual(["tsx"]);
-    }
-
-    for (const version of ["22.18.0", "23.6.0", "24.0.0", "26.0.0"]) {
-      expect(await typescriptConfigPackages(version)).toEqual([]);
+      expect(JSON.parse(files["package.json"]).engines).toEqual(engines);
     }
   });
-
-  for (const template of TEMPLATES) {
-    it(`installs what webpack.config.ts of the ${template} template needs`, async () => {
-      const actions = await actionsFor(template, { langType: "Typescript", cssTool: "none" });
-      const usesTsx = (await typescriptConfigPackages()).includes("tsx");
-
-      expect(packagesFrom(actions).includes("tsx")).toBe(usesTsx);
-    });
-  }
 
   for (const template of TEMPLATES) {
     for (const langType of ["ES6", "Typescript"]) {
@@ -299,23 +251,13 @@ describe("create-webpack-app generators", () => {
     expect(svelte["HelloWorld.svelte"]).toContain("const { msg }: Props = $props();");
   });
 
-  it("installs the versions of ts-loader and TypeScript which work together", async () => {
-    const latest = ["typescript@7", "ts-loader@10"];
-    const forOldNode = ["typescript@6", "ts-loader@9"];
-
-    expect(await tsLoaderPackages("20.9.0")).toEqual(forOldNode);
-    expect(await tsLoaderPackages("22.11.0")).toEqual(forOldNode);
-    expect(await tsLoaderPackages("22.12.0")).toEqual(latest);
-    expect(await tsLoaderPackages("24.0.0")).toEqual(latest);
-  });
-
   // Only the default template can lean on webpack: type stripping handles neither
   // `.tsx` nor the single-file components the framework loaders produce.
   for (const template of ["react", "vue", "svelte"]) {
     it(`keeps a TypeScript loader for the ${template} template`, async () => {
       const actions = await actionsFor(template, { langType: "Typescript", cssTool: "none" });
 
-      expect(packagesFrom(actions)).toEqual(expect.arrayContaining(await tsLoaderPackages()));
+      expect(packagesFrom(actions)).toEqual(expect.arrayContaining(["typescript", "ts-loader"]));
     });
   }
 });

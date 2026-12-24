@@ -5,12 +5,11 @@ import {
   type StdioPipe,
   spawn,
 } from "node:child_process";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { type NodePlopAPI } from "node-plop";
 
 export default async function installDependencies(plop: NodePlopAPI) {
-  const __dirname = dirname(fileURLToPath(import.meta.url));
+  const __dirname = import.meta.dirname;
 
   plop.setPlopfilePath(resolve(__dirname, "../plopfile.js"));
   plop.setDefaultInclude({ actions: true });

@@ -76,10 +76,6 @@ const readFromPkgJSON = (path) => {
   const pkgJSON = JSON.parse(readFileSync(pkgJSONPath, "utf8"));
   const { devDependencies: devDeps } = pkgJSON;
 
-  // These depend on the version of Node.js running the tests, `generators.test.js` checks them
-  delete devDeps.tsx;
-  if (pkgJSON.engines) pkgJSON.engines.node = "x.x.x";
-
   // Update devDeps versions to be x.x.x to prevent frequent snapshot updates
   for (const dep of Object.keys(devDeps)) devDeps[dep] = "x.x.x";
 

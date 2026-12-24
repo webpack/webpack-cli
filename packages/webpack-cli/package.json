@@ -71,7 +71,7 @@
     }
   },
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.18.0"
   },
   "gitHead": "fb50f766851f500ca12867a2aa9de81fa6e368f9"
 }

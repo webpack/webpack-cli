@@ -69,9 +69,11 @@ const normalizeHelp = (stdout, isVerbose = false) => {
  * @returns {string[]} flags of these arguments as they are listed, e.g. `--devtool <value>`
  */
 const getListedFlags = (stdout, args) =>
-  [...stripVTControlCharacters(stdout).matchAll(/^ {2}(?:-\w, )?(--([\w-]+)(?: [<[]\S+)?)/gm)]
+  stripVTControlCharacters(stdout)
+    .matchAll(/^ {2}(?:-\w, )?(--([\w-]+)(?: [<[]\S+)?)/gm)
     .filter(([, , name]) => args[name] || args[name.replace(/^no-/, "")])
     .map(([, flag]) => flag)
+    .toArray()
     .toSorted();
 
 /**

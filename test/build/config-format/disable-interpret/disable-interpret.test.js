@@ -20,11 +20,10 @@ describe("webpack cli", () => {
   });
 
   it("should log error without transpilation", async () => {
-    const [major] = process.versions.node.split(".").map(Number);
     const { exitCode, stderr, stdout } = await run(__dirname, ["--disable-interpret"], {
       nodeOptions: [
         // Disable typescript strip types for tests
-        ...(major >= 24 ? ["--no-experimental-strip-types"] : []),
+        "--no-experimental-strip-types",
       ],
     });
 

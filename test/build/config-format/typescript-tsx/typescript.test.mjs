@@ -1,10 +1,8 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { cleanStderr, run } from "../../../utils/test-utils.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 
 // The repository itself has working `interpret` loaders installed (`ts-node`,
 // `@babel/register`, ...), so to prove the `tsx` fallback is really used this
@@ -32,11 +30,10 @@ describe("typescript configuration with tsx", () => {
   });
 
   it("should load a `.ts` configuration through the `tsx` fallback", async () => {
-    const [major] = process.versions.node.split(".").map(Number);
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"], {
       nodeOptions: [
         // Disable built-in type stripping so the `interpret`/`tsx` fallback is exercised
-        ...(major >= 22 ? ["--no-experimental-strip-types"] : []),
+        "--no-experimental-strip-types",
       ],
     });
 
@@ -47,11 +44,10 @@ describe("typescript configuration with tsx", () => {
   });
 
   it("should load a `.mts` configuration through the `tsx` fallback", async () => {
-    const [major] = process.versions.node.split(".").map(Number);
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.mts"], {
       nodeOptions: [
         // Disable built-in type stripping so the `tsx` fallback is exercised
-        ...(major >= 22 ? ["--no-experimental-strip-types"] : []),
+        "--no-experimental-strip-types",
       ],
     });
 
@@ -62,11 +58,10 @@ describe("typescript configuration with tsx", () => {
   });
 
   it("should load a `.cts` configuration through the `tsx` fallback", async () => {
-    const [major] = process.versions.node.split(".").map(Number);
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.cts"], {
       nodeOptions: [
         // Disable built-in type stripping so the `interpret`/`tsx` fallback is exercised
-        ...(major >= 22 ? ["--no-experimental-strip-types"] : []),
+        "--no-experimental-strip-types",
       ],
     });
 

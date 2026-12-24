@@ -1,9 +1,6 @@
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
 import { type DynamicActionsFunction, type NodePlopAPI } from "node-plop";
 import { type ActionType, type Answers, type FileRecord } from "../../types.js";
-import getTsLoaderPackages from "../../utils/ts-loader-packages.js";
-import getTypescriptConfigPackages from "../../utils/typescript-config-packages.js";
 
 const STYLE_EXTENSIONS: Record<string, string> = {
   SASS: "scss",
@@ -12,7 +9,7 @@ const STYLE_EXTENSIONS: Record<string, string> = {
 };
 
 export default async function defaultInitGenerator(plop: NodePlopAPI) {
-  const __dirname = dirname(fileURLToPath(import.meta.url));
+  const __dirname = import.meta.dirname;
 
   // dependencies to be installed
   const devDependencies: string[] = ["webpack", "webpack-cli"];
@@ -106,24 +103,17 @@ export default async function defaultInitGenerator(plop: NodePlopAPI) {
         case "ES6":
           devDependencies.push("babel-loader", "@babel/core", "@babel/preset-env");
           break;
-        case "Typescript": {
+        case "Typescript":
           // Type stripping covers erasable syntax only, so ts-loader stays on
           // offer; either way `typescript` backs the editor and `check:types`
           answers.useTsLoader = answers.tsCompiler === "ts-loader";
 
-          const packages = answers.useTsLoader ? getTsLoaderPackages() : ["typescript"];
-          const configPackages = getTypescriptConfigPackages();
+          devDependencies.push("typescript");
 
-          devDependencies.push(...packages, ...configPackages);
-
-          // Without `tsx` only Node.js itself can load `webpack.config.ts`
-          if (configPackages.length === 0) {
-            answers.nodeVersion = "^22.18.0 || >=23.6.0";
-          } else {
-            answers.nodeVersion = packages.includes("ts-loader@10") ? ">=22.12.0" : ">=20.9.0";
+          if (answers.useTsLoader) {
+            devDependencies.push("ts-loader");
           }
           break;
-        }
       }
 
       if (answers.devServer) {

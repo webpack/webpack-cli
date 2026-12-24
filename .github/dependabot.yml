@@ -8,15 +8,10 @@ updates:
     labels:
       - dependencies
     versioning-strategy: widen
-    # TODO in the next major release: remove the ignored updates which only wait for Node.js 22
     ignore:
-      # These need Node.js 22, but the packages and the CI matrix support Node.js 20
-      - dependency-name: "commander"
-        versions: [">=15"]
+      # These need Node.js 22.22.2, but the packages support 22.18.0
       - dependency-name: "@inquirer/*"
         versions: [">=6"]
-      - dependency-name: "execa"
-        versions: [">=10"]
     groups:
       dependencies:
         patterns:

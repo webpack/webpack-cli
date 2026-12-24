@@ -1178,7 +1178,7 @@ exports[`create-webpack-app cli should generate typescript project correctly 1`]
     "webpack-cli": "x.x.x",
   },
   "engines": {
-    "node": "x.x.x",
+    "node": ">=22.18.0",
   },
   "name": "webpack-project",
   "scripts": {

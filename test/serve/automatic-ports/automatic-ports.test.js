@@ -52,7 +52,7 @@ describeDevServer6("automatic dev server ports", () => {
           proc.stdout.on("data", (chunk) => {
             output += chunk.toString();
 
-            if (!stopping && [...output.matchAll(/Listening \d: \d+\n/g)].length === 2) {
+            if (!stopping && output.matchAll(/Listening \d: \d+\n/g).toArray().length === 2) {
               stop();
             }
           });
@@ -65,7 +65,10 @@ describeDevServer6("automatic dev server ports", () => {
         },
       });
 
-      const ports = [...stdout.matchAll(/Listening \d: (\d+)/g)].map((match) => Number(match[1]));
+      const ports = stdout
+        .matchAll(/Listening \d: (\d+)/g)
+        .map((match) => Number(match[1]))
+        .toArray();
       expect(exitCode).toBe(0);
       expect(ports).toHaveLength(2);
       expect(new Set(ports).size).toBe(2);
