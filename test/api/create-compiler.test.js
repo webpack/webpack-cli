@@ -1,39 +1,30 @@
-"use strict";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { beforeEach, describe, it } from "node:test";
+import webpack from "webpack";
+import CLI from "../../packages/webpack-cli/lib/webpack-cli.mjs";
 
-const assert = require("node:assert/strict");
-const path = require("node:path");
-const { afterEach, before, beforeEach, describe, it, mock } = require("node:test");
-const webpack = require("webpack");
-
-let CLI;
+const __dirname = import.meta.dirname;
 
 const configPath = (name) => path.resolve(__dirname, "create-compiler", name);
 
 class ExitError extends Error {}
 
 describe("createCompiler", () => {
-  before(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
-  });
-
   let cli;
 
-  beforeEach(() => {
+  beforeEach((t) => {
     cli = new CLI();
 
-    mock.method(cli.logger, "error", () => {});
-    mock.method(process, "exit", (code) => {
+    t.mock.method(cli.logger, "error", () => {});
+    t.mock.method(process, "exit", (code) => {
       throw new ExitError(`process.exit(${code})`);
     });
   });
 
-  afterEach(() => {
-    mock.restoreAll();
-  });
-
-  it("should apply multi compiler plugins and prepare the compiler before running", async () => {
-    const objectPlugin = { apply: mock.fn() };
-    const functionPlugin = mock.fn();
+  it("should apply multi compiler plugins and prepare the compiler before running", async (t) => {
+    const objectPlugin = { apply: t.mock.fn() };
+    const functionPlugin = t.mock.fn();
     let isPreparedBeforeRun;
 
     const stats = await new Promise((resolve, reject) => {
@@ -49,14 +40,14 @@ describe("createCompiler", () => {
         .catch(reject);
     });
 
-    assert.strictEqual(isPreparedBeforeRun, true);
-    assert.strictEqual(objectPlugin.apply.mock.callCount(), 1);
-    assert.ok(objectPlugin.apply.mock.calls[0].arguments[0] instanceof webpack.MultiCompiler);
-    assert.strictEqual(functionPlugin.mock.callCount(), 1);
-    assert.ok(functionPlugin.mock.calls[0].this instanceof webpack.MultiCompiler);
-    assert.ok(functionPlugin.mock.calls[0].arguments[0] instanceof webpack.MultiCompiler);
-    assert.strictEqual(stats.hasErrors(), false);
-    assert.deepStrictEqual(
+    t.assert.strictEqual(isPreparedBeforeRun, true);
+    t.assert.strictEqual(objectPlugin.apply.mock.callCount(), 1);
+    t.assert.ok(objectPlugin.apply.mock.calls[0].arguments[0] instanceof webpack.MultiCompiler);
+    t.assert.strictEqual(functionPlugin.mock.callCount(), 1);
+    t.assert.ok(functionPlugin.mock.calls[0].this instanceof webpack.MultiCompiler);
+    t.assert.ok(functionPlugin.mock.calls[0].arguments[0] instanceof webpack.MultiCompiler);
+    t.assert.strictEqual(stats.hasErrors(), false);
+    t.assert.deepStrictEqual(
       stats.stats.map((item) => item.compilation.name),
       ["one", "two"],
     );

@@ -1,6 +1,4 @@
-"use strict";
-
-const { runTest } = require("../helpers");
+import { runTest } from "../helpers.js";
 
 const webpackBundleAnalyzerTest = () => {
   const packageName = "webpack-bundle-analyzer";
@@ -10,5 +8,5 @@ const webpackBundleAnalyzerTest = () => {
   return runTest(packageName, args, logMessage);
 };
 
-module.exports.name = "Missing webpack-bundle-analyzer";
-module.exports.run = [webpackBundleAnalyzerTest];
+export const name = "Missing webpack-bundle-analyzer";
+export const run = [webpackBundleAnalyzerTest];

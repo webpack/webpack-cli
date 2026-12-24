@@ -1,13 +1,8 @@
-const assert = require("node:assert/strict");
-const { before, describe, it } = require("node:test");
-
-let CLI;
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import CLI from "../../packages/webpack-cli/lib/webpack-cli.mjs";
 
 describe("capitalizeFirstLetter", () => {
-  before(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
-  });
-
   it("should capitalize first letter", () => {
     const cli = new CLI();
 

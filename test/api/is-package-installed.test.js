@@ -1,13 +1,8 @@
-const assert = require("node:assert/strict");
-const { before, beforeEach, describe, it } = require("node:test");
-
-let CLI;
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
+import CLI from "../../packages/webpack-cli/lib/webpack-cli.mjs";
 
 describe("isPackageInstalled", () => {
-  before(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
-  });
-
   let cli;
 
   beforeEach(() => {

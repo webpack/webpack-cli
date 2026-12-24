@@ -1,6 +1,4 @@
-"use strict";
-
-const { runTest, runTestStdout } = require("../helpers");
+import { runTest, runTestStdout } from "../helpers.js";
 
 const webpackDevServerTest = () => {
   const packageName = "webpack-dev-server";
@@ -19,5 +17,5 @@ const webpackDevServerWithHelpTest = () => {
   return runTestStdout({ packageName, cliArgs, logMessage });
 };
 
-module.exports.name = "Missing webpack-dev-server";
-module.exports.run = [webpackDevServerTest, webpackDevServerWithHelpTest];
+export const name = "Missing webpack-dev-server";
+export const run = [webpackDevServerTest, webpackDevServerWithHelpTest];

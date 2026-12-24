@@ -1,36 +1,45 @@
-"use strict";
+import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
+import { stripVTControlCharacters } from "node:util";
+import { assertIncludes } from "../utils/assert.js";
 
-const assert = require("node:assert/strict");
-const { EventEmitter } = require("node:events");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
-const { afterEach, before, beforeEach, describe, it, mock } = require("node:test");
-const { stripVTControlCharacters } = require("node:util");
-const { assertIncludes } = require("../utils/assert");
+let readlineQuestionMock;
+let spawnMock;
 
-let CLI;
-
-const readlineQuestionMock = mock.fn();
-
+// eslint-disable-next-line node-test/prefer-context-mock -- All tests share the module
 mock.module("node:readline", {
-  namedExports: { createInterface: () => ({ question: readlineQuestionMock, close: () => {} }) },
+  namedExports: {
+    createInterface: () => ({
+      question: (...args) => readlineQuestionMock(...args),
+      close: () => {},
+    }),
+  },
 });
 
 // A process which exits successfully
-const spawnMock = mock.fn(() => {
+const spawnSuccessfully = () => {
   // eslint-disable-next-line unicorn/prefer-event-target -- Child processes are event emitters
   const child = new EventEmitter();
 
   process.nextTick(() => child.emit("close", 0));
 
   return child;
+};
+
+const spawn = (...args) => spawnMock(...args);
+
+// eslint-disable-next-line node-test/prefer-context-mock -- All tests share the module
+mock.module("node:child_process", {
+  defaultExport: { spawn },
+  namedExports: { spawn },
 });
 
-mock.module("node:child_process", {
-  defaultExport: { spawn: spawnMock },
-  namedExports: { spawn: spawnMock },
-});
+// The mocks have to be registered before `webpack-cli` is loaded
+const { default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs");
 
 /**
  * Checks the command which installs the package.
@@ -57,24 +66,15 @@ const expectInstallCommand = (packageManager, args) => {
 };
 
 describe("installPackage", () => {
-  before(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
-  });
-
   let cli;
   let getDefaultPackageManagerSpy;
 
-  beforeEach(() => {
+  beforeEach((t) => {
     cli = new CLI();
 
-    getDefaultPackageManagerSpy = mock.method(cli, "getDefaultPackageManager");
-  });
-
-  afterEach(() => {
-    readlineQuestionMock.mock.resetCalls();
-    spawnMock.mock.resetCalls();
-
-    getDefaultPackageManagerSpy.mock.restore();
+    readlineQuestionMock = t.mock.fn();
+    spawnMock = t.mock.fn(spawnSuccessfully);
+    getDefaultPackageManagerSpy = t.mock.method(cli, "getDefaultPackageManager");
   });
 
   it("should prompt to install using npm if npm is package manager", async () => {
@@ -174,20 +174,23 @@ describe("installPackage", () => {
       ]);
     });
 
-    it("should escape the arguments twice for the shims of packages", async () => {
-      const bin = path.join(directory, "node_modules", ".bin");
+    describe("with the shims of packages", () => {
+      beforeEach(() => {
+        const bin = path.join(directory, "node_modules", ".bin");
 
-      fs.mkdirSync(bin, { recursive: true });
-      fs.writeFileSync(path.join(bin, "npm.cmd"), "");
-      process.env.PATH = bin;
+        fs.mkdirSync(bin, { recursive: true });
+        fs.writeFileSync(path.join(bin, "npm.cmd"), "");
+        process.env.PATH = bin;
+      });
 
-      await cli.installPackage('a"b&c');
-
-      assert.deepStrictEqual(spawnMock.mock.calls[0].arguments, [
-        'npm ^^^"install^^^" ^^^"-D^^^" ^^^"a\\^^^"b^^^&c^^^"',
-        [],
-        { stdio: "inherit", shell: true },
-      ]);
+      it("should escape the arguments twice", async () => {
+        await cli.installPackage('a"b&c');
+        assert.deepStrictEqual(spawnMock.mock.calls[0].arguments, [
+          'npm ^^^"install^^^" ^^^"-D^^^" ^^^"a\\^^^"b^^^&c^^^"',
+          [],
+          { stdio: "inherit", shell: true },
+        ]);
+      });
     });
 
     it("should run executables without a shell", async () => {
@@ -205,17 +208,17 @@ describe("installPackage", () => {
     });
   });
 
-  it("should support pre message", async () => {
+  it("should support pre message", async (t) => {
     readlineQuestionMock.mock.mockImplementation((_questionTest, cb) => cb("y"));
     getDefaultPackageManagerSpy.mock.mockImplementation(() => "npm");
 
-    const preMessage = mock.fn();
+    const preMessage = t.mock.fn();
     const installResult = await cli.installPackage("test-package", { preMessage });
 
-    assert.strictEqual(installResult, "test-package");
-    assert.strictEqual(preMessage.mock.callCount(), 1);
-    assert.strictEqual(readlineQuestionMock.mock.callCount(), 1);
-    assert.strictEqual(spawnMock.mock.callCount(), 1);
+    t.assert.strictEqual(installResult, "test-package");
+    t.assert.strictEqual(preMessage.mock.callCount(), 1);
+    t.assert.strictEqual(readlineQuestionMock.mock.callCount(), 1);
+    t.assert.strictEqual(spawnMock.mock.callCount(), 1);
     assertIncludes(
       stripVTControlCharacters(readlineQuestionMock.mock.calls[0].arguments[0]),
       "Would you like to install 'test-package' package? (That will run 'npm install -D test-package')",
@@ -287,7 +290,7 @@ describe("installPackage", () => {
       "spawn npm ENOENT",
     ],
   ]) {
-    it(`should exit when the installation ${name}`, async () => {
+    it(`should exit when the installation ${name}`, async (t) => {
       readlineQuestionMock.mock.mockImplementation((_questionTest, cb) => cb("y"));
       getDefaultPackageManagerSpy.mock.mockImplementation(() => "npm");
       spawnMock.mock.mockImplementationOnce(() => {
@@ -299,77 +302,66 @@ describe("installPackage", () => {
         return child;
       });
 
-      const mockExit = mock.method(process, "exit", () => {});
-      const consoleMock = mock.method(console, "error", () => {});
+      const mockExit = t.mock.method(process, "exit", () => {});
+      const consoleMock = t.mock.method(console, "error", () => {});
 
       await cli.installPackage("test-package");
 
-      assert.deepStrictEqual(mockExit.mock.calls[0].arguments, [2]);
-      assert.strictEqual(consoleMock.mock.callCount(), 1);
+      t.assert.deepStrictEqual(mockExit.mock.calls[0].arguments, [2]);
+      t.assert.strictEqual(consoleMock.mock.callCount(), 1);
       assertIncludes(stripVTControlCharacters(consoleMock.mock.calls[0].arguments[0]), message);
-
-      mockExit.mock.restore();
-      consoleMock.mock.restore();
     });
   }
 
-  it("should not install if install is not confirmed", async () => {
+  it("should not install if install is not confirmed", async (t) => {
     readlineQuestionMock.mock.mockImplementation((_questionTest, cb) => cb("n"));
 
-    const mockExit = mock.method(process, "exit", () => {});
+    const mockExit = t.mock.method(process, "exit", () => {});
     const installResult = await cli.installPackage("test-package");
 
-    assert.strictEqual(installResult, undefined);
-    assert.strictEqual(readlineQuestionMock.mock.callCount(), 1);
+    t.assert.strictEqual(installResult, undefined);
+    t.assert.strictEqual(readlineQuestionMock.mock.callCount(), 1);
     // runCommand should not be called, because the installation is not confirmed
-    assert.strictEqual(spawnMock.mock.callCount(), 0);
-    assert.strictEqual(mockExit.mock.calls[0].arguments[0], 2);
-
-    mockExit.mock.restore();
+    t.assert.strictEqual(spawnMock.mock.callCount(), 0);
+    t.assert.strictEqual(mockExit.mock.calls[0].arguments[0], 2);
   });
 
-  it("should not install if install is not confirmed using 'n'", async () => {
+  it("should not install if install is not confirmed using 'n'", async (t) => {
     readlineQuestionMock.mock.mockImplementation((_questionTest, cb) => cb("n"));
 
-    const mockExit = mock.method(process, "exit", () => {});
+    const mockExit = t.mock.method(process, "exit", () => {});
     const installResult = await cli.installPackage("test-package");
 
-    assert.strictEqual(installResult, undefined);
-    assert.strictEqual(readlineQuestionMock.mock.callCount(), 1);
+    t.assert.strictEqual(installResult, undefined);
+    t.assert.strictEqual(readlineQuestionMock.mock.callCount(), 1);
     // runCommand should not be called, because the installation is not confirmed
-    assert.strictEqual(spawnMock.mock.callCount(), 0);
-    assert.strictEqual(mockExit.mock.calls[0].arguments[0], 2);
-
-    mockExit.mock.restore();
+    t.assert.strictEqual(spawnMock.mock.callCount(), 0);
+    t.assert.strictEqual(mockExit.mock.calls[0].arguments[0], 2);
   });
 
-  it("should not install if install is not confirmed using 'no'", async () => {
+  it("should not install if install is not confirmed using 'no'", async (t) => {
     readlineQuestionMock.mock.mockImplementation((_questionTest, cb) => cb("no"));
 
-    const mockExit = mock.method(process, "exit", () => {});
+    const mockExit = t.mock.method(process, "exit", () => {});
     const installResult = await cli.installPackage("test-package");
 
-    assert.strictEqual(installResult, undefined);
-    assert.strictEqual(readlineQuestionMock.mock.callCount(), 1);
+    t.assert.strictEqual(installResult, undefined);
+    t.assert.strictEqual(readlineQuestionMock.mock.callCount(), 1);
     // runCommand should not be called, because the installation is not confirmed
-    assert.strictEqual(spawnMock.mock.callCount(), 0);
-    assert.strictEqual(mockExit.mock.calls[0].arguments[0], 2);
-
-    mockExit.mock.restore();
+    t.assert.strictEqual(spawnMock.mock.callCount(), 0);
+    t.assert.strictEqual(mockExit.mock.calls[0].arguments[0], 2);
   });
 
-  it("should not install if install is not confirmed using 'no' #2", async () => {
+  it("should not install if install is not confirmed using 'no' #2", async (t) => {
     readlineQuestionMock.mock.mockImplementation((_questionTest, cb) => cb("No"));
 
-    const mockExit = mock.method(process, "exit", () => {});
+    const mockExit = t.mock.method(process, "exit", () => {});
     const installResult = await cli.installPackage("test-package");
 
-    assert.strictEqual(installResult, undefined);
-    assert.strictEqual(readlineQuestionMock.mock.callCount(), 1);
+    t.assert.strictEqual(installResult, undefined);
+    t.assert.strictEqual(readlineQuestionMock.mock.callCount(), 1);
     // runCommand should not be called, because the installation is not confirmed
-    assert.strictEqual(spawnMock.mock.callCount(), 0);
-    assert.strictEqual(mockExit.mock.calls[0].arguments[0], 2);
-
-    mockExit.mock.restore();
+    t.assert.strictEqual(spawnMock.mock.callCount(), 0);
+    t.assert.strictEqual(mockExit.mock.calls[0].arguments[0], 2);
   });
 });

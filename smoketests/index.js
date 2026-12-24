@@ -1,49 +1,47 @@
-const tests = [
-  require("./missing-packages/webpack-dev-server.test"),
-  require("./missing-packages/webpack.test"),
-  require("./missing-packages/webpack-bundle-analyzer.test"),
-];
+import * as webpackBundleAnalyzer from "./missing-packages/webpack-bundle-analyzer.test.js";
+import * as webpackDevServer from "./missing-packages/webpack-dev-server.test.js";
+import * as webpack from "./missing-packages/webpack.test.js";
 
-(async () => {
-  let isAllPassed = true;
-  const passResults = [];
-  const failResults = [];
+const tests = [webpackDevServer, webpack, webpackBundleAnalyzer];
 
-  for (const test of tests) {
-    console.log(`RUN ${test.name}`);
+let isAllPassed = true;
+const passResults = [];
+const failResults = [];
 
-    let isPass = true;
+for (const test of tests) {
+  console.log(`RUN ${test.name}`);
 
-    for (const testCase of test.run) {
-      console.log(`RUN case ${testCase.name}`);
-      isPass &&= await testCase();
-    }
+  let isPass = true;
 
-    if (!isPass) {
-      const result = `FAIL  ${test.name}`;
-      failResults.push(result);
-      console.log(result);
-      isAllPassed = false;
-    } else {
-      const result = `PASS  ${test.name}`;
-      passResults.push(result);
-      console.log(result);
-    }
+  for (const testCase of test.run) {
+    console.log(`RUN case ${testCase.name}`);
+    isPass &&= await testCase();
   }
 
-  console.log("\nSummary of smoke tests run:");
-  console.log(`${failResults.length} tests failed, ${passResults.length} tests passed`);
-
-  for (const result of failResults) {
+  if (!isPass) {
+    const result = `FAIL  ${test.name}`;
+    failResults.push(result);
+    console.log(result);
+    isAllPassed = false;
+  } else {
+    const result = `PASS  ${test.name}`;
+    passResults.push(result);
     console.log(result);
   }
-  for (const result of passResults) {
-    console.log(result);
-  }
+}
 
-  if (!isAllPassed) {
-    process.exit(2);
-  }
+console.log("\nSummary of smoke tests run:");
+console.log(`${failResults.length} tests failed, ${passResults.length} tests passed`);
 
-  process.exit(0);
-})();
+for (const result of failResults) {
+  console.log(result);
+}
+for (const result of passResults) {
+  console.log(result);
+}
+
+if (!isAllPassed) {
+  process.exit(2);
+}
+
+process.exit(0);

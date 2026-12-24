@@ -1,9 +1,11 @@
-const assert = require("node:assert/strict");
-const { createRequire } = require("node:module");
-const path = require("node:path");
-const { describe, it } = require("node:test");
-const { pathToFileURL } = require("node:url");
-const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { describe, it } from "node:test";
+import { pathToFileURL } from "node:url";
+import { assertIncludes, assertNotIncludes } from "../../utils/assert.js";
+
+const __dirname = import.meta.dirname;
 
 const LIB = path.resolve(__dirname, "../../../packages/create-webpack-app/lib");
 // The version which `create-webpack-app` renders its templates with
@@ -112,6 +114,13 @@ const renderedFiles = async (template, answers) => {
 const packagesFrom = (actions) =>
   actions.find((action) => action.type === "install-dependencies").packages;
 
+/**
+ * @param {string[]} expected expected items
+ * @param {string[]} actual actual items
+ * @returns {string[]} expected items which are missing
+ */
+const missingFrom = (expected, actual) => expected.filter((item) => !actual.includes(item));
+
 describe("create-webpack-app generators", () => {
   for (const template of TEMPLATES) {
     for (const { answer, extension, packages } of CSS_TOOLS) {
@@ -121,25 +130,22 @@ describe("create-webpack-app generators", () => {
         const installed = packagesFrom(actions);
 
         // the starter stylesheet is written in the language that was picked
-        assertIncludes(files, STYLESHEETS[template](extension));
+        const expectedFiles = ["index.html", STYLESHEETS[template](extension)];
 
-        for (const name of packages) {
-          assertIncludes(installed, name);
-        }
-
+        assert.deepStrictEqual(missingFrom(expectedFiles, files), []);
+        assert.deepStrictEqual(missingFrom(packages, installed), []);
         // PostCSS is the only tool that needs a config file
-        if (answer.includes("PostCSS")) {
-          assertIncludes(files, "postcss.config.js");
-        } else {
-          assertNotIncludes(files, "postcss.config.js");
-        }
+        assert.strictEqual(files.includes("postcss.config.js"), answer.includes("PostCSS"));
 
         // whatever is picked, webpack's own CSS and HTML support stays untouched
-        assertNotIncludes(installed, "css-loader");
-        assertNotIncludes(installed, "style-loader");
-        assertNotIncludes(installed, "mini-css-extract-plugin");
-        assertNotIncludes(installed, "html-webpack-plugin");
-        assertIncludes(files, "index.html");
+        const unexpected = [
+          "css-loader",
+          "style-loader",
+          "mini-css-extract-plugin",
+          "html-webpack-plugin",
+        ];
+
+        assert.deepStrictEqual(missingFrom(unexpected, installed), unexpected);
       });
     }
   }
@@ -167,13 +173,13 @@ describe("create-webpack-app generators", () => {
     });
     const installed = packagesFrom(actions);
 
-    for (const item of ["typescript", "ts-loader"]) {
-      assertIncludes(installed, item);
-    }
+    assert.deepStrictEqual(missingFrom(["typescript", "ts-loader"], installed), []);
   });
 
   it("requires a version of Node.js which can load the generated configuration", async () => {
-    const { engines } = require("../../../packages/webpack-cli/package.json");
+    const { engines } = createRequire(import.meta.url)(
+      "../../../packages/webpack-cli/package.json",
+    );
 
     for (const tsCompiler of ["built-in", "ts-loader"]) {
       const answers = { langType: "Typescript", cssTool: "none", tsCompiler };
@@ -231,7 +237,7 @@ describe("create-webpack-app generators", () => {
     it(`serves the page for every route of the ${template} template`, async () => {
       const files = await renderedFiles(template, { cssTool: "none" });
 
-      assertIncludes(files["webpack.config.js"], "historyApiFallback: true");
+      assert.match(files["webpack.config.js"], /historyApiFallback: true/);
     });
 
     it(`mentions the buttons of the ${template} template only when they exist`, async () => {
@@ -255,9 +261,9 @@ describe("create-webpack-app generators", () => {
     const vue = await renderedFiles("vue", answers);
     const svelte = await renderedFiles("svelte", answers);
 
-    assertIncludes(vue["About.vue"], "defineProps<Props>()");
-    assertIncludes(vue["index.d.ts"], 'declare module "*.vue"');
-    assertIncludes(svelte["HelloWorld.svelte"], "const { msg }: Props = $props();");
+    assert.match(vue["About.vue"], /defineProps<Props>\(\)/);
+    assert.match(vue["index.d.ts"], /declare module "\*\.vue"/);
+    assert.match(svelte["HelloWorld.svelte"], /const \{ msg \}: Props = \$props\(\);/);
   });
 
   // Only the default template can lean on webpack: type stripping handles neither
@@ -266,9 +272,9 @@ describe("create-webpack-app generators", () => {
     it(`keeps a TypeScript loader for the ${template} template`, async () => {
       const actions = await actionsFor(template, { langType: "Typescript", cssTool: "none" });
 
-      for (const item of ["typescript", "ts-loader"]) {
-        assertIncludes(packagesFrom(actions), item);
-      }
+      const installed = packagesFrom(actions);
+
+      assert.deepStrictEqual(missingFrom(["typescript", "ts-loader"], installed), []);
     });
   }
 });

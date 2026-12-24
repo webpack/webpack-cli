@@ -1,10 +1,10 @@
-"use strict";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { describe, it } from "node:test";
+import { execa } from "execa";
+import { cleanStderr, run } from "../../../utils/test-utils.js";
 
-const assert = require("node:assert/strict");
-const path = require("node:path");
-const { describe, it } = require("node:test");
-
-const { cleanStderr, run } = require("../../../utils/test-utils");
+const __dirname = import.meta.dirname;
 
 const devFile = path.join(__dirname, "./dist/dev.js");
 const prodFile = path.join(__dirname, "./dist/prod.js");
@@ -17,7 +17,6 @@ describe("env array", () => {
     assert.strictEqual(cleanStderr(stderr), "");
     assert.ok(stdout);
 
-    const { execa } = await import("execa");
     const devScript = await execa("node", [devFile]);
     const prodScript = await execa("node", [prodFile]);
 
