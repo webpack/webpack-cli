@@ -52,6 +52,8 @@ In a CommonJS configuration, e.g. `.cts`, keep `__dirname` and use `require()` i
 | `import base = require("./base")`     | `const base = require("./base.cts")` |
 | `export = config`                     | `module.exports = config`            |
 
+`require()` doesn't import types, so replace `webpack.Configuration` with `Configuration` and add `import type { Configuration } from "webpack"`.
+
 These options of `tsconfig.json` make TypeScript report most of it:
 
 ```json
@@ -65,6 +67,8 @@ These options of `tsconfig.json` make TypeScript report most of it:
   }
 }
 ```
+
+A CommonJS configuration with the `.ts` extension also needs `"moduleDetection": "force"`, otherwise TypeScript treats it as a script and its variables as global.
 
 #### Keep using a loader
 
