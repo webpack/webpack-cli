@@ -2,7 +2,7 @@ let CLI;
 
 describe("capitalizeFirstLetter", () => {
   beforeAll(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli"));
+    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
   });
 
   it("should capitalize first letter", () => {

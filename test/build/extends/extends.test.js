@@ -299,8 +299,11 @@ describe("extends property", () => {
       ["next to the configuration", "sibling", "sibling_base"],
       ["without a leading `./`", "bare", "sibling_base"],
       ["without an extension", "no-extension", "sibling_base"],
-      ["relative to the working directory", "working-directory", "sibling_base"],
-      ["with the name of the configuration itself", "self", "working_directory_self"],
+      [
+        "next to the configuration when the working directory has one too",
+        "ambiguous",
+        "sibling_both",
+      ],
       ["next to an extended configuration", "nested-extends", "nested_deep"],
     ])("should extend a file %s", async (_, config, name) => {
       const { exitCode, stderr, stdout } = await run(fixture, [
@@ -354,23 +357,17 @@ describe("extends property", () => {
       expect(stdout).toContain("name: 'second_base'");
     });
 
-    it("should prefer the working directory and warn when both files exist", async () => {
-      const { exitCode, stderr, stdout } = await run(fixture, [
+    it.each([
+      ["relative to the working directory", "working-directory", "Failed to load"],
+      ["with the name of the configuration itself", "self", "Recursive configuration detected"],
+    ])("should not extend a file %s", async (_, config, error) => {
+      const { exitCode, stderr } = await run(fixture, [
         "--config",
-        "./configs/ambiguous.config.js",
+        `./configs/${config}.config.js`,
       ]);
 
-      expect(exitCode).toBe(0);
-      expect(stderr).toContain(path.resolve(fixture, "./both.config.js"));
-      expect(stderr).toContain(path.resolve(fixture, "./configs/both.config.js"));
-      expect(stdout).toContain("name: 'working_directory_both'");
-    });
-
-    it("should warn once for several configurations of one file", async () => {
-      const { exitCode, stderr } = await run(fixture, ["--config", "./configs/multiple.config.js"]);
-
-      expect(exitCode).toBe(0);
-      expect(stderr.match(/matches both/g)).toHaveLength(1);
+      expect(exitCode).toBe(2);
+      expect(stderr).toContain(error);
     });
 
     it("should resolve `--extends` only from the working directory", async () => {
@@ -407,11 +404,13 @@ describe("extends property", () => {
       expect(stdout.match(/esm base applied/g)).toHaveLength(1);
     });
 
-    it("should report a file which exists in neither directory", async () => {
+    it("should report a file which doesn't exist", async () => {
       const { exitCode, stderr } = await run(fixture, ["--config", "./configs/missing.config.js"]);
 
       expect(exitCode).toBe(2);
-      expect(stderr).toContain("Failed to load './missing.config.js' config");
+      expect(stderr).toContain(
+        `Failed to load '${path.resolve(fixture, "./configs/not-found.config.js")}' config`,
+      );
     });
   });
 });

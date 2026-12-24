@@ -165,7 +165,7 @@ describe("create-webpack-app generators", () => {
   });
 
   it("requires a version of Node.js which can load the generated configuration", async () => {
-    const { engines } = require("../../../packages/create-webpack-app/package.json");
+    const { engines } = require("../../../packages/webpack-cli/package.json");
 
     for (const tsCompiler of ["built-in", "ts-loader"]) {
       const answers = { langType: "Typescript", cssTool: "none", tsCompiler };

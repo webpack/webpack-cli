@@ -2,10 +2,7 @@
 
 const net = require("node:net");
 const { stripVTControlCharacters } = require("node:util");
-const [devServerVersion] = require("webpack-dev-server/package.json").version;
 const { getFreePort, processKill, runWatch } = require("../../utils/test-utils");
-
-const describeDevServer6 = devServerVersion === "5" ? describe.skip : describe;
 
 const stdKillOptions = {
   stdoutKillStr: /webpack \d+\.\d+\.\d/,
@@ -13,7 +10,7 @@ const stdKillOptions = {
 };
 
 describe("dev server in plugins", () => {
-  describeDevServer6("with webpack-dev-server@6", () => {
+  describe("with webpack-dev-server@6", () => {
     let port;
     let port2;
 

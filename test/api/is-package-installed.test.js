@@ -2,7 +2,7 @@ let CLI;
 
 describe("isPackageInstalled", () => {
   beforeAll(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli"));
+    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
   });
 
   let cli;

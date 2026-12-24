@@ -126,20 +126,7 @@ module.exports = {
 };
 ```
 
-A relative path is resolved in this order:
-
-1. From the current working directory.
-2. From the directory of the configuration that declares `extends`.
-
-When both files exist, the first one is used and a warning is printed. The next major release will always use the second one. Use an absolute path to choose one:
-
-```js
-const path = require("node:path");
-
-module.exports = {
-  extends: path.resolve(__dirname, "./base.config.js"),
-};
-```
+A relative path is resolved from the directory of the configuration that declares `extends`.
 
 A path passed with `--extends` is always resolved from the current working directory.
 

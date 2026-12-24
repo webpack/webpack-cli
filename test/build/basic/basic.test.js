@@ -187,4 +187,17 @@ describe("bundle command", () => {
     expect(stderr).toContain("Compiler finished");
     expect(stdout).toBeTruthy();
   });
+
+  it("should not enable an option which can only be disabled by default", async () => {
+    // `--no-performance` is a value here
+    const { exitCode, stderr, stdout } = await run(__dirname, [
+      "--mode=none",
+      "--output-public-path",
+      "--no-performance",
+    ]);
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toBeFalsy();
+    expect(stdout).toContain("compiled successfully");
+  });
 });

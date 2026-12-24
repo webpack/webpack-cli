@@ -1,32 +1,32 @@
 import { normalize, relative } from "node:path";
-import { type Color, blue, blueBright, cyan, green, greenBright, red, yellow } from "colorette";
+import { styleText } from "node:util";
 import {
   type Logger,
   type PlopActionHooksChanges,
   type PlopActionHooksFailures,
 } from "../types.js";
 
-const prefix: string = blueBright("create-webpack");
+const prefix: string = styleText("blueBright", "create-webpack");
 const getLogger = (): Logger => ({
-  error: (val) => console.error(`[${prefix}] ⛔${red(val)}`),
-  warn: (val) => console.warn(`[${prefix}] ⚠️${yellow(val)}`),
-  info: (val) => console.info(`[${prefix}] ℹ️ ${cyan(val)}`),
-  success: (val) => console.log(`[${prefix}] ✅ ${green(val)}`),
+  error: (val) => console.error(`[${prefix}] ⛔${styleText("red", val)}`),
+  warn: (val) => console.warn(`[${prefix}] ⚠️${styleText("yellow", val)}`),
+  info: (val) => console.info(`[${prefix}] ℹ️ ${styleText("cyan", val)}`),
+  success: (val) => console.log(`[${prefix}] ✅ ${styleText("green", val)}`),
   log: (val) => console.log(`[${prefix}] 📃${val}`),
   raw: (val) => console.log(val),
 });
 const logger = getLogger();
 
-const typeDisplay: Record<string, Color | string> = {
-  function: yellow("-> "),
-  add: green("create "),
-  addMany: green("create "),
-  modify: `${blue("modify")}${green("+")}${red("- ")}`,
-  overwrite: red("overwrite "),
-  append: green("append_+ "),
-  skip: yellow("skip "),
-  identical: greenBright("identical "),
-  create: green("create "),
+const typeDisplay: Record<string, string> = {
+  function: styleText("yellow", "-> "),
+  add: styleText("green", "create "),
+  addMany: styleText("green", "create "),
+  modify: `${styleText("blue", "modify")}${styleText("green", "+")}${styleText("red", "- ")}`,
+  overwrite: styleText("red", "overwrite "),
+  append: styleText("green", "append_+ "),
+  skip: styleText("yellow", "skip "),
+  identical: styleText("greenBright", "identical "),
+  create: styleText("green", "create "),
 };
 
 function onSuccessHandler(change: PlopActionHooksChanges): void {

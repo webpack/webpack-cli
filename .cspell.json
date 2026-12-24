@@ -13,7 +13,6 @@
     "cobertura",
     "gcov",
     "codecov",
-    "colorette",
     "commitlint",
     "compat",
     "configjs",

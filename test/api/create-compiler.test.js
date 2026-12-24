@@ -7,18 +7,11 @@ let CLI;
 
 const configPath = (name) => path.resolve(__dirname, "create-compiler", name);
 
-// Webpack before 5.112.0 doesn't apply `plugins` of multi configurations
-const legacyWebpack = new Proxy(webpack, {
-  get(target, property, receiver) {
-    return property === "version" ? "5.111.0" : Reflect.get(target, property, receiver);
-  },
-});
-
 class ExitError extends Error {}
 
 describe("createCompiler", () => {
   beforeAll(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli"));
+    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
   });
 
   let cli;
@@ -36,7 +29,7 @@ describe("createCompiler", () => {
     jest.restoreAllMocks();
   });
 
-  it("should apply multi compiler plugins on webpack before 5.112.0 and prepare the compiler before running", async () => {
+  it("should apply multi compiler plugins and prepare the compiler before running", async () => {
     const objectPlugin = { apply: jest.fn() };
     const functionPlugin = jest.fn();
     let isPreparedBeforeRun;
@@ -44,7 +37,7 @@ describe("createCompiler", () => {
     const stats = await new Promise((resolve, reject) => {
       cli
         .createCompiler(
-          { webpack: legacyWebpack, config: [configPath("webpack.config.js")], argv: { env: {} } },
+          { webpack, config: [configPath("webpack.config.js")], argv: { env: {} } },
           (error, stats) => (error ? reject(error) : resolve(stats)),
           () => [objectPlugin, functionPlugin, false],
           (compiler) => {

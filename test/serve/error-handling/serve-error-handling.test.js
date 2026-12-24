@@ -1,28 +1,24 @@
 "use strict";
 
-/* eslint-disable jest/require-top-level-describe -- Version-gated describe */
-
 const fs = require("node:fs");
 const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
-const [devServerVersion] = require("webpack-dev-server/package.json").version;
 const { getFreePort, run, runWatch } = require("../../utils/test-utils");
 
 // webpack >= 5.114 prints the code of an error too, e.g. `ERROR[ERR_WEBPACK_MODULE_PARSE] in`
 const ERROR_RE = /ERROR(\[\w+\])? in/;
 
 // Only plugin mode uses the CLI's watch callback.
-const describeDevServer6 = devServerVersion === "5" ? describe.skip : describe;
 
-describeDevServer6("serve error handling", () => {
+describe("serve error handling", () => {
   let port;
 
   beforeEach(async () => {
     port = await getFreePort();
   });
 
-  test("should print the stats with errors and keep serving when the compilation fails", async () => {
+  it("should print the stats with errors and keep serving when the compilation fails", async () => {
     const { exitCode, stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "error.config.js", "--port", port],
@@ -37,7 +33,7 @@ describeDevServer6("serve error handling", () => {
     expect(exitCode).toBe(1);
   });
 
-  test("should reset the failure exit code after a successful rebuild", async () => {
+  it("should reset the failure exit code after a successful rebuild", async () => {
     // The real path, on macOS the temporary directory is behind a symlink the watcher can miss
     const directory = fs.mkdtempSync(
       path.join(fs.realpathSync(os.tmpdir()), "webpack-cli-serve-recover-"),
@@ -91,7 +87,7 @@ describeDevServer6("serve error handling", () => {
     }
   });
 
-  test("should print the stats with warnings using the '--fail-on-warnings' option", async () => {
+  it("should print the stats with warnings using the '--fail-on-warnings' option", async () => {
     const { exitCode, stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "warning.config.js", "--fail-on-warnings", "--port", port],
@@ -106,7 +102,7 @@ describeDevServer6("serve error handling", () => {
     expect(exitCode).toBe(1);
   });
 
-  test.each(process.platform === "win32" ? ["stdin"] : ["SIGINT", "SIGTERM", "stdin"])(
+  it.each(process.platform === "win32" ? ["stdin"] : ["SIGINT", "SIGTERM", "stdin"])(
     "should preserve failure status and close the compiler on %s",
     async (trigger) => {
       const { exitCode, stdout, stderr } = await runWatch(
@@ -164,7 +160,7 @@ describeDevServer6("serve error handling", () => {
     },
   );
 
-  test("should log the error and exit when the dev server fails inside the watch run", async () => {
+  it("should log the error and exit when the dev server fails inside the watch run", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, [
       "serve",
       "--config",
@@ -176,7 +172,7 @@ describeDevServer6("serve error handling", () => {
     expect(stdout).toBeFalsy();
   });
 
-  test("should log the error and exit when the port is already in use", async () => {
+  it("should log the error and exit when the port is already in use", async () => {
     const server = net.createServer();
 
     await new Promise((resolve) => {
@@ -184,12 +180,10 @@ describeDevServer6("serve error handling", () => {
     });
 
     try {
-      const { exitCode, stderr } = await run(__dirname, [
+      const { exitCode, stderr, stdout } = await run(__dirname, [
         "serve",
         "--config",
-        "recover.config.js",
-        "--env",
-        `entry=${path.resolve(__dirname, "src/index.js")}`,
+        "shutdown.config.js",
         "--host",
         "127.0.0.1",
         "--port",
@@ -198,12 +192,13 @@ describeDevServer6("serve error handling", () => {
 
       expect(exitCode).toBe(2);
       expect(stderr).toContain("EADDRINUSE");
+      expect(stdout.match(/Compiler shutdown/g)).toHaveLength(1);
     } finally {
       server.close();
     }
   });
 
-  test("should log the validation error and exit when a middleware option is invalid", async () => {
+  it("should log the validation error and exit when a middleware option is invalid", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, [
       "serve",
       "--config",

@@ -54,7 +54,7 @@ const expectInstallCommand = (packageManager, args) => {
 
 describe("installPackage", () => {
   beforeAll(async () => {
-    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli"));
+    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
   });
 
   let cli;

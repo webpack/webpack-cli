@@ -2,8 +2,9 @@
   "all": true,
   "clean": true,
   "root": ".",
-  "include": ["packages/*/src/**/*.ts"],
+  "include": ["packages/*/src/**/*.{ts,mts}"],
   "exclude": ["packages/*/src/**/types.ts"],
   "reporter": ["text", "html", "lcov"],
-  "exclude-after-remap": true
+  "exclude-after-remap": true,
+  "extension": [".js", ".mjs", ".cjs", ".ts", ".mts", ".cts"]
 }
