@@ -88,4 +88,4 @@ The `react`, `vue` and `svelte` templates always use `ts-loader`. The versions w
 | 22.12 or greater | 7          | 10          |
 | Below 22.12      | 6          | 9           |
 
-A TypeScript project has a `webpack.config.ts`, which Node.js 22.18 or greater loads itself. On older versions install `tsx` in the project.
+A TypeScript project has a `webpack.config.ts`, which Node.js 22.18 or greater (except 23.0 - 23.5) loads itself. On other versions install `tsx` in the project.
