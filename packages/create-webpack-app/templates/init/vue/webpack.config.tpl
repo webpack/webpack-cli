@@ -2,8 +2,8 @@
 
 import { VueLoaderPlugin } from "vue-loader";
 import path from "node:path";
-import { fileURLToPath } from "node:url";<% if (langType === "Typescript") { %>
-import { type Configuration } from "webpack";<% if (devServer) { %>
+import { fileURLToPath } from "node:url";
+import webpack<% if (langType === "Typescript") { %>, { type Configuration }<% } %> from "webpack";<% if (langType === "Typescript") { %><% if (devServer) { %>
 import "webpack-dev-server";<% } %><% } %><% if (workboxWebpackPlugin) { %>
 import WorkboxWebpackPlugin from "workbox-webpack-plugin";<% } %>
 
@@ -14,13 +14,16 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config <% if (langType === "Typescript") { %>: Configuration <% } %>= {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as `dist/index.html`.
-    entry: { index: "./index.html" },
+    // it references and emits it as `dist/index.html`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },<% if (devServer) { %>
     devServer: {
         open: true,
+        // Serves the page for every route of the application
+        historyApiFallback: true,
     },<% } %>
     // vue-loader rewrites `module.rules`, which hides from webpack that no rule
     // handles `.html`/`.css` — so ask for the built-in support explicitly
@@ -30,6 +33,12 @@ const config <% if (langType === "Typescript") { %>: Configuration <% } %>= {
     },
     plugins: [
         new VueLoaderPlugin(),
+        // Vue asks bundlers to define these flags, https://link.vuejs.org/feature-flags
+        new webpack.DefinePlugin({
+            __VUE_OPTIONS_API__: true,
+            __VUE_PROD_DEVTOOLS__: false,
+            __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
+        }),
         // Add your plugins here
         // Learn more about plugins from https://webpack.js.org/configuration/plugins/
     ],
@@ -59,7 +68,7 @@ const config <% if (langType === "Typescript") { %>: Configuration <% } %>= {
                     appendTsSuffixTo: [/\.vue$/],
                     transpileOnly: true,
                 },
-                exclude: ["/node_modules/"],
+                exclude: /node_modules/,
             },<% } %><%  if (usePostCSS) { %>
             {
                 test: /\.css$/i,
@@ -94,7 +103,9 @@ const config <% if (langType === "Typescript") { %>: Configuration <% } %>= {
         alias: {
             "@": path.resolve(__dirname, "./src/")
         },<% if (langType == "Typescript") {%>
-        extensions: [".tsx", ".ts", ".js", ".vue", ".json"],<% } %>
+        extensions: [".tsx", ".ts", ".js", ".vue", ".json"],
+        // TypeScript emits `import "./file.ts"` as `import "./file.js"`
+        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },<% } %>
     },
 };
 

@@ -78,8 +78,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -160,8 +161,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -230,8 +232,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -299,8 +302,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -312,6 +316,7 @@ const config = {
         rules: [
             {
                 test: /\\.(js|jsx)$/i,
+                exclude: /node_modules/,
                 loader: "babel-loader",
             },
             {
@@ -372,8 +377,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -445,8 +451,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -518,8 +525,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -591,8 +599,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -664,8 +673,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -787,13 +797,16 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
     devServer: {
         open: true,
+        // Serves the page for every route of the application
+        historyApiFallback: true,
     },
     plugins: [
         // Add your plugins here
@@ -845,6 +858,7 @@ exports[`create-webpack-app cli should generate react template with typescript 1
 {
   "description": "My webpack project",
   "devDependencies": {
+    "@types/node": "x.x.x",
     "@types/react": "x.x.x",
     "@types/react-dom": "x.x.x",
     "@types/react-router-dom": "x.x.x",
@@ -886,13 +900,16 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config : Configuration = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
     devServer: {
         open: true,
+        // Serves the page for every route of the application
+        historyApiFallback: true,
     },
     plugins: [
         // Add your plugins here
@@ -903,7 +920,7 @@ const config : Configuration = {
             {
                 test: /\\.(ts|tsx)$/i,
                 loader: "ts-loader",
-                exclude: ["/node_modules/"],
+                exclude: /node_modules/,
             },
             {
                 test: /\\.(eot|svg|ttf|woff|woff2|png|jpg|gif)$/i,
@@ -920,6 +937,8 @@ const config : Configuration = {
             "@": path.resolve(__dirname, "./src/"),
         },
         extensions: [".jsx", ".js", ".tsx", ".ts"],
+        // TypeScript emits \`import "./file.ts"\` as \`import "./file.js"\`
+        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },
     },
 };
 
@@ -975,8 +994,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -1045,6 +1065,7 @@ exports[`create-webpack-app cli should generate svelte template with typescript 
   "description": "My webpack project",
   "devDependencies": {
     "@tsconfig/svelte": "x.x.x",
+    "@types/node": "x.x.x",
     "svelte": "x.x.x",
     "svelte-loader": "x.x.x",
     "ts-loader": "x.x.x",
@@ -1082,8 +1103,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config : Configuration = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -1128,6 +1150,8 @@ const config : Configuration = {
             "@": path.resolve(__dirname, "./src/"),
         },
         extensions: [".mjs", ".js", ".svelte", ".ts"],
+        // TypeScript emits \`import "./file.ts"\` as \`import "./file.js"\`
+        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },
         mainFields: ["svelte", "browser", "module", "main"],
         conditionNames: ["svelte", "module", "browser", "main", "default"]
     },
@@ -1154,7 +1178,7 @@ exports[`create-webpack-app cli should generate typescript project correctly 1`]
     "webpack-cli": "x.x.x",
   },
   "engines": {
-    "node": ">=22.6.0",
+    "node": "x.x.x",
   },
   "name": "webpack-project",
   "scripts": {
@@ -1182,8 +1206,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config : Configuration = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -1254,6 +1279,7 @@ exports[`create-webpack-app cli should generate vue template with store and rout
 import { VueLoaderPlugin } from "vue-loader";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import webpack from "webpack";
 import WorkboxWebpackPlugin from "workbox-webpack-plugin";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1263,13 +1289,16 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
     devServer: {
         open: true,
+        // Serves the page for every route of the application
+        historyApiFallback: true,
     },
     // vue-loader rewrites \`module.rules\`, which hides from webpack that no rule
     // handles \`.html\`/\`.css\` — so ask for the built-in support explicitly
@@ -1279,6 +1308,12 @@ const config = {
     },
     plugins: [
         new VueLoaderPlugin(),
+        // Vue asks bundlers to define these flags, https://link.vuejs.org/feature-flags
+        new webpack.DefinePlugin({
+            __VUE_OPTIONS_API__: true,
+            __VUE_PROD_DEVTOOLS__: false,
+            __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
+        }),
         // Add your plugins here
         // Learn more about plugins from https://webpack.js.org/configuration/plugins/
     ],
@@ -1333,6 +1368,7 @@ exports[`create-webpack-app cli should generate vue template with typescript 1`]
 {
   "description": "My webpack project",
   "devDependencies": {
+    "@types/node": "x.x.x",
     "@vue/compiler-sfc": "x.x.x",
     "pinia": "x.x.x",
     "ts-loader": "x.x.x",
@@ -1363,7 +1399,7 @@ exports[`create-webpack-app cli should generate vue template with typescript 2`]
 import { VueLoaderPlugin } from "vue-loader";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { type Configuration } from "webpack";
+import webpack, { type Configuration } from "webpack";
 import "webpack-dev-server";
 import WorkboxWebpackPlugin from "workbox-webpack-plugin";
 
@@ -1374,13 +1410,16 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config : Configuration = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
     devServer: {
         open: true,
+        // Serves the page for every route of the application
+        historyApiFallback: true,
     },
     // vue-loader rewrites \`module.rules\`, which hides from webpack that no rule
     // handles \`.html\`/\`.css\` — so ask for the built-in support explicitly
@@ -1390,6 +1429,12 @@ const config : Configuration = {
     },
     plugins: [
         new VueLoaderPlugin(),
+        // Vue asks bundlers to define these flags, https://link.vuejs.org/feature-flags
+        new webpack.DefinePlugin({
+            __VUE_OPTIONS_API__: true,
+            __VUE_PROD_DEVTOOLS__: false,
+            __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
+        }),
         // Add your plugins here
         // Learn more about plugins from https://webpack.js.org/configuration/plugins/
     ],
@@ -1409,7 +1454,7 @@ const config : Configuration = {
                     appendTsSuffixTo: [/\\.vue$/],
                     transpileOnly: true,
                 },
-                exclude: ["/node_modules/"],
+                exclude: /node_modules/,
             },
             {
                 test: /\\.(eot|svg|ttf|woff|woff2|png|jpg|gif)$/i,
@@ -1425,6 +1470,8 @@ const config : Configuration = {
             "@": path.resolve(__dirname, "./src/")
         },
         extensions: [".tsx", ".ts", ".js", ".vue", ".json"],
+        // TypeScript emits \`import "./file.ts"\` as \`import "./file.js"\`
+        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },
     },
 };
 
@@ -1474,8 +1521,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },
@@ -1551,8 +1599,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config = {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as \`dist/index.html\`.
-    entry: { index: "./index.html" },
+    // it references and emits it as \`dist/index.html\`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },

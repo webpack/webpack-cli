@@ -13,8 +13,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config <% if (langType === "Typescript") { %>: Configuration <% } %>= {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as `dist/index.html`.
-    entry: { index: "./index.html" },
+    // it references and emits it as `dist/index.html`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },<% if (devServer) { %>
@@ -93,7 +94,9 @@ const config <% if (langType === "Typescript") { %>: Configuration <% } %>= {
         alias: {
             "@": path.resolve(__dirname, "./src/"),
         },
-        extensions: [".mjs", ".js", ".svelte"<% if (langType == "Typescript") {%>, ".ts"<% } %>],
+        extensions: [".mjs", ".js", ".svelte"<% if (langType == "Typescript") {%>, ".ts"<% } %>],<% if (langType == "Typescript") {%>
+        // TypeScript emits `import "./file.ts"` as `import "./file.js"`
+        extensionAlias: { ".js": [".ts", ".tsx", ".js"], ".jsx": [".tsx", ".jsx"] },<% } %>
         mainFields: ["svelte", "browser", "module", "main"],
         conditionNames: ["svelte", "module", "browser", "main", "default"]
     },

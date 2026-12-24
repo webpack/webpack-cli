@@ -1,6 +1,7 @@
 // TODO in the next major release: support only Node.js 22 LTS and newer, set `engines.node` here
 // and in the TypeScript templates to `>=22.18.0` (the first version of Node.js 22 which loads
-// `webpack.config.ts` without a loader) and remove `utils/ts-loader-packages.ts`
+// `webpack.config.ts` without a loader), and remove `utils/ts-loader-packages.ts` and
+// `utils/typescript-config-packages.ts`
 
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -13,8 +13,8 @@ const App = () => {
       <div id="app">
         <img alt="Webpack logo" src={webpackLogo} />
         <h1 className="heading">This is the <span>Home</span> page!</h1>
-        <p> Click the buttons below to increment and decrement the count.</p>
     <% if (useReactState) { %>
+          <p>Click the buttons below to increment and decrement the count.</p>
           <p>Count: {count}</p>
           <button className="btn-primary" onClick={decrement}>Decrement</button>
           <button className="btn-secondary" onClick={increment}>Increment</button>

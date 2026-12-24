@@ -8,7 +8,6 @@ body {
 
 .heading {
     font-weight: 300;
-    bg-color: #f0f0f0;
 }
 
 .container {

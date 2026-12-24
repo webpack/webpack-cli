@@ -1,10 +1,13 @@
-const path = require('path');
+const path = require("node:path");
 
 module.exports = {
-  entry: './src/index.js',
+  context: __dirname,
+  // The example prints to the console, run it with `node examples/simple/example_dist/main.chunk.js`
+  target: "node",
+  entry: "./src/index.js",
   output: {
-    path: path.join(__dirname, 'example_dist'),
-    filename: '[name].chunk.js',
+    path: path.join(__dirname, "example_dist"),
+    filename: "[name].chunk.js",
   },
   module: {
     rules: [
@@ -12,7 +15,7 @@ module.exports = {
         test: /\.js$/,
         use: [
           {
-            loader: 'example-loader',
+            loader: "example-loader",
             options: {},
           },
         ],
@@ -21,7 +24,7 @@ module.exports = {
   },
   resolveLoader: {
     alias: {
-      'example-loader': require.resolve('../../src/'),
+      "example-loader": require.resolve("../../src/"),
     },
   },
 };

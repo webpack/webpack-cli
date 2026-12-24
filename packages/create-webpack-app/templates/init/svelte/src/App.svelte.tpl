@@ -10,8 +10,8 @@
     <img alt="Webpack logo" src={webpackLogo}>
     <HelloWorld msg="Hello World"/>
     <p>Count: {$count}</p>
-    <button class="btn-primary" on:click={decrement}>Decrement</button>
-    <button class="btn-secondary" on:click={increment}>Increment</button>
+    <button class="btn-primary" onclick={decrement}>Decrement</button>
+    <button class="btn-secondary" onclick={increment}>Increment</button>
   </div>
 </main>
 

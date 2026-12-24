@@ -1,21 +1,19 @@
-import {
-	runWebpackExampleInMemory,
-} from '../test/test-utils';
+const assert = require("node:assert");
+const test = require("node:test");
+const { runExample } = require("./test-utils");
 
-test('should run with no errors or warnings', async () => {
-	const buildStats = await runWebpackExampleInMemory('simple');
-	const { errors, warnings } = buildStats;
+test("should run with no errors or warnings", async () => {
+  const stats = await runExample("simple");
+  const { errors, warnings } = stats.toJson({ all: false, errors: true, warnings: true });
 
-	expect([...errors, ...warnings].length).toBe(0);
+  assert.deepStrictEqual([...errors, ...warnings], []);
 });
 
-test('should append transformations to JavaScript module', async () => {
-	const buildStats = await runWebpackExampleInMemory('simple');
-	const { modules } = buildStats;
+test("should append transformations to JavaScript module", async () => {
+  const stats = await runExample("simple");
+  const [entryModule] = stats.compilation.entries.get("main").dependencies.map((dependency) =>
+    stats.compilation.moduleGraph.getModule(dependency),
+  );
 
-	const moduleToTest = modules[0].source()._source._value;
-	const loadedString = '* Original Source From Loader';
-
-	expect(moduleToTest).toEqual(expect.stringContaining(loadedString));
-	expect(moduleToTest).toMatchSnapshot();
+  assert.match(entryModule.originalSource().source().toString(), /\* Original Source From Loader/);
 });

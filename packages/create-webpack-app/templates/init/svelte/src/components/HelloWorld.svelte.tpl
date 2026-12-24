@@ -1,30 +1,18 @@
-<script<% if (langType === 'TypeScript') { %> lang="ts"<% } %>>
-<% if (langType === 'TypeScript') { %>
-
+<script<% if (langType === 'Typescript') { %> lang="ts"<% } %>>
+<% if (langType === 'Typescript') { %>
 interface Props {
   msg: string;
 }
 
-// Declare msg as a reactive statement
-export let msg: Props['msg'];
-let reactiveMsg = msg;
-
-$: reactiveMsg = msg;
-
+const { msg }: Props = $props();
 <% } else { %>
-
-// Declare msg as a reactive statement
-export let msg;
-let reactiveMsg = msg;
-
-$: reactiveMsg = msg;
-
+const { msg } = $props();
 <% } %>
 </script>
 
 <div class="container">
   <h1 class="heading">
-    {reactiveMsg}
+    {msg}
   </h1>
   <p>
     This is a Webpack + Svelte project.

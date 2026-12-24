@@ -8,7 +8,7 @@ export default async function loaderGenerator(plop: NodePlopAPI) {
   const __dirname = dirname(fileURLToPath(import.meta.url));
 
   // dependencies to be installed
-  const devDependencies: string[] = ["webpack-defaults"];
+  const devDependencies: string[] = ["webpack", "webpack-cli"];
 
   await plop.load("../../utils/install-dependencies.js", {}, true);
   await plop.load("../../utils/generate-files.js", {}, true);
@@ -66,7 +66,6 @@ export default async function loaderGenerator(plop: NodePlopAPI) {
         { filePath: "./examples/simple/src/lazy-module.js", fileType: "text" },
         { filePath: "./examples/simple/src/static-esm-module.js", fileType: "text" },
         { filePath: "./examples/simple/webpack.config.js", fileType: "text" },
-        { filePath: "./src/cjs.js", fileType: "text" },
         { filePath: "./test/fixtures/simple-file.js", fileType: "text" },
         { filePath: "./test/functional.test.js", fileType: "text" },
         { filePath: "./test/test-utils.js", fileType: "text" },

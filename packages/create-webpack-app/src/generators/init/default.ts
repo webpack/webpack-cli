@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { type DynamicActionsFunction, type NodePlopAPI } from "node-plop";
 import { type ActionType, type Answers, type FileRecord } from "../../types.js";
 import getTsLoaderPackages from "../../utils/ts-loader-packages.js";
+import getTypescriptConfigPackages from "../../utils/typescript-config-packages.js";
 
 const STYLE_EXTENSIONS: Record<string, string> = {
   SASS: "scss",
@@ -42,7 +43,7 @@ export default async function defaultInitGenerator(plop: NodePlopAPI) {
         // which is what the prompt tests watch for to send the next answer
         choices: [
           {
-            name: "webpack itself: strips types, no type checking, needs Node.js >= 22.6",
+            name: "webpack itself: erasable syntax only, no enums or .tsx, no type checking",
             value: "built-in",
           },
           {
@@ -100,30 +101,29 @@ export default async function defaultInitGenerator(plop: NodePlopAPI) {
 
       // the config template reads this, so it has to be set whatever the language is
       answers.useTsLoader = false;
-      // the first version which can strip types
-      answers.nodeVersion = "22.6.0";
 
       switch (answers.langType) {
         case "ES6":
           devDependencies.push("babel-loader", "@babel/core", "@babel/preset-env");
           break;
-        case "Typescript":
+        case "Typescript": {
           // Type stripping covers erasable syntax only, so ts-loader stays on
           // offer; either way `typescript` backs the editor and `check:types`
           answers.useTsLoader = answers.tsCompiler === "ts-loader";
 
-          if (answers.useTsLoader) {
-            const packages = getTsLoaderPackages();
+          const packages = answers.useTsLoader ? getTsLoaderPackages() : ["typescript"];
+          const configPackages = getTypescriptConfigPackages();
 
-            devDependencies.push(...packages);
+          devDependencies.push(...packages, ...configPackages);
 
-            if (packages.includes("ts-loader@10")) {
-              answers.nodeVersion = "22.12.0";
-            }
+          // Without `tsx` only Node.js itself can load `webpack.config.ts`
+          if (configPackages.length === 0) {
+            answers.nodeVersion = "^22.18.0 || >=23.6.0";
           } else {
-            devDependencies.push("typescript");
+            answers.nodeVersion = packages.includes("ts-loader@10") ? ">=22.12.0" : ">=20.9.0";
           }
           break;
+        }
       }
 
       if (answers.devServer) {
