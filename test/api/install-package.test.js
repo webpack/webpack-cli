@@ -5,7 +5,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { stripVTControlCharacters } = require("node:util");
-const CLI = require("../../packages/webpack-cli/lib/webpack-cli").default;
+
+let CLI;
 
 const readlineQuestionMock = jest.fn();
 
@@ -49,6 +50,10 @@ const expectInstallCommand = (packageManager, args) => {
 };
 
 describe("installPackage", () => {
+  beforeAll(async () => {
+    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli"));
+  });
+
   let cli;
   let getDefaultPackageManagerSpy;
 

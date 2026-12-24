@@ -1,7 +1,8 @@
 const { EventEmitter } = require("node:events");
 const fs = require("node:fs");
 const path = require("node:path");
-const CLI = require("../../packages/webpack-cli/lib/webpack-cli").default;
+
+let CLI;
 
 /**
  * Creates a process which exits with the status, or fails to start with the error.
@@ -37,7 +38,9 @@ describe("getPackageManager", () => {
 
   const cwdSpy = jest.spyOn(process, "cwd");
 
-  beforeAll(() => {
+  beforeAll(async () => {
+    ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli"));
+
     // package-lock.json is ignored by .gitignore, so we simply
     // write a lockfile here for testing
     if (!fs.existsSync(testNpmLockPath)) {
