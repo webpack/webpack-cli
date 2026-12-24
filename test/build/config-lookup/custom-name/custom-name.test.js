@@ -1,6 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
 const { cleanStderr, run } = require("../../../utils/test-utils");
 
 describe("custom config file", () => {
@@ -10,9 +12,9 @@ describe("custom config file", () => {
       resolve(__dirname, "config.webpack.js"),
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 
   it("should work with esm format", async () => {
@@ -21,8 +23,8 @@ describe("custom config file", () => {
       resolve(__dirname, "config.webpack.mjs"),
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 });

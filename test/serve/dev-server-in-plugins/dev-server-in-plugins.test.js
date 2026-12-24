@@ -1,7 +1,10 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const net = require("node:net");
+const { beforeEach, describe, it } = require("node:test");
 const { stripVTControlCharacters } = require("node:util");
+const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const { getFreePort, processKill, runWatch } = require("../../utils/test-utils");
 
 const stdKillOptions = {
@@ -30,9 +33,9 @@ describe("dev server in plugins", () => {
         stdKillOptions,
       );
 
-      expect(stderr.match(/Project is running at/g)).toHaveLength(1);
-      expect(stderr).toContain(`Loopback: http://127.0.0.1:${port}/`);
-      expect(stderr).not.toContain("On Your Network");
+      assert.strictEqual(stderr.match(/Project is running at/g).length, 1);
+      assertIncludes(stderr, `Loopback: http://127.0.0.1:${port}/`);
+      assertNotIncludes(stderr, "On Your Network");
     });
 
     it("should not start another dev server when an ESM config has one in plugins", async () => {
@@ -42,9 +45,9 @@ describe("dev server in plugins", () => {
         stdKillOptions,
       );
 
-      expect(stderr.match(/Project is running at/g)).toHaveLength(1);
-      expect(stderr).toContain(`Loopback: http://127.0.0.1:${port}/`);
-      expect(stderr).not.toContain("On Your Network");
+      assert.strictEqual(stderr.match(/Project is running at/g).length, 1);
+      assertIncludes(stderr, `Loopback: http://127.0.0.1:${port}/`);
+      assertNotIncludes(stderr, "On Your Network");
     });
 
     it("should fail when dev server options can't be applied to a dev server in plugins", async () => {
@@ -54,8 +57,9 @@ describe("dev server in plugins", () => {
         stdKillOptions,
       );
 
-      expect(exitCode).toBe(2);
-      expect(stderr).toContain(
+      assert.strictEqual(exitCode, 2);
+      assertIncludes(
+        stderr,
         "Dev server options from the command line can't be applied to a webpack-dev-server from 'plugins'",
       );
     });
@@ -67,8 +71,8 @@ describe("dev server in plugins", () => {
         stdKillOptions,
       );
 
-      expect(stderr).toContain(`Loopback: http://127.0.0.1:${port}/`);
-      expect(stderr).not.toContain("On Your Network");
+      assertIncludes(stderr, `Loopback: http://127.0.0.1:${port}/`);
+      assertNotIncludes(stderr, "On Your Network");
     });
 
     it("should respect dev server options set by plugins and keep the watch option", async () => {
@@ -78,12 +82,12 @@ describe("dev server in plugins", () => {
         stdKillOptions,
       );
 
-      expect(stdout).toContain("watch: true");
+      assertIncludes(stdout, "watch: true");
       // `devMiddleware.stats` from the plugin
-      expect(stdout).toContain("1 asset");
-      expect(stdout).not.toContain("main.js");
-      expect(stderr).toContain(`Loopback: http://127.0.0.1:${port}/`);
-      expect(stderr).not.toContain("On Your Network");
+      assertIncludes(stdout, "1 asset");
+      assertNotIncludes(stdout, "main.js");
+      assertIncludes(stderr, `Loopback: http://127.0.0.1:${port}/`);
+      assertNotIncludes(stderr, "On Your Network");
     });
 
     it("should not start another dev server when the multi compiler has one in plugins", async () => {
@@ -101,9 +105,9 @@ describe("dev server in plugins", () => {
         stdKillOptions,
       );
 
-      expect(stderr.match(/Project is running at/g)).toHaveLength(1);
-      expect(stderr).toContain(`Loopback: http://127.0.0.1:${port}/`);
-      expect(stderr).not.toContain(String(port2));
+      assert.strictEqual(stderr.match(/Project is running at/g).length, 1);
+      assertIncludes(stderr, `Loopback: http://127.0.0.1:${port}/`);
+      assertNotIncludes(stderr, String(port2));
     });
 
     it("should not serve a compiler with a dev server in plugins by another dev server", async () => {
@@ -155,8 +159,8 @@ describe("dev server in plugins", () => {
         },
       );
 
-      expect(requestError).toBeUndefined();
-      expect(responses).toEqual({
+      assert.strictEqual(requestError, undefined);
+      assert.deepStrictEqual(responses, {
         [`http://127.0.0.1:${port}/a.js`]: 200,
         [`http://127.0.0.1:${port}/b.js`]: 404,
         [`http://127.0.0.1:${port2}/a.js`]: 404,
@@ -178,8 +182,8 @@ describe("dev server in plugins", () => {
           { killString: /a^/ },
         );
 
-        expect(exitCode).toBe(2);
-        expect(stderr).toContain("EADDRINUSE");
+        assert.strictEqual(exitCode, 2);
+        assertIncludes(stderr, "EADDRINUSE");
       } finally {
         await new Promise((resolve) => {
           server.close(resolve);

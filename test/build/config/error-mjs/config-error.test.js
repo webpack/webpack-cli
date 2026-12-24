@@ -1,6 +1,9 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../../utils/assert");
 const { run } = require("../../../utils/test-utils");
 
 describe("config error", () => {
@@ -10,10 +13,10 @@ describe("config error", () => {
       resolve(__dirname, "webpack.config.mjs"),
     ]);
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain("Invalid configuration object");
-    expect(stderr).toContain('"development" | "production" | "none"');
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "Invalid configuration object");
+    assertIncludes(stderr, '"development" | "production" | "none"');
+    assert.strictEqual(stdout, "");
   });
 
   it("should throw syntax error and exit with non-zero exit code", async () => {
@@ -22,9 +25,9 @@ describe("config error", () => {
       resolve(__dirname, "syntax-error.mjs"),
     ]);
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain("Unexpected token");
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "Unexpected token");
+    assert.strictEqual(stdout, "");
   });
 
   it("should throw syntax error and exit with non-zero exit code (force ESM loading)", async () => {
@@ -36,8 +39,8 @@ describe("config error", () => {
       },
     );
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain("Unexpected token");
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "Unexpected token");
+    assert.strictEqual(stdout, "");
   });
 });

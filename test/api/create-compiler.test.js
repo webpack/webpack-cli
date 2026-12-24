@@ -1,6 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const path = require("node:path");
+const { afterEach, before, beforeEach, describe, it, mock } = require("node:test");
 const webpack = require("webpack");
 
 let CLI;
@@ -10,7 +12,7 @@ const configPath = (name) => path.resolve(__dirname, "create-compiler", name);
 class ExitError extends Error {}
 
 describe("createCompiler", () => {
-  beforeAll(async () => {
+  before(async () => {
     ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
   });
 
@@ -19,19 +21,19 @@ describe("createCompiler", () => {
   beforeEach(() => {
     cli = new CLI();
 
-    jest.spyOn(cli.logger, "error").mockImplementation(() => {});
-    jest.spyOn(process, "exit").mockImplementation((code) => {
+    mock.method(cli.logger, "error", () => {});
+    mock.method(process, "exit", (code) => {
       throw new ExitError(`process.exit(${code})`);
     });
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    mock.restoreAll();
   });
 
   it("should apply multi compiler plugins and prepare the compiler before running", async () => {
-    const objectPlugin = { apply: jest.fn() };
-    const functionPlugin = jest.fn();
+    const objectPlugin = { apply: mock.fn() };
+    const functionPlugin = mock.fn();
     let isPreparedBeforeRun;
 
     const stats = await new Promise((resolve, reject) => {
@@ -47,35 +49,37 @@ describe("createCompiler", () => {
         .catch(reject);
     });
 
-    expect(isPreparedBeforeRun).toBe(true);
-    expect(objectPlugin.apply).toHaveBeenCalledTimes(1);
-    expect(objectPlugin.apply.mock.calls[0][0]).toBeInstanceOf(webpack.MultiCompiler);
-    expect(functionPlugin).toHaveBeenCalledTimes(1);
-    expect(functionPlugin.mock.contexts[0]).toBeInstanceOf(webpack.MultiCompiler);
-    expect(functionPlugin.mock.calls[0][0]).toBeInstanceOf(webpack.MultiCompiler);
-    expect(stats.hasErrors()).toBe(false);
-    expect(stats.stats.map((item) => item.compilation.name)).toEqual(["one", "two"]);
+    assert.strictEqual(isPreparedBeforeRun, true);
+    assert.strictEqual(objectPlugin.apply.mock.callCount(), 1);
+    assert.ok(objectPlugin.apply.mock.calls[0].arguments[0] instanceof webpack.MultiCompiler);
+    assert.strictEqual(functionPlugin.mock.callCount(), 1);
+    assert.ok(functionPlugin.mock.calls[0].this instanceof webpack.MultiCompiler);
+    assert.ok(functionPlugin.mock.calls[0].arguments[0] instanceof webpack.MultiCompiler);
+    assert.strictEqual(stats.hasErrors(), false);
+    assert.deepStrictEqual(
+      stats.stats.map((item) => item.compilation.name),
+      ["one", "two"],
+    );
   });
 
   it("should report an error thrown while creating the compiler", async () => {
-    await expect(
+    await assert.rejects(
       cli.createCompiler({
         webpack,
         config: [configPath("throwing-plugin.webpack.config.js")],
         argv: { env: {} },
       }),
-    ).rejects.toThrow(ExitError);
-
-    expect(process.exit).toHaveBeenCalledWith(2);
-    expect(cli.logger.error).toHaveBeenCalledWith(
-      expect.objectContaining({ message: "Plugin failure" }),
+      ExitError,
     );
+
+    assert.deepStrictEqual(process.exit.mock.calls[0].arguments, [2]);
+    assert.strictEqual(cli.logger.error.mock.calls[0].arguments[0].message, "Plugin failure");
   });
 
   it("should report an error thrown while preparing the compiler", async () => {
     const error = new Error("Prepare failure");
 
-    await expect(
+    await assert.rejects(
       cli.createCompiler(
         { webpack, config: [configPath("webpack.config.js")], argv: { env: {} } },
         () => {},
@@ -84,9 +88,10 @@ describe("createCompiler", () => {
           throw error;
         },
       ),
-    ).rejects.toThrow(ExitError);
+      ExitError,
+    );
 
-    expect(process.exit).toHaveBeenCalledWith(2);
-    expect(cli.logger.error).toHaveBeenCalledWith(error);
+    assert.deepStrictEqual(process.exit.mock.calls[0].arguments, [2]);
+    assert.deepStrictEqual(cli.logger.error.mock.calls[0].arguments, [error]);
   });
 });

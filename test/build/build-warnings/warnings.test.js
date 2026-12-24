@@ -1,65 +1,68 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { existsSync } = require("node:fs");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 const { cleanStderr, readFile, run } = require("../../utils/test-utils");
 
 describe("warnings", () => {
   it("should output by default", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toMatch(/WARNING/);
-    expect(stdout).toMatch(/Error: Can't resolve/);
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.match(stdout, /WARNING/);
+    assert.match(stdout, /Error: Can't resolve/);
   });
 
   it("should exit with non-zero code on --fail-on-warnings flag", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--fail-on-warnings"]);
 
-    expect(exitCode).toBe(1);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toMatch(/WARNING/);
-    expect(stdout).toMatch(/Error: Can't resolve/);
+    assert.strictEqual(exitCode, 1);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.match(stdout, /WARNING/);
+    assert.match(stdout, /Error: Can't resolve/);
   });
 
   it('should output JSON with the "json" flag', async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--json"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
 
-    expect(() => JSON.parse(stdout)).not.toThrow();
+    assert.doesNotThrow(() => JSON.parse(stdout));
 
     const json = JSON.parse(stdout);
 
-    expect(json.hash).toBeDefined();
-    expect(json.warnings).toHaveLength(2);
-    expect(json.warnings[0].message).toMatch(/Can't resolve/);
+    assert.notStrictEqual(json.hash, undefined);
+    assert.strictEqual(json.warnings.length, 2);
+    assert.match(json.warnings[0].message, /Can't resolve/);
   });
 
   it("should store json to a file", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--json", "stats.json"]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr).toContain("stats are successfully stored as json to stats.json");
-    expect(stdout).toBeFalsy();
-    expect(existsSync(resolve(__dirname, "./stats.json"))).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assertIncludes(stderr, "stats are successfully stored as json to stats.json");
+    assert.strictEqual(stdout, "");
+    assert.ok(existsSync(resolve(__dirname, "./stats.json")));
 
     let data;
 
     try {
       data = await readFile(resolve(__dirname, "stats.json"), "utf8");
     } catch (error) {
-      expect(error).toBeNull();
+      assert.strictEqual(error, null);
     }
 
-    expect(() => JSON.parse(data)).not.toThrow();
+    assert.doesNotThrow(() => JSON.parse(data));
 
     const json = JSON.parse(data);
 
-    expect(json.hash).toBeDefined();
-    expect(json.warnings).toHaveLength(2);
-    expect(json.warnings[0].message).toMatch(/Can't resolve/);
+    assert.notStrictEqual(json.hash, undefined);
+    assert.strictEqual(json.warnings.length, 2);
+    assert.match(json.warnings[0].message, /Can't resolve/);
   });
 });

@@ -1,6 +1,9 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 const { cleanStderr, run } = require("../../utils/test-utils");
 
 describe("custom-webpack", () => {
@@ -9,9 +12,9 @@ describe("custom-webpack", () => {
       env: { WEBPACK_PACKAGE: "webpack" },
     });
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("main.js");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "main.js");
   });
 
   it("should use custom-webpack.js", async () => {
@@ -19,8 +22,8 @@ describe("custom-webpack", () => {
       env: { WEBPACK_PACKAGE: resolve(__dirname, "./custom-webpack.js") },
     });
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("main.js");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "main.js");
   });
 });

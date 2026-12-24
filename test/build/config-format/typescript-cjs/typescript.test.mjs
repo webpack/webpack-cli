@@ -1,5 +1,7 @@
+import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { describe, it } from "node:test";
 import { cleanStderr, run } from "../../../utils/test-utils.js";
 
 const __dirname = import.meta.dirname;
@@ -8,10 +10,10 @@ describe("typescript commonjs configuration", () => {
   it("should support typescript commonjs configuration (Node.js build-in support)", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.ts"]);
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should support typescript commonjs configuration (using `--require=ts-node/register`)", async () => {
@@ -23,10 +25,10 @@ describe("typescript commonjs configuration", () => {
       ],
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should support typescript commonjs configuration (using `--require=ts-node/register` and disable `interpret`)", async () => {
@@ -42,10 +44,10 @@ describe("typescript commonjs configuration", () => {
       },
     );
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should support typescript commonjs configuration (using `--import=ts-node/register` and disable `interpret`)", async () => {
@@ -61,10 +63,10 @@ describe("typescript commonjs configuration", () => {
       },
     );
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should support typescript commonjs configuration (using `interpret`)", async () => {
@@ -76,10 +78,10 @@ describe("typescript commonjs configuration", () => {
       ],
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should support typescript commonjs configuration (using `ts-node` found by `interpret`)", async () => {
@@ -87,8 +89,8 @@ describe("typescript commonjs configuration", () => {
       nodeOptions: ["--no-experimental-strip-types"],
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
   });
 });

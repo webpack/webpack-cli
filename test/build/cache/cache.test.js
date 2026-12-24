@@ -1,8 +1,11 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { describe, it } = require("node:test");
 const url = require("node:url");
+const { assertIncludes } = require("../../utils/assert");
 const { isWindows, processKill, run, runWatch } = require("../../utils/test-utils");
 
 describe("cache", () => {
@@ -14,20 +17,20 @@ describe("cache", () => {
 
     let { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/No pack exists at/g)).toHaveLength(1);
-    expect(stderr.match(/Stored pack/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/No pack exists at/g).length, 1);
+    assert.strictEqual(stderr.match(/Stored pack/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
 
     ({ exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.js"]));
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/restore cache container:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content metadata:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content \d+ \(.+\):/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/restore cache container:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content metadata:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content \d+ \(.+\):/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
   });
 
   it("should work in multi compiler mode", async () => {
@@ -48,20 +51,20 @@ describe("cache", () => {
 
     let { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./multi.config.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/No pack exists at/g)).toHaveLength(2);
-    expect(stderr.match(/Stored pack/g)).toHaveLength(2);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/No pack exists at/g).length, 2);
+    assert.strictEqual(stderr.match(/Stored pack/g).length, 2);
+    assert.ok(stderr);
+    assert.ok(stdout);
 
     ({ exitCode, stderr, stdout } = await run(__dirname, ["-c", "./multi.config.js"]));
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/restore cache container:/g)).toHaveLength(2);
-    expect(stderr.match(/restore cache content metadata:/g)).toHaveLength(2);
-    expect(stderr.match(/restore cache content \d+ \(.+\):/g)).toHaveLength(2);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/restore cache container:/g).length, 2);
+    assert.strictEqual(stderr.match(/restore cache content metadata:/g).length, 2);
+    assert.strictEqual(stderr.match(/restore cache content \d+ \(.+\):/g).length, 2);
+    assert.ok(stderr);
+    assert.ok(stdout);
   });
 
   it("should work in multi compiler mode with the `--config-name` argument", async () => {
@@ -82,11 +85,11 @@ describe("cache", () => {
       "cache-test-third",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/No pack exists at/g)).toHaveLength(1);
-    expect(stderr.match(/Stored pack/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/No pack exists at/g).length, 1);
+    assert.strictEqual(stderr.match(/Stored pack/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
 
     ({ exitCode, stderr, stdout } = await run(__dirname, [
       "-c",
@@ -97,12 +100,12 @@ describe("cache", () => {
       "cache-test-third",
     ]));
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/restore cache container:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content metadata:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content \d+ \(.+\):/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/restore cache container:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content metadata:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content \d+ \(.+\):/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
   });
 
   it("should work with the `--merge` argument", async () => {
@@ -121,11 +124,11 @@ describe("cache", () => {
       "cache-test-fourth",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/No pack exists at/g)).toHaveLength(1);
-    expect(stderr.match(/Stored pack/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/No pack exists at/g).length, 1);
+    assert.strictEqual(stderr.match(/Stored pack/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
 
     ({ exitCode, stderr, stdout } = await run(__dirname, [
       "-c",
@@ -137,12 +140,12 @@ describe("cache", () => {
       "cache-test-fourth",
     ]));
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/restore cache container:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content metadata:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content \d+ \(.+\):/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/restore cache container:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content metadata:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content \d+ \(.+\):/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
   });
 
   it("should work with the `--config-name` and `--merge` argument", async () => {
@@ -165,11 +168,11 @@ describe("cache", () => {
       "cache-test-fifth",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/No pack exists at/g)).toHaveLength(1);
-    expect(stderr.match(/Stored pack/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/No pack exists at/g).length, 1);
+    assert.strictEqual(stderr.match(/Stored pack/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
 
     ({ exitCode, stderr, stdout } = await run(__dirname, [
       "-c",
@@ -185,12 +188,12 @@ describe("cache", () => {
       "cache-test-fifth",
     ]));
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/restore cache container:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content metadata:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content \d+ \(.+\):/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/restore cache container:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content metadata:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content \d+ \(.+\):/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
   });
 
   it("should work with autoloading configuration", async () => {
@@ -204,20 +207,20 @@ describe("cache", () => {
 
     let { exitCode, stderr, stdout } = await run(__dirname, ["--name", "cache-test-autoloading"]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/No pack exists at/g)).toHaveLength(1);
-    expect(stderr.match(/Stored pack/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/No pack exists at/g).length, 1);
+    assert.strictEqual(stderr.match(/Stored pack/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
 
     ({ exitCode, stderr, stdout } = await run(__dirname, ["--name", "cache-test-autoloading"]));
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/restore cache container:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content metadata:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content \d+ \(.+\):/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/restore cache container:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content metadata:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content \d+ \(.+\):/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
   });
 
   it("should work with relative path to configuration without build dependencies", async () => {
@@ -234,23 +237,23 @@ describe("cache", () => {
       "./no-build-dependencies.config.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/No pack exists at/g)).toHaveLength(1);
-    expect(stderr.match(/Stored pack/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/No pack exists at/g).length, 1);
+    assert.strictEqual(stderr.match(/Stored pack/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
 
     ({ exitCode, stderr, stdout } = await run(__dirname, [
       "-c",
       "./no-build-dependencies.config.js",
     ]));
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/restore cache container:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content metadata:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content \d+ \(.+\):/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/restore cache container:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content metadata:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content \d+ \(.+\):/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
   });
 
   it("should work with file path to configuration without build dependencies", async () => {
@@ -267,23 +270,23 @@ describe("cache", () => {
       path.resolve(__dirname, "./no-build-dependencies-file.config.js"),
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/No pack exists at/g)).toHaveLength(1);
-    expect(stderr.match(/Stored pack/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/No pack exists at/g).length, 1);
+    assert.strictEqual(stderr.match(/Stored pack/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
 
     ({ exitCode, stderr, stdout } = await run(__dirname, [
       "-c",
       path.resolve(__dirname, "./no-build-dependencies-file.config.js"),
     ]));
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/restore cache container:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content metadata:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content \d+ \(.+\):/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/restore cache container:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content metadata:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content \d+ \(.+\):/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
   });
 
   it("should work with absolute path to configuration without build dependencies", async () => {
@@ -302,11 +305,11 @@ describe("cache", () => {
         .toString(),
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/No pack exists at/g)).toHaveLength(1);
-    expect(stderr.match(/Stored pack/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/No pack exists at/g).length, 1);
+    assert.strictEqual(stderr.match(/Stored pack/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
 
     ({ exitCode, stderr, stdout } = await run(__dirname, [
       "-c",
@@ -315,12 +318,12 @@ describe("cache", () => {
         .toString(),
     ]));
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/restore cache container:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content metadata:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content \d+ \(.+\):/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/restore cache container:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content metadata:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content \d+ \(.+\):/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
   });
 
   it("should work with multiple configuration and merge", async () => {
@@ -337,11 +340,11 @@ describe("cache", () => {
       "--merge",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/No pack exists at/g)).toHaveLength(1);
-    expect(stderr.match(/Stored pack/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/No pack exists at/g).length, 1);
+    assert.strictEqual(stderr.match(/Stored pack/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
 
     ({ exitCode, stderr, stdout } = await run(__dirname, [
       "-c",
@@ -351,12 +354,12 @@ describe("cache", () => {
       "--merge",
     ]));
 
-    expect(exitCode).toBe(0);
-    expect(stderr.match(/restore cache container:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content metadata:/g)).toHaveLength(1);
-    expect(stderr.match(/restore cache content \d+ \(.+\):/g)).toHaveLength(1);
-    expect(stderr).toBeTruthy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr.match(/restore cache container:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content metadata:/g).length, 1);
+    assert.strictEqual(stderr.match(/restore cache content \d+ \(.+\):/g).length, 1);
+    assert.ok(stderr);
+    assert.ok(stdout);
   });
 
   if (!isWindows) {
@@ -388,7 +391,8 @@ describe("cache", () => {
         },
       });
 
-      expect(stdout).toContain(
+      assertIncludes(
+        stdout,
         "Gracefully shutting down. To force exit, press ^C again. Please wait...",
       );
     });

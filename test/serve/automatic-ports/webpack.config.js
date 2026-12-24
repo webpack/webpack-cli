@@ -2,7 +2,7 @@ module.exports = (env) =>
   [0, 1].map((index) => ({
     name: `server-${index}`,
     mode: "development",
-    entry: "../rebuild/src/index.js",
+    entry: "./src/index.js",
     output: { filename: `server-${index}.js` },
     devServer: {
       host: "127.0.0.1",

@@ -1,11 +1,11 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
 const { existsSync, readFileSync } = require("node:fs");
 const { join, resolve } = require("node:path");
-
-// eslint-disable-next-line jest/no-confusing-set-timeout
-jest.setTimeout(480000);
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 
 const {
   createPathDependentUtils,
@@ -42,7 +42,7 @@ describe("loader command", () => {
     const { defaultLoaderPath, defaultTemplateFiles } = dataForTests(assetsPath);
     let { stdout } = await runPromptWithAnswers(assetsPath, ["loader", "."], [ENTER, ENTER]);
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Skip test in case installation fails
     if (!existsSync(resolve(defaultLoaderPath, "./package-lock.json"))) {
@@ -50,11 +50,11 @@ describe("loader command", () => {
     }
 
     // Check if the output directory exists with the appropriate loader name
-    expect(existsSync(defaultLoaderPath)).toBeTruthy();
+    assert.ok(existsSync(defaultLoaderPath));
 
     // All test files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(resolve(defaultLoaderPath, file))).toBeTruthy();
+      assert.ok(existsSync(resolve(defaultLoaderPath, file)));
     }
 
     // Check if the generated loader works successfully
@@ -62,18 +62,23 @@ describe("loader command", () => {
 
     ({ stdout } = await run(path, []));
 
-    expect(stdout).toContain("my-loader");
+    assertIncludes(stdout, "my-loader");
 
     // The scaffolded tests have to pass too
     const { scripts } = JSON.parse(readFileSync(join(defaultLoaderPath, "package.json"), "utf8"));
     const { status, stdout: testOutput } = spawnSync(
       process.execPath,
       scripts.test.split(" ").slice(1),
-      { cwd: defaultLoaderPath, encoding: "utf8" },
+      {
+        cwd: defaultLoaderPath,
+        encoding: "utf8",
+        // These tests run on their own, not as a part of this file
+        env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+      },
     );
 
-    expect(testOutput).toMatch(/fail 0/);
-    expect(status).toBe(0);
+    assert.match(testOutput, /fail 0/);
+    assert.strictEqual(status, 0);
   });
 
   it("should scaffold loader template with a given name", async () => {
@@ -85,7 +90,7 @@ describe("loader command", () => {
       [`${loaderName}${ENTER}`, ENTER],
     );
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Skip test in case installation fails
     if (!existsSync(resolve(loaderPath, "./package-lock.json"))) {
@@ -93,11 +98,11 @@ describe("loader command", () => {
     }
 
     // Check if the output directory exists with the appropriate loader name
-    expect(existsSync(loaderPath)).toBeTruthy();
+    assert.ok(existsSync(loaderPath));
 
     // All test files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(resolve(loaderPath, file))).toBeTruthy();
+      assert.ok(existsSync(resolve(loaderPath, file)));
     }
 
     // Check if the generated loader works successfully
@@ -105,7 +110,7 @@ describe("loader command", () => {
 
     ({ stdout } = await run(path, []));
 
-    expect(stdout).toContain("test-loader");
+    assertIncludes(stdout, "test-loader");
   });
 
   it("should scaffold loader template in the specified path", async () => {
@@ -117,7 +122,7 @@ describe("loader command", () => {
       [`${loaderName}${ENTER}`, ENTER],
     );
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Skip test in case installation fails
     if (!existsSync(resolve(customLoaderPath, "./package-lock.json"))) {
@@ -125,11 +130,11 @@ describe("loader command", () => {
     }
 
     // Check if the output directory exists with the appropriate loader name
-    expect(existsSync(customLoaderPath)).toBeTruthy();
+    assert.ok(existsSync(customLoaderPath));
 
     // All test files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(resolve(customLoaderPath, file))).toBeTruthy();
+      assert.ok(existsSync(resolve(customLoaderPath, file)));
     }
 
     // Check if the generated loader works successfully
@@ -137,7 +142,7 @@ describe("loader command", () => {
 
     ({ stdout } = await run(path, []));
 
-    expect(stdout).toContain("test-loader");
+    assertIncludes(stdout, "test-loader");
   });
 
   it("should scaffold loader template in the current directory", async () => {
@@ -150,7 +155,7 @@ describe("loader command", () => {
       [`${loaderName}${ENTER}`, ENTER],
     );
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Skip test in case installation fails
     if (!existsSync(resolve(customLoaderPath, "./package-lock.json"))) {
@@ -158,11 +163,11 @@ describe("loader command", () => {
     }
 
     // Check if the output directory exists with the appropriate loader name
-    expect(existsSync(customLoaderPath)).toBeTruthy();
+    assert.ok(existsSync(customLoaderPath));
 
     // All test files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(resolve(customLoaderPath, file))).toBeTruthy();
+      assert.ok(existsSync(resolve(customLoaderPath, file)));
     }
 
     // Check if the generated loader works successfully
@@ -170,7 +175,7 @@ describe("loader command", () => {
 
     ({ stdout } = await run(path, []));
 
-    expect(stdout).toContain("test-loader");
+    assertIncludes(stdout, "test-loader");
   });
 
   it("should prompt on supplying an invalid template", async () => {
@@ -182,8 +187,8 @@ describe("loader command", () => {
       [ENTER, ENTER, ENTER],
     );
 
-    expect(stderr).toContain("unknown is not a valid template");
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(stderr, "unknown is not a valid template");
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Skip test in case installation fails
     if (!existsSync(resolve(defaultLoaderPath, "./package-lock.json"))) {
@@ -191,11 +196,11 @@ describe("loader command", () => {
     }
 
     // Check if the output directory exists with the appropriate loader name
-    expect(existsSync(defaultLoaderPath)).toBeTruthy();
+    assert.ok(existsSync(defaultLoaderPath));
 
     // All test files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(resolve(defaultLoaderPath, file))).toBeTruthy();
+      assert.ok(existsSync(resolve(defaultLoaderPath, file)));
     }
 
     // Check if the generated loader works successfully
@@ -203,7 +208,7 @@ describe("loader command", () => {
 
     ({ stdout } = await run(path, []));
 
-    expect(stdout).toContain("my-loader");
+    assertIncludes(stdout, "my-loader");
   });
 
   it("recognizes '-t' as an alias for '--template'", async () => {
@@ -215,7 +220,7 @@ describe("loader command", () => {
       [ENTER, ENTER],
     );
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Skip test in case installation fails
     if (!existsSync(resolve(defaultLoaderPath, "./package-lock.json"))) {
@@ -223,11 +228,11 @@ describe("loader command", () => {
     }
 
     // Check if the output directory exists with the appropriate loader name
-    expect(existsSync(defaultLoaderPath)).toBeTruthy();
+    assert.ok(existsSync(defaultLoaderPath));
 
     // All test files are scaffolded
     for (const file of defaultTemplateFiles) {
-      expect(existsSync(resolve(defaultLoaderPath, file))).toBeTruthy();
+      assert.ok(existsSync(resolve(defaultLoaderPath, file)));
     }
 
     // Check if the generated loader works successfully
@@ -235,7 +240,7 @@ describe("loader command", () => {
 
     ({ stdout } = await run(path, []));
 
-    expect(stdout).toContain("my-loader");
+    assertIncludes(stdout, "my-loader");
   });
 
   it("uses yarn as the package manager when opted", async () => {
@@ -247,7 +252,7 @@ describe("loader command", () => {
       [ENTER, `${DOWN}${ENTER}`],
     );
 
-    expect(normalizeStdout(stdout)).toContain(firstPrompt);
+    assertIncludes(normalizeStdout(stdout), firstPrompt);
 
     // Skip test in case installation fails
     if (!existsSync(resolve(defaultLoaderPath, "./yarn.lock"))) {
@@ -255,7 +260,7 @@ describe("loader command", () => {
     }
 
     // Check if the output directory exists with the appropriate loader name
-    expect(existsSync(defaultLoaderPath)).toBeTruthy();
+    assert.ok(existsSync(defaultLoaderPath));
 
     // All test files are scaffolded
     const files = [
@@ -264,7 +269,7 @@ describe("loader command", () => {
     ];
 
     for (const file of files) {
-      expect(existsSync(resolve(defaultLoaderPath, file))).toBeTruthy();
+      assert.ok(existsSync(resolve(defaultLoaderPath, file)));
     }
 
     // Check if the generated loader works successfully
@@ -272,6 +277,6 @@ describe("loader command", () => {
 
     ({ stdout } = await run(path, []));
 
-    expect(stdout).toContain("my-loader");
+    assertIncludes(stdout, "my-loader");
   });
 });

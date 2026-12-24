@@ -1,19 +1,22 @@
+const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../../../utils/assert");
 const { cleanStderr, run } = require("../../../../utils/test-utils");
 
 describe("default config with mjs extension", () => {
   it("should build and not throw error with mjs config by default", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, []);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
     // default entry should be used
-    expect(stdout).toContain("./src/index.js");
+    assertIncludes(stdout, "./src/index.js");
     // should pick up the output path from config
-    expect(stdout).toContain("test-output");
-    expect(stdout).toContain("compiled successfully");
+    assertIncludes(stdout, "test-output");
+    assertIncludes(stdout, "compiled successfully");
     // check that the output file exists
-    expect(fs.existsSync(path.join(__dirname, "/dist/test-output.js"))).toBeTruthy();
+    assert.ok(fs.existsSync(path.join(__dirname, "/dist/test-output.js")));
   });
 });

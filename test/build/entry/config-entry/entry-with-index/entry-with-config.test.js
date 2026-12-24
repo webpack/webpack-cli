@@ -1,20 +1,23 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes, assertNotIncludes } = require("../../../../utils/assert");
 const { cleanStderr, run } = require("../../../../utils/test-utils");
 
 describe("default entry and config entry all exist", () => {
   it("should use config entry if config entry existed", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, []);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
     // Should contain the relevant entry
-    expect(stdout).toContain("./src/app.js");
-    expect(stdout).toContain("./src/print.js");
+    assertIncludes(stdout, "./src/app.js");
+    assertIncludes(stdout, "./src/print.js");
 
     // Should contain the relevant bundle
-    expect(stdout).toContain("app.bundle.js");
-    expect(stdout).toContain("print.bundle.js");
-    expect(stdout).not.toContain("index.js");
+    assertIncludes(stdout, "app.bundle.js");
+    assertIncludes(stdout, "print.bundle.js");
+    assertNotIncludes(stdout, "index.js");
   });
 });

@@ -1,7 +1,10 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { writeFileSync } = require("node:fs");
 const path = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const { processKill, runWatch } = require("../../utils/test-utils");
 
 const wordsInStatsv5 = ["asset", "index.js", "compiled successfully"];
@@ -15,11 +18,11 @@ describe("watch variable", () => {
         proc.stdout.on("data", (chunk) => {
           const data = chunk.toString();
 
-          expect(data).not.toContain("FAIL");
+          assertNotIncludes(data, "FAIL");
 
           if (data.includes("index.js")) {
             for (const word of wordsInStatsv5) {
-              expect(data).toContain(word);
+              assertIncludes(data, word);
             }
 
             if (!modified) {
@@ -39,7 +42,7 @@ describe("watch variable", () => {
       },
     });
 
-    expect(modified).toBe(true);
+    assert.strictEqual(modified, true);
   });
 
   it("should pass `WEBPACK_WATCH` env variable and recompile upon file change using the `--watch` option", async () => {
@@ -50,11 +53,11 @@ describe("watch variable", () => {
         proc.stdout.on("data", (chunk) => {
           const data = chunk.toString();
 
-          expect(data).not.toContain("FAIL");
+          assertNotIncludes(data, "FAIL");
 
           if (data.includes("index.js")) {
             for (const word of wordsInStatsv5) {
-              expect(data).toContain(word);
+              assertIncludes(data, word);
             }
 
             if (!modified) {
@@ -74,6 +77,6 @@ describe("watch variable", () => {
       },
     });
 
-    expect(modified).toBe(true);
+    assert.strictEqual(modified, true);
   });
 });

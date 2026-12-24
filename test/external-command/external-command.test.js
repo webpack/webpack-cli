@@ -1,3 +1,6 @@
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../utils/assert");
 const { cleanStderr, run } = require("../utils/test-utils");
 
 describe("external command", () => {
@@ -6,9 +9,9 @@ describe("external command", () => {
       nodeOptions: ["--import=./register-loader.mjs"],
     });
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("custom unknown");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "custom unknown");
   });
 
   it("should work with options", async () => {
@@ -16,9 +19,9 @@ describe("external command", () => {
       nodeOptions: ["--import=./register-loader.mjs"],
     });
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("custom json");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "custom json");
   });
 
   it("should work with help", async () => {
@@ -26,10 +29,10 @@ describe("external command", () => {
       nodeOptions: ["--import=./register-loader.mjs"],
     });
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("Usage: webpack custom-command|cc [options]");
-    expect(stdout).toContain("-o, --output <value>  To get the output in a specified format");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "Usage: webpack custom-command|cc [options]");
+    assertIncludes(stdout, "-o, --output <value>  To get the output in a specified format");
   });
 
   it("should work with help for option", async () => {
@@ -41,10 +44,10 @@ describe("external command", () => {
       },
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("Usage: webpack custom-command --output <value>");
-    expect(stdout).toContain("Description: To get the output in a specified format");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "Usage: webpack custom-command --output <value>");
+    assertIncludes(stdout, "Description: To get the output in a specified format");
   });
 
   it("should handle errors in external commands", async () => {
@@ -52,10 +55,10 @@ describe("external command", () => {
       nodeOptions: ["--import=./register-loader.mjs"],
     });
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain("Unable to load 'errored-custom-command' command");
-    expect(stderr).toContain("Error: error in apply");
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "Unable to load 'errored-custom-command' command");
+    assertIncludes(stderr, "Error: error in apply");
+    assert.strictEqual(stdout, "");
   });
 
   it("should handle errors in external commands when loading", async () => {
@@ -63,9 +66,9 @@ describe("external command", () => {
       nodeOptions: ["--import=./register-loader.mjs"],
     });
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain("Unable to load 'errored-loading-custom-command' command");
-    expect(stderr).toContain("Error: error in loading");
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "Unable to load 'errored-loading-custom-command' command");
+    assertIncludes(stderr, "Error: error in loading");
+    assert.strictEqual(stdout, "");
   });
 });

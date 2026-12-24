@@ -1,57 +1,60 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 const { normalizeStderr, normalizeStdout, run } = require("../../utils/test-utils");
 
 describe("'configtest' command with the configuration path option", () => {
-  it("should validate webpack config successfully", async () => {
+  it("should validate webpack config successfully", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["configtest", "./basic.config.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+    assert.strictEqual(exitCode, 0);
+    t.assert.snapshot(normalizeStderr(stderr));
+    t.assert.snapshot(normalizeStdout(stdout));
   });
 
   it("should validate a configuration file exporting an array", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["configtest", "./multi.config.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr).toBeFalsy();
-    expect(stdout).toContain("Validating: ./multi.config.js");
-    expect(stdout).toContain("No validation errors found.");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(stderr, "");
+    assertIncludes(stdout, "Validating: ./multi.config.js");
+    assertIncludes(stdout, "No validation errors found.");
   });
 
-  it("should throw validation error", async () => {
+  it("should throw validation error", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["configtest", "./error.config.js"]);
 
-    expect(exitCode).toBe(2);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+    assert.strictEqual(exitCode, 2);
+    t.assert.snapshot(normalizeStderr(stderr));
+    t.assert.snapshot(normalizeStdout(stdout));
   });
 
-  it("should throw syntax error", async () => {
+  it("should throw syntax error", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, [
       "configtest",
       "./syntax-error.config.js",
     ]);
 
-    expect(exitCode).toBe(2);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+    assert.strictEqual(exitCode, 2);
+    t.assert.snapshot(normalizeStderr(stderr));
+    t.assert.snapshot(normalizeStdout(stdout));
   });
 
-  it("should validate the config with alias 't'", async () => {
+  it("should validate the config with alias 't'", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["t", "./error.config.js"]);
 
-    expect(exitCode).toBe(2);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+    assert.strictEqual(exitCode, 2);
+    t.assert.snapshot(normalizeStderr(stderr));
+    t.assert.snapshot(normalizeStdout(stdout));
   });
 
-  it("should throw error if configuration does not exist", async () => {
+  it("should throw error if configuration does not exist", async (t) => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["configtest", "./a.js"]);
 
-    expect(exitCode).toBe(2);
-    expect(normalizeStderr(stderr).split("\n", 1)[0]).toMatchSnapshot("stderr");
-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+    assert.strictEqual(exitCode, 2);
+    t.assert.snapshot(normalizeStderr(stderr).split("\n", 1)[0]);
+    t.assert.snapshot(normalizeStdout(stdout));
   });
 });

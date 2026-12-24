@@ -1,5 +1,8 @@
+import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { describe, it } from "node:test";
+import { assertIncludes } from "../../../utils/assert.js";
 import { cleanStderr, run } from "../../../utils/test-utils.js";
 
 const __dirname = import.meta.dirname;
@@ -10,12 +13,13 @@ describe("auto loading different formats of configuration", () => {
       nodeOptions: [],
     });
 
-    expect(stderr).toContain(
+    assertIncludes(
+      stderr,
       "Reparsing as ES module because module syntax was detected. This incurs a performance overhead.",
     );
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should support configuration (Node.js build-in support) with `mjs` extension", async () => {
@@ -23,10 +27,10 @@ describe("auto loading different formats of configuration", () => {
       nodeOptions: [],
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should support configuration (Node.js build-in support) with `cjs` extension", async () => {
@@ -34,9 +38,9 @@ describe("auto loading different formats of configuration", () => {
       nodeOptions: [],
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 });

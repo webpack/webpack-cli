@@ -1,6 +1,9 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const { cleanStderr, run } = require("../../utils/test-utils");
 
 describe("colors", () => {
@@ -9,9 +12,9 @@ describe("colors", () => {
       env: { FORCE_COLOR: true },
     });
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
   });
 
   it('should work with the "stats" option from flags', async () => {
@@ -19,9 +22,9 @@ describe("colors", () => {
       env: { FORCE_COLOR: true },
     });
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
   });
 
   it('should work with the "stats" option from flags and from configuration', async () => {
@@ -31,9 +34,9 @@ describe("colors", () => {
       { env: { FORCE_COLOR: true } },
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
   });
 
   it('should work with the "stats" option from flags and from configuration #2', async () => {
@@ -45,26 +48,26 @@ describe("colors", () => {
       },
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
   });
 
   it('should work with the "stats" option and --color flags', async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--stats=verbose", "--color"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
   });
 
   it("should disable colored output with --no-color", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--stats=verbose", "--no-color"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).not.toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
-    expect(stdout).toContain("successfully");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertNotIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assertIncludes(stdout, "successfully");
   });
 
   it('should work with the "stats" option from the configuration', async () => {
@@ -76,9 +79,9 @@ describe("colors", () => {
       },
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
   });
 
   it('should work with the "stats" option from the configuration #1', async () => {
@@ -90,9 +93,9 @@ describe("colors", () => {
       },
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
   });
 
   it('should work with the "stats" option from the configuration #2', async () => {
@@ -104,9 +107,9 @@ describe("colors", () => {
       },
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
   });
 
   it('should work with the "stats" option from the configuration #3', async () => {
@@ -114,9 +117,9 @@ describe("colors", () => {
       "--config=colors-true.webpack.config.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
   });
 
   it('should work with the "stats" option from the configuration #4', async () => {
@@ -124,10 +127,10 @@ describe("colors", () => {
       "--config=colors-false.webpack.config.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).not.toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
-    expect(stdout).toContain("successfully");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertNotIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assertIncludes(stdout, "successfully");
   });
 
   it('should work with the "stats" option from the configuration #5', async () => {
@@ -139,9 +142,9 @@ describe("colors", () => {
       },
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[31msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[31msuccessfully\u001B[39m\u001B[22m");
   });
 
   it('should work with the "stats" option from the configuration in multi compiler mode', async () => {
@@ -153,12 +156,12 @@ describe("colors", () => {
       },
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
     // red from first config
-    expect(stdout).toContain("\u001B[31msuccessfully");
+    assertIncludes(stdout, "\u001B[31msuccessfully");
     // blue from second config
-    expect(stdout).toContain("\u001B[34msuccessfully");
+    assertIncludes(stdout, "\u001B[34msuccessfully");
   });
 
   it("should prioritize --color over colors in config", async () => {
@@ -167,9 +170,9 @@ describe("colors", () => {
       "--color",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
   });
 
   it("should prioritize --no-color over colors in config", async () => {
@@ -178,10 +181,10 @@ describe("colors", () => {
       "--no-color",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).not.toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
-    expect(stdout).toContain("successfully");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertNotIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assertIncludes(stdout, "successfully");
   });
 
   it("should work in multi compiler mode", async () => {
@@ -190,10 +193,10 @@ describe("colors", () => {
       "--color",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("\u001B[1mfirst-config");
-    expect(stdout).toContain("\u001B[1msecond-config");
-    expect(stdout).toContain("\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "\u001B[1mfirst-config");
+    assertIncludes(stdout, "\u001B[1msecond-config");
+    assertIncludes(stdout, "\u001B[1m\u001B[32msuccessfully\u001B[39m\u001B[22m");
   });
 });

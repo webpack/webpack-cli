@@ -1,6 +1,9 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 const { cleanStderr, run } = require("../../utils/test-utils");
 
 describe("node flags", () => {
@@ -12,10 +15,10 @@ describe("node flags", () => {
       ],
     });
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("---from bootstrap.js---");
-    expect(stdout).toContain("---from bootstrap2.js---");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "---from bootstrap.js---");
+    assertIncludes(stdout, "---from bootstrap2.js---");
   });
 
   it("throws an error on supplying unknown flags", async () => {
@@ -23,9 +26,9 @@ describe("node flags", () => {
       nodeOptions: ["--unknown"],
     });
 
-    expect(exitCode).not.toBe(0);
-    expect(stderr).toContain("bad option");
-    expect(stdout).toBeFalsy();
+    assert.notStrictEqual(exitCode, 0);
+    assertIncludes(stderr, "bad option");
+    assert.strictEqual(stdout, "");
   });
 
   it("throws an error if no values were supplied with --max-old-space-size", async () => {
@@ -33,9 +36,9 @@ describe("node flags", () => {
       nodeOptions: ["--max-old-space-size"],
     });
 
-    expect(exitCode).not.toBe(0);
-    expect(stderr).toContain("value for flag --max-old-space-size");
-    expect(stdout).toBeFalsy();
+    assert.notStrictEqual(exitCode, 0);
+    assertIncludes(stderr, "value for flag --max-old-space-size");
+    assert.strictEqual(stdout, "");
   });
 
   it("throws an error if an illegal value was supplied with --max-old-space-size", async () => {
@@ -43,10 +46,11 @@ describe("node flags", () => {
       nodeOptions: ["--max_old_space_size=1024a"],
     });
 
-    expect(exitCode).not.toBe(0);
-    expect(stderr).toContain(
+    assert.notStrictEqual(exitCode, 0);
+    assertIncludes(
+      stderr,
       "Error: illegal value for flag --max_old_space_size=1024a of type size_t",
     );
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(stdout, "");
   });
 });

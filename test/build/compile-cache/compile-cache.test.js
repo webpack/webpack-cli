@@ -1,9 +1,11 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { enableCompileCache } = require("node:module");
 const os = require("node:os");
 const path = require("node:path");
+const { describe, it } = require("node:test");
 const { run } = require("../../utils/test-utils");
 
 /**
@@ -38,7 +40,7 @@ const report = async (env) => {
       extendEnv: false,
     });
 
-    expect(exitCode).toBe(0);
+    assert.strictEqual(exitCode, 0);
 
     return JSON.parse(stdout.slice(stdout.indexOf("REPORT") + 6).split("\n", 1)[0]);
   } finally {
@@ -50,7 +52,7 @@ describe("compile cache", () => {
   // `module.enableCompileCache` is only available on Node.js >= 22.8.0
   if (!enableCompileCache) {
     it("should hand nothing on without a compile cache", async () => {
-      expect(await report({})).toEqual({ variable: null, child: null, worker: null });
+      assert.deepStrictEqual(await report({}), { variable: null, child: null, worker: null });
     });
 
     return;
@@ -59,9 +61,9 @@ describe("compile cache", () => {
   it("should hand the compile cache to child processes and worker threads", async () => {
     const { variable, child, worker } = await report({});
 
-    expect(typeof variable).toBe("string");
-    expect(child.startsWith(variable)).toBe(true);
-    expect(worker.startsWith(variable)).toBe(true);
+    assert.strictEqual(typeof variable, "string");
+    assert.strictEqual(child.startsWith(variable), true);
+    assert.strictEqual(worker.startsWith(variable), true);
   });
 
   it("should keep a directory the environment already names", async () => {
@@ -70,9 +72,9 @@ describe("compile cache", () => {
     try {
       const { variable, child, worker } = await report({ NODE_COMPILE_CACHE: directory });
 
-      expect(variable).toBe(directory);
-      expect(child.startsWith(directory)).toBe(true);
-      expect(worker.startsWith(directory)).toBe(true);
+      assert.strictEqual(variable, directory);
+      assert.strictEqual(child.startsWith(directory), true);
+      assert.strictEqual(worker.startsWith(directory), true);
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });
     }
@@ -84,13 +86,13 @@ describe("compile cache", () => {
     });
 
     // The preload's directory is already version-tagged; handing it on would tag it twice.
-    expect(variable).toBeNull();
-    expect(child).toBe(worker);
-    expect(child.match(/v\d+\.\d+\.\d+-/g)).toHaveLength(1);
+    assert.strictEqual(variable, null);
+    assert.strictEqual(child, worker);
+    assert.strictEqual(child.match(/v\d+\.\d+\.\d+-/g).length, 1);
   });
 
   it("should hand nothing on where the compile cache is disabled", async () => {
-    expect(await report({ NODE_DISABLE_COMPILE_CACHE: "1" })).toEqual({
+    assert.deepStrictEqual(await report({ NODE_DISABLE_COMPILE_CACHE: "1" }), {
       variable: null,
       child: null,
       worker: null,

@@ -93,11 +93,7 @@ jobs:
         run: npm run build -- --sourceMap true
 
       - name: Run tests and generate coverage
-        run: npm run test:coverage -- --ci
-        env:
-          # c8 remaps every script V8 reported before applying its include
-          # filter, which exceeds Node.js 20's default heap on macOS runners
-          NODE_OPTIONS: --max-old-space-size=4096
+        run: npm run test:coverage
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1

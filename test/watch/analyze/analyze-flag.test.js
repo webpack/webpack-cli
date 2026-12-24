@@ -1,5 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 const { cleanStderr, runWatch } = require("../../utils/test-utils");
 
 describe('"analyze" option', () => {
@@ -8,9 +11,9 @@ describe('"analyze" option', () => {
       killString: /Webpack Bundle Analyzer is started at/,
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
+    assert.strictEqual(cleanStderr(stderr), "");
     // webpack-bundle-analyzer moved its messages between stdout and stderr across releases,
     // so look for them in both
-    expect(`${stdout}\n${stderr}`).toContain("Webpack Bundle Analyzer is started at");
+    assertIncludes(`${stdout}\n${stderr}`, "Webpack Bundle Analyzer is started at");
   });
 });

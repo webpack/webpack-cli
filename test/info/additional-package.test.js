@@ -1,6 +1,9 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { join } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../utils/assert");
 const { cleanStderr, run } = require("../utils/test-utils");
 
 describe("'-a, --additional-package <value...>' usage", () => {
@@ -11,14 +14,14 @@ describe("'-a, --additional-package <value...>' usage", () => {
       "typescript",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("System:");
-    expect(stdout).toContain("Node");
-    expect(stdout).toContain("npm");
-    expect(stdout).toContain("Yarn");
-    expect(stdout).toContain("pnpm");
-    expect(stdout).toContain("typescript");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "System:");
+    assertIncludes(stdout, "Node");
+    assertIncludes(stdout, "npm");
+    assertIncludes(stdout, "Yarn");
+    assertIncludes(stdout, "pnpm");
+    assertIncludes(stdout, "typescript");
   });
 
   it("should work with only one package using '-a' alias", async () => {
@@ -28,14 +31,14 @@ describe("'-a, --additional-package <value...>' usage", () => {
       "typescript",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("System:");
-    expect(stdout).toContain("Node");
-    expect(stdout).toContain("npm");
-    expect(stdout).toContain("Yarn");
-    expect(stdout).toContain("pnpm");
-    expect(stdout).toContain("typescript");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "System:");
+    assertIncludes(stdout, "Node");
+    assertIncludes(stdout, "npm");
+    assertIncludes(stdout, "Yarn");
+    assertIncludes(stdout, "pnpm");
+    assertIncludes(stdout, "typescript");
   });
 
   it("should work with multiple packages", async () => {
@@ -47,16 +50,16 @@ describe("'-a, --additional-package <value...>' usage", () => {
       "eslint",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("System:");
-    expect(stdout).toContain("Node");
-    expect(stdout).toContain("npm");
-    expect(stdout).toContain("Yarn");
-    expect(stdout).toContain("pnpm");
-    expect(stdout).toContain("typescript");
-    expect(stdout).toContain("eslint");
-    expect(stdout).toContain("eslint-config-webpack");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "System:");
+    assertIncludes(stdout, "Node");
+    assertIncludes(stdout, "npm");
+    assertIncludes(stdout, "Yarn");
+    assertIncludes(stdout, "pnpm");
+    assertIncludes(stdout, "typescript");
+    assertIncludes(stdout, "eslint");
+    assertIncludes(stdout, "eslint-config-webpack");
   });
 
   it("should work with multiple packages using '-a' alias", async () => {
@@ -68,16 +71,16 @@ describe("'-a, --additional-package <value...>' usage", () => {
       "eslint",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("System:");
-    expect(stdout).toContain("Node");
-    expect(stdout).toContain("npm");
-    expect(stdout).toContain("Yarn");
-    expect(stdout).toContain("pnpm");
-    expect(stdout).toContain("typescript");
-    expect(stdout).toContain("eslint");
-    expect(stdout).toContain("eslint-config-webpack");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "System:");
+    assertIncludes(stdout, "Node");
+    assertIncludes(stdout, "npm");
+    assertIncludes(stdout, "Yarn");
+    assertIncludes(stdout, "pnpm");
+    assertIncludes(stdout, "typescript");
+    assertIncludes(stdout, "eslint");
+    assertIncludes(stdout, "eslint-config-webpack");
   });
 
   it("should throw an error on invalid usage", async () => {
@@ -86,8 +89,8 @@ describe("'-a, --additional-package <value...>' usage", () => {
       "--additional-package",
     ]);
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain("Option '-a, --additional-package <value...>' argument missing");
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "Option '-a, --additional-package <value...>' argument missing");
+    assert.strictEqual(stdout, "");
   });
 });

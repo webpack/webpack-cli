@@ -1,5 +1,7 @@
+import assert from "node:assert/strict";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { before, describe, it } from "node:test";
 import { cleanStderr, run } from "../../../utils/test-utils.js";
 
 const __dirname = import.meta.dirname;
@@ -20,7 +22,7 @@ const loaderStubs = [
 ];
 
 describe("typescript configuration with tsx", () => {
-  beforeAll(() => {
+  before(() => {
     for (const stub of loaderStubs) {
       const stubPath = join(__dirname, "node_modules", stub);
 
@@ -37,10 +39,10 @@ describe("typescript configuration with tsx", () => {
       ],
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/foo.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/foo.bundle.js")));
   });
 
   it("should load a `.mts` configuration through the `tsx` fallback", async () => {
@@ -51,10 +53,10 @@ describe("typescript configuration with tsx", () => {
       ],
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/bar.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/bar.bundle.js")));
   });
 
   it("should load a `.cts` configuration through the `tsx` fallback", async () => {
@@ -65,27 +67,27 @@ describe("typescript configuration with tsx", () => {
       ],
     });
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/qux.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/qux.bundle.js")));
   });
 
   it("should load a `.tsx` configuration through the `tsx` fallback", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.tsx"]);
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/quux.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/quux.bundle.js")));
   });
 
   it("should load a `.jsx` configuration through the `tsx` fallback", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "./webpack.config.jsx"]);
 
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(exitCode).toBe(0);
-    expect(existsSync(resolve(__dirname, "dist/baz.bundle.js"))).toBeTruthy();
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.strictEqual(exitCode, 0);
+    assert.ok(existsSync(resolve(__dirname, "dist/baz.bundle.js")));
   });
 });

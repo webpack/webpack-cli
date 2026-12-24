@@ -1,6 +1,9 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const path = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../../utils/assert");
 const { run } = require("../../../utils/test-utils");
 
 describe("config with invalid path supplied by CLI", () => {
@@ -10,10 +13,11 @@ describe("config with invalid path supplied by CLI", () => {
       path.resolve(__dirname, "invalid-webpack.config.js"),
     ]);
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain(
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(
+      stderr,
       `Failed to load '${path.resolve(__dirname, "invalid-webpack.config.js")}' config`,
     );
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(stdout, "");
   });
 });

@@ -1,5 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../utils/assert");
 const { cleanStderr } = require("../utils/test-utils");
 
 const TRACE_WARNINGS_HINT =
@@ -9,33 +12,37 @@ const TRACE_DEPRECATION_HINT =
 
 describe("cleanStderr", () => {
   it("should return non-string values as is", () => {
-    expect(cleanStderr(undefined)).toBeUndefined();
+    assert.strictEqual(cleanStderr(undefined), undefined);
   });
 
   it("should drop a Node.js experimental warning and its hint", () => {
-    expect(
+    assert.strictEqual(
       cleanStderr(
         `(node:1) ExperimentalWarning: Type Stripping is experimental\n${TRACE_WARNINGS_HINT}\n`,
       ),
-    ).toBe("");
+      "",
+    );
   });
 
   it("should drop a multi-line Node.js warning up to its hint", () => {
-    expect(
+    assert.strictEqual(
       cleanStderr(
         `(node:1) ExperimentalWarning: first line\nsecond line\n${TRACE_WARNINGS_HINT}\n(node:1) ExperimentalWarning: again\n`,
       ),
-    ).toBe("");
+      "",
+    );
   });
 
   it("should drop Node.js core deprecations raised inside dependencies", () => {
-    expect(
+    assert.strictEqual(
       cleanStderr(`(node:1) [DEP0040] DeprecationWarning: punycode\n${TRACE_DEPRECATION_HINT}`),
-    ).toBe("");
+      "",
+    );
   });
 
   it("should drop webpack infrastructure info logs", () => {
-    expect(cleanStderr("<i> [webpack-bundle-analyzer] Started\n<i> Use Ctrl+C to close it\n")).toBe(
+    assert.strictEqual(
+      cleanStderr("<i> [webpack-bundle-analyzer] Started\n<i> Use Ctrl+C to close it\n"),
       "",
     );
   });
@@ -47,14 +54,15 @@ describe("cleanStderr", () => {
       "<e> [plugin] error",
     ].join("\n");
 
-    expect(cleanStderr(stderr)).toBe(stderr);
+    assert.strictEqual(cleanStderr(stderr), stderr);
   });
 
   it("should keep CLI output found between a warning without hint and a later hint", () => {
-    expect(
+    assertIncludes(
       cleanStderr(
         `(node:1) ExperimentalWarning: no hint here\n[webpack-cli] Error: boom\n${TRACE_WARNINGS_HINT}`,
       ),
-    ).toContain("[webpack-cli] Error: boom");
+      "[webpack-cli] Error: boom",
+    );
   });
 });

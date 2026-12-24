@@ -1,4 +1,7 @@
+const assert = require("node:assert/strict");
 const net = require("node:net");
+const { afterEach, beforeEach, describe, it } = require("node:test");
+const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const { getFreePort, runWatch } = require("../../utils/test-utils");
 
 describe("automatic dev server ports", () => {
@@ -20,9 +23,8 @@ describe("automatic dev server ports", () => {
     });
   });
 
-  it.each(["omitted", "auto", "explicit"])(
-    "should assign distinct available ports with %s ports",
-    async (mode) => {
+  for (const mode of ["omitted", "auto", "explicit"]) {
+    it(`should assign distinct available ports with ${mode} ports`, async () => {
       const explicitPort = await getFreePort();
       const args = ["serve", "--watch-options-stdin"];
 
@@ -64,15 +66,15 @@ describe("automatic dev server ports", () => {
         .matchAll(/Listening \d: (\d+)/g)
         .map((match) => Number(match[1]))
         .toArray();
-      expect(exitCode).toBe(0);
-      expect(ports).toHaveLength(2);
-      expect(new Set(ports).size).toBe(2);
-      expect(ports).not.toContain(basePort);
-      expect(stderr).not.toContain("EADDRINUSE");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(ports.length, 2);
+      assert.strictEqual(new Set(ports).size, 2);
+      assertNotIncludes(ports, basePort);
+      assertNotIncludes(stderr, "EADDRINUSE");
 
       if (mode === "explicit") {
-        expect(ports).toContain(explicitPort);
+        assertIncludes(ports, explicitPort);
       }
-    },
-  );
+    });
+  }
 });

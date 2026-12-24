@@ -1,16 +1,19 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const { cleanStderr, run } = require("../../utils/test-utils");
 
 describe("--config-name flag", () => {
   it("should select only the config whose name is passed with --config-name", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--config-name", "first"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("first");
-    expect(stdout).not.toContain("second");
-    expect(stdout).not.toContain("third");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "first");
+    assertNotIncludes(stdout, "second");
+    assertNotIncludes(stdout, "third");
   });
 
   it("should work with multiple values for --config-name", async () => {
@@ -21,11 +24,11 @@ describe("--config-name flag", () => {
       "third",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("first");
-    expect(stdout).not.toContain("second");
-    expect(stdout).toContain("third");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "first");
+    assertNotIncludes(stdout, "second");
+    assertIncludes(stdout, "third");
   });
 
   it("should work with multiple values for --config-name and multiple configurations", async () => {
@@ -44,20 +47,20 @@ describe("--config-name flag", () => {
       false,
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("first");
-    expect(stdout).not.toContain("second");
-    expect(stdout).not.toContain("third");
-    expect(stdout).toContain("four");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "first");
+    assertNotIncludes(stdout, "second");
+    assertNotIncludes(stdout, "third");
+    assertIncludes(stdout, "four");
   });
 
   it("should log error if invalid config name is provided", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--config-name", "test"]);
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain('Configuration with the name "test" was not found.');
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, 'Configuration with the name "test" was not found.');
+    assert.strictEqual(stdout, "");
   });
 
   it("should log error if invalid config name is provided #2", async () => {
@@ -68,9 +71,9 @@ describe("--config-name flag", () => {
       "test",
     ]);
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain('Configuration with the name "test" was not found.');
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, 'Configuration with the name "test" was not found.');
+    assert.strictEqual(stdout, "");
   });
 
   it("should log error if multiple configurations are not found", async () => {
@@ -81,9 +84,9 @@ describe("--config-name flag", () => {
       "single-config.js",
     ]);
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain('Configuration with the name "test" was not found.');
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, 'Configuration with the name "test" was not found.');
+    assert.strictEqual(stdout, "");
   });
 
   it("should log error if multiple configurations are not found #1", async () => {
@@ -93,10 +96,10 @@ describe("--config-name flag", () => {
       false,
     );
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain('Configuration with the name "test" was not found.');
-    expect(stderr).toContain('Configuration with the name "bar" was not found.');
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, 'Configuration with the name "test" was not found.');
+    assertIncludes(stderr, 'Configuration with the name "bar" was not found.');
+    assert.strictEqual(stdout, "");
   });
 
   it("should log error if multiple configurations are not found #2", async () => {
@@ -106,9 +109,9 @@ describe("--config-name flag", () => {
       false,
     );
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain('Configuration with the name "bar" was not found.');
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, 'Configuration with the name "bar" was not found.');
+    assert.strictEqual(stdout, "");
   });
 
   it("should work with config as a function", async () => {
@@ -119,11 +122,11 @@ describe("--config-name flag", () => {
       "first",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("first");
-    expect(stdout).not.toContain("second");
-    expect(stdout).not.toContain("third");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "first");
+    assertNotIncludes(stdout, "second");
+    assertNotIncludes(stdout, "third");
   });
 
   it("should work with multiple values for --config-name when the config is a function", async () => {
@@ -133,10 +136,10 @@ describe("--config-name flag", () => {
       false,
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("first");
-    expect(stdout).not.toContain("second");
-    expect(stdout).toContain("third");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "first");
+    assertNotIncludes(stdout, "second");
+    assertIncludes(stdout, "third");
   });
 });

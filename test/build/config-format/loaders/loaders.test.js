@@ -1,9 +1,12 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { afterEach, beforeEach, describe, it } = require("node:test");
 const { pathToFileURL } = require("node:url");
+const { assertIncludes } = require("../../../utils/assert");
 const { run } = require("../../../utils/test-utils");
 
 const FAKE_LOADER_PATH = path.resolve(__dirname, "./fake-loader.js");
@@ -133,25 +136,27 @@ describe("loaders of configurations", () => {
     fs.rmSync(directory, { recursive: true, force: true });
   });
 
-  it.each(
-    [...Object.entries(LOADERS), [".mts", MTS_LOADERS]].flatMap(([extension, loaders]) =>
-      loaders.map((loader, i) => [extension, loader.name, loaders.slice(i)]),
-    ),
-  )("should load 'webpack.config%s' using '%s'", async (extension, _, loaders) => {
-    write(`webpack.config${extension}`, CONFIG);
-    install(loaders);
+  for (const [extension, name, loaders] of [
+    ...Object.entries(LOADERS),
+    [".mts", MTS_LOADERS],
+  ].flatMap(([extension, loaders]) =>
+    loaders.map((loader, i) => [extension, loader.name, loaders.slice(i)]),
+  )) {
+    it(`should load 'webpack.config${extension}' using '${name}'`, async () => {
+      write(`webpack.config${extension}`, CONFIG);
+      install(loaders);
 
-    const { exitCode, stderr, stdout, used } = await build();
+      const { exitCode, stderr, stdout, used } = await build();
 
-    expect(stderr).toBeFalsy();
-    expect(used).toEqual([loaders[0]]);
-    expect(stdout).toContain("loaded");
-    expect(exitCode).toBe(0);
-  });
+      assert.strictEqual(stderr, "");
+      assert.deepStrictEqual(used, [loaders[0]]);
+      assertIncludes(stdout, "loaded");
+      assert.strictEqual(exitCode, 0);
+    });
+  }
 
-  it.each(Object.entries(LOADERS))(
-    "should list the loaders of 'webpack.config%s' when none is installed",
-    async (extension, loaders) => {
+  for (const [extension, loaders] of Object.entries(LOADERS)) {
+    it(`should list the loaders of 'webpack.config${extension}' when none is installed`, async () => {
       write(`webpack.config${extension}`, CONFIG);
 
       const { exitCode, stderr, stdout } = await build();
@@ -160,17 +165,21 @@ describe("loaders of configurations", () => {
         .map((match) => match[1])
         .toArray();
 
-      expect(exitCode).toBe(2);
-      expect(stderr).toContain(
+      assert.strictEqual(exitCode, 2);
+      assertIncludes(
+        stderr,
         `Unable to load '${path.join(directory, `webpack.config${extension}`)}'`,
       );
-      expect(missing).toEqual(loaders.map(({ name }) => name));
-      expect(stderr).toContain("Please install one of them");
-      expect(stdout).toBeFalsy();
-    },
-  );
+      assert.deepStrictEqual(
+        missing,
+        loaders.map(({ name }) => name),
+      );
+      assertIncludes(stderr, "Please install one of them");
+      assert.strictEqual(stdout, "");
+    });
+  }
 
-  it.each([
+  for (const [extension, loaders] of [
     [".babel.js", LOADERS[".babel.js"]],
     [".coffee", LOADERS[".coffee"]],
     [".cts", LOADERS[".cts"]],
@@ -178,9 +187,8 @@ describe("loaders of configurations", () => {
     [".mts", MTS_LOADERS],
     [".ts", LOADERS[".ts"]],
     [".tsx", LOADERS[".tsx"]],
-  ])(
-    "should not use loaders of 'webpack.config%s' with '--disable-interpret'",
-    async (extension, loaders) => {
+  ]) {
+    it(`should not use loaders of 'webpack.config${extension}' with '--disable-interpret'`, async () => {
       const filename = `webpack.config${extension}`;
 
       write(filename, CONFIG);
@@ -188,24 +196,23 @@ describe("loaders of configurations", () => {
 
       const { exitCode, stderr, stdout } = await build(["--disable-interpret"]);
 
-      expect(exitCode).toBe(2);
-      expect(stderr).toContain(`Failed to load '${path.join(directory, filename)}' config`);
-      expect(stdout).toBeFalsy();
-    },
-  );
+      assert.strictEqual(exitCode, 2);
+      assertIncludes(stderr, `Failed to load '${path.join(directory, filename)}' config`);
+      assert.strictEqual(stdout, "");
+    });
+  }
 
-  it.each([".cjs", ".mjs", ".js", ".mts", ".unknown"])(
-    "should report 'webpack.config%s' which nothing can load",
-    async (extension) => {
+  for (const extension of [".cjs", ".mjs", ".js", ".mts", ".unknown"]) {
+    it(`should report 'webpack.config${extension}' which nothing can load`, async () => {
       write(`webpack.config${extension}`, CONFIG);
 
       const { exitCode, stderr, stdout } = await build(["-c", `./webpack.config${extension}`]);
 
-      expect(exitCode).toBe(2);
-      expect(stderr).toContain(`Failed to load './webpack.config${extension}' config`);
-      expect(stdout).toBeFalsy();
-    },
-  );
+      assert.strictEqual(exitCode, 2);
+      assertIncludes(stderr, `Failed to load './webpack.config${extension}' config`);
+      assert.strictEqual(stdout, "");
+    });
+  }
 
   it("should use the next loader when the first one is broken", async () => {
     write("webpack.config.ts", CONFIG);
@@ -214,8 +221,11 @@ describe("loaders of configurations", () => {
 
     const { exitCode, used } = await build();
 
-    expect(used.map(({ name }) => name)).toEqual(["sucrase/register/ts"]);
-    expect(exitCode).toBe(0);
+    assert.deepStrictEqual(
+      used.map(({ name }) => name),
+      ["sucrase/register/ts"],
+    );
+    assert.strictEqual(exitCode, 0);
   });
 
   it("should report the reason when the only loader is broken", async () => {
@@ -224,9 +234,9 @@ describe("loaders of configurations", () => {
 
     const { exitCode, stderr } = await build();
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain("Broken loader");
-    expect(stderr).toContain("Please install one of them");
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "Broken loader");
+    assertIncludes(stderr, "Please install one of them");
   });
 
   it("should report an error thrown by a loaded configuration", async () => {
@@ -235,9 +245,9 @@ describe("loaders of configurations", () => {
 
     const { exitCode, stderr } = await build();
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain("Failed to load");
-    expect(stderr).toContain("Broken configuration");
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "Failed to load");
+    assertIncludes(stderr, "Broken configuration");
   });
 
   it("should not use a loader when Node.js loads the configuration", async () => {
@@ -246,10 +256,10 @@ describe("loaders of configurations", () => {
 
     const { exitCode, stderr, stdout, used } = await build();
 
-    expect(stderr).toBeFalsy();
-    expect(used).toEqual([]);
-    expect(stdout).toContain("loaded");
-    expect(exitCode).toBe(0);
+    assert.strictEqual(stderr, "");
+    assert.deepStrictEqual(used, []);
+    assertIncludes(stdout, "loaded");
+    assert.strictEqual(exitCode, 0);
   });
 
   it("should use a loader for TypeScript which Node.js doesn't support", async () => {
@@ -258,9 +268,9 @@ describe("loaders of configurations", () => {
 
     const { exitCode, stderr, used } = await build([], { nodeOptions: [] });
 
-    expect(stderr).toBeFalsy();
-    expect(used).toEqual([LOADERS[".ts"][0]]);
-    expect(exitCode).toBe(0);
+    assert.strictEqual(stderr, "");
+    assert.deepStrictEqual(used, [LOADERS[".ts"][0]]);
+    assert.strictEqual(exitCode, 0);
   });
 
   it("should use the default export of a compiled configuration", async () => {
@@ -272,28 +282,30 @@ describe("loaders of configurations", () => {
 
     const { exitCode, stdout } = await build(["--env", "name=from-env"]);
 
-    expect(stdout).toContain("from-env");
-    expect(exitCode).toBe(0);
+    assertIncludes(stdout, "from-env");
+    assert.strictEqual(exitCode, 0);
   });
 
-  it.each([
+  for (const [name, toArgument] of [
     ["a relative path", (file) => `./${file}`],
     ["a path without `./`", (file) => file],
     ["an absolute path", (file) => path.join(directory, file)],
     ["a `file:` URL", (file) => pathToFileURL(path.join(directory, file)).href],
-  ])("should resolve a loader from the configuration passed as %s", async (_, toArgument) => {
-    write("packages/app/my.app.config.coffee", CONFIG);
-    install(LOADERS[".coffee"], "packages/app");
+  ]) {
+    it(`should resolve a loader from the configuration passed as ${name}`, async () => {
+      write("packages/app/my.app.config.coffee", CONFIG);
+      install(LOADERS[".coffee"], "packages/app");
 
-    const { exitCode, stderr, used } = await build([
-      "-c",
-      toArgument("packages/app/my.app.config.coffee"),
-    ]);
+      const { exitCode, stderr, used } = await build([
+        "-c",
+        toArgument("packages/app/my.app.config.coffee"),
+      ]);
 
-    expect(stderr).toBeFalsy();
-    expect(used).toEqual(LOADERS[".coffee"]);
-    expect(exitCode).toBe(0);
-  });
+      assert.strictEqual(stderr, "");
+      assert.deepStrictEqual(used, LOADERS[".coffee"]);
+      assert.strictEqual(exitCode, 0);
+    });
+  }
 
   it("should load configurations of several formats together", async () => {
     write("first.babel.js", CONFIG.replace("loaded", "first"));
@@ -307,10 +319,10 @@ describe("loaders of configurations", () => {
       "./second.coffee",
     ]);
 
-    expect(stderr).toBeFalsy();
-    expect(stdout).toContain("first");
-    expect(stdout).toContain("second");
-    expect(exitCode).toBe(0);
+    assert.strictEqual(stderr, "");
+    assertIncludes(stdout, "first");
+    assertIncludes(stdout, "second");
+    assert.strictEqual(exitCode, 0);
   });
 
   it("should load an extended configuration", async () => {
@@ -320,26 +332,25 @@ describe("loaders of configurations", () => {
 
     const { exitCode, stderr, stdout, used } = await build();
 
-    expect(stderr).toBeFalsy();
-    expect(used).toEqual(LOADERS[".coffee"]);
-    expect(stdout).toContain("loaded");
-    expect(exitCode).toBe(0);
+    assert.strictEqual(stderr, "");
+    assert.deepStrictEqual(used, LOADERS[".coffee"]);
+    assertIncludes(stdout, "loaded");
+    assert.strictEqual(exitCode, 0);
   });
 
   describe("default configuration", () => {
-    it.each([".webpack/webpack.config", ".webpack/webpackfile"])(
-      "should find '%s.coffee'",
-      async (name) => {
+    for (const name of [".webpack/webpack.config", ".webpack/webpackfile"]) {
+      it(`should find '${name}.coffee'`, async () => {
         write(`${name}.coffee`, CONFIG);
         install(LOADERS[".coffee"]);
 
         const { exitCode, stderr, used } = await build();
 
-        expect(stderr).toBeFalsy();
-        expect(used).toEqual(LOADERS[".coffee"]);
-        expect(exitCode).toBe(0);
-      },
-    );
+        assert.strictEqual(stderr, "");
+        assert.deepStrictEqual(used, LOADERS[".coffee"]);
+        assert.strictEqual(exitCode, 0);
+      });
+    }
 
     // Every next file is used only when there are no previous ones
     const files = [
@@ -383,19 +394,18 @@ describe("loaders of configurations", () => {
       ".webpack/webpackfile.coffee",
     ];
 
-    it.each(files.map((file, i) => [file, files.slice(i)]))(
-      "should prefer '%s' to the files after it",
-      async (file, candidates) => {
-        for (const candidate of candidates) {
+    for (const [index, file] of files.entries()) {
+      it(`should prefer '${file}' to the files after it`, async () => {
+        for (const candidate of files.slice(index)) {
           write(candidate, "@@");
         }
 
         // The path is in the error, nothing can load these files
         const { exitCode, stderr } = await build(["--disable-interpret"]);
 
-        expect(exitCode).toBe(2);
-        expect(stderr).toContain(`'${path.join(directory, file)}' config`);
-      },
-    );
+        assert.strictEqual(exitCode, 2);
+        assertIncludes(stderr, `'${path.join(directory, file)}' config`);
+      });
+    }
   });
 });

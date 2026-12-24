@@ -1,6 +1,9 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const { cleanStderr, isWindows, run } = require("../../utils/test-utils");
 
 describe("core flags", () => {
@@ -8,17 +11,17 @@ describe("core flags", () => {
     it("should set bail to true", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--bail"]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("bail: true");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "bail: true");
     });
 
     it("should set bail to false", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--no-bail"]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("bail: false");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "bail: false");
     });
   });
 
@@ -31,10 +34,10 @@ describe("core flags", () => {
         "warning.config.js",
       ]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).not.toContain("Module Warning (from ./my-warning-loader.js):");
-      expect(stdout).not.toContain("Generated Warning");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertNotIncludes(stdout, "Module Warning (from ./my-warning-loader.js):");
+      assertNotIncludes(stdout, "Generated Warning");
     });
 
     it("should reset options.ignoreWarnings", async () => {
@@ -46,19 +49,19 @@ describe("core flags", () => {
         "warning.config.js",
       ]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("Module Warning (from ./my-warning-loader.js):");
-      expect(stdout).toContain("Generated Warning");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "Module Warning (from ./my-warning-loader.js):");
+      assertIncludes(stdout, "Generated Warning");
     });
 
     it("should throw error for an invalid value", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--ignore-warnings", "abc"]);
 
-      expect(exitCode).toBe(2);
-      expect(stderr).toContain("Invalid value 'abc' for the '--ignore-warnings' option");
-      expect(stderr).toContain("Expected: 'regular expression (example: /ab?c*/)'");
-      expect(stdout).toBeFalsy();
+      assert.strictEqual(exitCode, 2);
+      assertIncludes(stderr, "Invalid value 'abc' for the '--ignore-warnings' option");
+      assertIncludes(stderr, "Expected: 'regular expression (example: /ab?c*/)'");
+      assert.strictEqual(stdout, "");
     });
   });
 
@@ -70,18 +73,18 @@ describe("core flags", () => {
         "./src/entry.js",
       ]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("src/entry.js");
-      expect(stdout).not.toContain("src/main.js");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "src/entry.js");
+      assertNotIncludes(stdout, "src/main.js");
     });
 
     it("should throw error if entry is an empty array", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--entry-reset"]);
 
-      expect(exitCode).toBe(2);
-      expect(stderr).toContain("Invalid configuration object");
-      expect(stdout).toBeFalsy();
+      assert.strictEqual(exitCode, 2);
+      assertIncludes(stderr, "Invalid configuration object");
+      assert.strictEqual(stdout, "");
     });
   });
 
@@ -89,17 +92,17 @@ describe("core flags", () => {
     it("should set parallelism option correctly", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--parallelism", 10]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("parallelism: 10");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "parallelism: 10");
     });
 
     it("should set parallelism option correctly using `=`", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--parallelism=10"]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("parallelism: 10");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "parallelism: 10");
     });
   });
 
@@ -107,17 +110,17 @@ describe("core flags", () => {
     it("should not allow `true` for amd", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--amd"]);
 
-      expect(exitCode).toBe(2);
-      expect(stderr).toContain("Unknown option '--amd'");
-      expect(stdout).toBeFalsy();
+      assert.strictEqual(exitCode, 2);
+      assertIncludes(stderr, "Unknown option '--amd'");
+      assert.strictEqual(stdout, "");
     });
 
     it("should allow `false` for amd", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--no-amd"]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("amd: false");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "amd: false");
     });
 
     it("should correctly set `infrastructureLogging.level`", async () => {
@@ -126,9 +129,9 @@ describe("core flags", () => {
         "verbose",
       ]);
 
-      expect(exitCode).toBe(0);
-      expect(stderr).toContain("Compiler 'compiler' starting...");
-      expect(stdout).toContain("level: 'verbose'");
+      assert.strictEqual(exitCode, 0);
+      assertIncludes(stderr, "Compiler 'compiler' starting...");
+      assertIncludes(stdout, "level: 'verbose'");
     });
 
     it("should throw error for invalid `infrastructureLogging.level`", async () => {
@@ -137,12 +140,13 @@ describe("core flags", () => {
         "test",
       ]);
 
-      expect(exitCode).toBe(2);
-      expect(stderr).toContain(
+      assert.strictEqual(exitCode, 2);
+      assertIncludes(
+        stderr,
         "Invalid value 'test' for the '--infrastructure-logging-level' option",
       );
-      expect(stderr).toContain("Expected: 'none | error | warn | info | log | verbose'");
-      expect(stdout).toBeFalsy();
+      assertIncludes(stderr, "Expected: 'none | error | warn | info | log | verbose'");
+      assert.strictEqual(stdout, "");
     });
   });
 
@@ -150,14 +154,14 @@ describe("core flags", () => {
     it("should set context option correctly", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--context", "./"]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
 
       if (isWindows) {
         const windowsPath = resolve(__dirname, "./").replaceAll("\\", "\\\\");
-        expect(stdout).toContain(`'${windowsPath}'`);
+        assertIncludes(stdout, `'${windowsPath}'`);
       } else {
-        expect(stdout).toContain(`'${resolve(__dirname, "./")}'`);
+        assertIncludes(stdout, `'${resolve(__dirname, "./")}'`);
       }
     });
 
@@ -167,9 +171,9 @@ describe("core flags", () => {
         "/invalid-context-path",
       ]);
 
-      expect(exitCode).toBe(1);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("Module not found: Error: Can't resolve './src/main.js'");
+      assert.strictEqual(exitCode, 1);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "Module not found: Error: Can't resolve './src/main.js'");
     });
   });
 
@@ -177,9 +181,9 @@ describe("core flags", () => {
     it("should set dependencies option correctly", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--dependencies", "lodash"]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("dependencies: [ 'lodash' ]");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "dependencies: [ 'lodash' ]");
     });
 
     it("should allow to set multiple dependencies", async () => {
@@ -189,9 +193,9 @@ describe("core flags", () => {
         "react",
       ]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("dependencies: [ 'lodash', 'react' ]");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "dependencies: [ 'lodash', 'react' ]");
     });
   });
 
@@ -202,9 +206,9 @@ describe("core flags", () => {
         "MyPlugin",
       ]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("debug: [ 'MyPlugin' ]");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "debug: [ 'MyPlugin' ]");
     });
 
     it("should allow RegExp value for `infrastructureLogging.debug`", async () => {
@@ -213,9 +217,9 @@ describe("core flags", () => {
         "/MyPlugin/",
       ]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("debug: [ /MyPlugin/ ],");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "debug: [ /MyPlugin/ ],");
     });
 
     it("should allow multiple values for `infrastructureLogging.debug`", async () => {
@@ -225,50 +229,50 @@ describe("core flags", () => {
         "/MyAnotherPlugin/",
       ]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("debug: [ 'MyPlugin', /MyAnotherPlugin/ ]");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "debug: [ 'MyPlugin', /MyAnotherPlugin/ ]");
     });
 
     it("should allow string value devtool option", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--devtool", "source-map"]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("devtool: 'source-map'");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "devtool: 'source-map'");
     });
 
     it("should allow string value devtool option using alias", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["-d", "source-map"]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("devtool: 'source-map'");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "devtool: 'source-map'");
     });
 
     it("should allow string value devtool option using alias #1", async () => {
       // cSpell:ignore dsource
       const { exitCode, stderr, stdout } = await run(__dirname, ["-dsource-map"]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("devtool: 'source-map'");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "devtool: 'source-map'");
     });
 
     it("should allow --no-devtool", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--no-devtool"]);
 
-      expect(exitCode).toBe(0);
-      expect(cleanStderr(stderr)).toBeFalsy();
-      expect(stdout).toContain("devtool: false");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(cleanStderr(stderr), "");
+      assertIncludes(stdout, "devtool: false");
     });
 
     it("should log error for invalid devtool value", async () => {
       const { exitCode, stderr, stdout } = await run(__dirname, ["--devtool", "invalid"]);
 
-      expect(exitCode).toBe(2);
-      expect(stderr).toContain("Invalid configuration object");
-      expect(stdout).toBeFalsy();
+      assert.strictEqual(exitCode, 2);
+      assertIncludes(stderr, "Invalid configuration object");
+      assert.strictEqual(stdout, "");
     });
   });
 });

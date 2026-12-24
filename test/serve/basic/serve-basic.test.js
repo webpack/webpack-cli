@@ -1,6 +1,9 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const path = require("node:path");
+const { beforeEach, describe, it } = require("node:test");
+const { assertIncludes, assertNotIncludes } = require("../../utils/assert");
 const {
   getFreePort,
   normalizeStderr,
@@ -23,41 +26,41 @@ describe("basic serve usage", () => {
     port = await getFreePort();
   });
 
-  it("should work", async () => {
+  it("should work", async (t) => {
     const { stderr, stdout } = await runWatch(__dirname, ["serve"], normalStdKillOptions);
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the "--config" option', async () => {
+  it('should work with the "--config" option', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "serve.config.js", "--port", port],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the "--config" and "--env" options', async () => {
+  it('should work with the "--config" and "--env" options', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "function-with-env.config.js", "--env", "foo=bar", "--port", port],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("WEBPACK_SERVE: true");
-    expect(stdout).toContain("foo: 'bar'");
-    expect(stdout).toContain("development");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "WEBPACK_SERVE: true");
+    assertIncludes(stdout, "foo: 'bar'");
+    assertIncludes(stdout, "development");
   });
 
-  it('should work with the "--config" and "--env" options and expose dev server options', async () => {
+  it('should work with the "--config" and "--env" options and expose dev server options', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       [
@@ -73,27 +76,27 @@ describe("basic serve usage", () => {
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("hot: true");
-    expect(stdout).toContain("WEBPACK_SERVE: true");
-    expect(stdout).toContain("foo: 'bar'");
-    expect(stdout).toContain("development");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "hot: true");
+    assertIncludes(stdout, "WEBPACK_SERVE: true");
+    assertIncludes(stdout, "foo: 'bar'");
+    assertIncludes(stdout, "development");
   });
 
-  it("should work in multi compiler mode", async () => {
+  it("should work in multi compiler mode", async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "multi.config.js", "--port", port],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("one");
-    expect(stdout).toContain("first-output/main.js");
-    expect(stdout).toContain("two");
-    expect(stdout).toContain("second-output/main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "one");
+    assertIncludes(stdout, "first-output/main.js");
+    assertIncludes(stdout, "two");
+    assertIncludes(stdout, "second-output/main.js");
   });
 
   describe("with multiple dev servers", () => {
@@ -146,22 +149,22 @@ describe("basic serve usage", () => {
         },
       );
 
-      expect(exitCode).toBe(0);
-      expect(new Set(ports).size).toBe(2);
-      expect(Object.values(responses)).toEqual([200, 200, 200, 200]);
-      expect(stdout).toContain("HotModuleReplacementPlugin");
-      expect(stdout).toContain("first-output/main.js");
-      expect(stdout).toContain("second-output/main.js");
+      assert.strictEqual(exitCode, 0);
+      assert.strictEqual(new Set(ports).size, 2);
+      assert.deepStrictEqual(Object.values(responses), [200, 200, 200, 200]);
+      assertIncludes(stdout, "HotModuleReplacementPlugin");
+      assertIncludes(stdout, "first-output/main.js");
+      assertIncludes(stdout, "second-output/main.js");
     });
   });
 
-  it('should work with the "--mode" option', async () => {
+  it('should work with the "--mode" option', async (t) => {
     const { stderr, stdout } = await runWatch(__dirname, ["serve"], normalStdKillOptions);
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("development");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "development");
+    assertIncludes(stdout, "main.js");
   });
 
   it("should not start dev server when supplied false", async () => {
@@ -170,79 +173,79 @@ describe("basic serve usage", () => {
       ["serve", "--config", "dev-server-false.config.js"],
       normalStdKillOptions,
     );
-    expect(stdout).toBeFalsy();
-    expect(stderr).toContain("No dev server configurations to run");
+    assert.strictEqual(stdout, "");
+    assertIncludes(stderr, "No dev server configurations to run");
   });
 
-  it("should not start dev server when supplied false #1", async () => {
+  it("should not start dev server when supplied false #1", async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "dev-server-false.multi.config.js"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("app:");
-    expect(stdout).toContain("worker:");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("compiled successfully");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "app:");
+    assertIncludes(stdout, "worker:");
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "compiled successfully");
   });
 
-  it('should work with the "--stats" option', async () => {
+  it('should work with the "--stats" option', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--stats"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("compiled successfully");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "compiled successfully");
   });
 
-  it('should work with the "--stats verbose" option', async () => {
+  it('should work with the "--stats verbose" option', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--stats", "verbose"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
 
     const isMacOS = process.platform === "darwin";
 
     if (!isMacOS) {
-      expect(stdout).toContain("from webpack.Compiler");
+      assertIncludes(stdout, "from webpack.Compiler");
     }
-    expect(stdout).toContain("main.js");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the "--mode" option #2', async () => {
+  it('should work with the "--mode" option #2', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--mode", "production"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("production");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "production");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the "--mode" option #3', async () => {
+  it('should work with the "--mode" option #3', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--mode", "development"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("compiled successfully");
-    expect(stdout).toContain("development");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "compiled successfully");
+    assertIncludes(stdout, "development");
+    assertIncludes(stdout, "main.js");
   });
 
   it('should work with the "--progress" option', async () => {
@@ -252,10 +255,10 @@ describe("basic serve usage", () => {
       normalStdKillOptions,
     );
 
-    expect(stderr).toContain("webpack.Progress");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stderr).toContain("webpack.Progress");
-    expect(stdout).toContain("main.js");
+    assertIncludes(stderr, "webpack.Progress");
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stderr, "webpack.Progress");
+    assertIncludes(stdout, "main.js");
   });
 
   it('should work with the "--progress" option using the "profile" value', async () => {
@@ -265,77 +268,77 @@ describe("basic serve usage", () => {
       normalStdKillOptions,
     );
 
-    expect(stderr).toContain("webpack.Progress");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    assertIncludes(stderr, "webpack.Progress");
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the "--client-log-level" option', async () => {
+  it('should work with the "--client-log-level" option', async (t) => {
     const { stdout, stderr } = await runWatch(
       testPath,
       ["serve", "--client-logging", "info"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the "--port" option', async () => {
+  it('should work with the "--port" option', async (t) => {
     const { stdout, stderr } = await runWatch(
       testPath,
       ["serve", "--port", port],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the "--hot" option', async () => {
+  it('should work with the "--hot" option', async (t) => {
     const { stderr, stdout } = await runWatch(__dirname, ["serve", "--hot"], normalStdKillOptions);
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the "--no-hot" option', async () => {
+  it('should work with the "--no-hot" option', async (t) => {
     const { stdout, stderr } = await runWatch(
       testPath,
       ["serve", "--port", port, "--no-hot"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).not.toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertNotIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the "--hot" option using the "only" value', async () => {
+  it('should work with the "--hot" option using the "only" value', async (t) => {
     const { stdout, stderr } = await runWatch(
       testPath,
       ["serve", "--port", port, "--hot=only"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with "--hot" and "--port" options', async () => {
+  it('should work with "--hot" and "--port" options', async (t) => {
     const { stdout, stderr } = await runWatch(
       testPath,
       ["serve", "--port", port, "--hot"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
   it('should work with the "--hot" and "--progress" options', async () => {
@@ -345,74 +348,74 @@ describe("basic serve usage", () => {
       normalStdKillOptions,
     );
 
-    expect(stderr).toContain("webpack.Progress");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    assertIncludes(stderr, "webpack.Progress");
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the default "publicPath" option', async () => {
+  it('should work with the default "publicPath" option', async (t) => {
     const { stderr, stdout } = await runWatch(__dirname, ["serve"], normalStdKillOptions);
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the "--output-public-path" option', async () => {
+  it('should work with the "--output-public-path" option', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--output-public-path", "/my-public-path/", "--stats", "verbose"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("/my-public-path/");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "/my-public-path/");
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should respect the "publicPath" option from configuration', async () => {
+  it('should respect the "publicPath" option from configuration', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "output-public-path.config.js"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
-    expect(stdout).toContain("/my-public-path/");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
+    assertIncludes(stdout, "/my-public-path/");
   });
 
-  it('should respect the "publicPath" option from configuration using multi compiler mode', async () => {
+  it('should respect the "publicPath" option from configuration using multi compiler mode', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "multi-output-public-path.config.js", "--port", port],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("one");
-    expect(stdout).toContain("first-output/main.js");
-    expect(stdout).toContain("two");
-    expect(stdout).toContain("second-output/main.js");
-    expect(stdout).toContain("/my-public-path/");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "one");
+    assertIncludes(stdout, "first-output/main.js");
+    assertIncludes(stdout, "two");
+    assertIncludes(stdout, "second-output/main.js");
+    assertIncludes(stdout, "/my-public-path/");
   });
 
-  it('should respect the "publicPath" option from configuration (from the "devServer" options)', async () => {
+  it('should respect the "publicPath" option from configuration (from the "devServer" options)', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "dev-server-output-public-path.config.js"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should work with the "--open" option', async () => {
+  it('should work with the "--open" option', async (t) => {
     const { stdout, stderr } = await runWatch(
       testPath,
       ["serve", "--open", "--port", port],
@@ -435,75 +438,75 @@ describe("basic serve usage", () => {
       normalizedStderr = normalizedStderr.join("\n");
     }
 
-    expect(normalizedStderr).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizedStderr);
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it('should respect the "publicPath" option from configuration using multi compiler mode (from the "devServer" options)', async () => {
+  it('should respect the "publicPath" option from configuration using multi compiler mode (from the "devServer" options)', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "multi-dev-server-output-public-path.config.js", "--port", port],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("one");
-    expect(stdout).toContain("first-output/main.js");
-    expect(stdout).toContain("two");
-    expect(stdout).toContain("second-output/main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "one");
+    assertIncludes(stdout, "first-output/main.js");
+    assertIncludes(stdout, "two");
+    assertIncludes(stdout, "second-output/main.js");
   });
 
-  it("should work with entries syntax", async () => {
+  it("should work with entries syntax", async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "./src/entry.js", "--port", port],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("development");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "development");
   });
 
-  it("should work and log warning on the 'watch' option in a configuration", async () => {
+  it("should work and log warning on the 'watch' option in a configuration", async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "./watch.config.js", "--port", port],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("development");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "development");
   });
 
-  it("should log error on using '--watch' flag with serve", async () => {
+  it("should log error on using '--watch' flag with serve", async (t) => {
     const { stdout, stderr } = await runWatch(
       __dirname,
       ["serve", "--watch", "--port", port],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it("should log warning on using '-w' alias with serve", async () => {
+  it("should log warning on using '-w' alias with serve", async (t) => {
     const { stdout, stderr } = await runWatch(
       __dirname,
       ["serve", "-w", "--port", port],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("HotModuleReplacementPlugin");
-    expect(stdout).toContain("main.js");
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "HotModuleReplacementPlugin");
+    assertIncludes(stdout, "main.js");
   });
 
-  it("should log an error on unknown flag", async () => {
+  it("should log an error on unknown flag", async (t) => {
     const { exitCode, stdout, stderr } = await runWatch(testPath, [
       "serve",
       "--port",
@@ -511,21 +514,21 @@ describe("basic serve usage", () => {
       "--unknown-flag",
     ]);
 
-    expect(exitCode).toBe(2);
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+    assert.strictEqual(exitCode, 2);
+    t.assert.snapshot(normalizeStderr(stderr));
+    t.assert.snapshot(normalizeStdout(stdout));
   });
 
-  it('should work with the "stats" option in config', async () => {
+  it('should work with the "stats" option in config', async (t) => {
     const { stderr, stdout } = await runWatch(
       __dirname,
       ["serve", "--config", "stats.config.js"],
       normalStdKillOptions,
     );
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
-    expect(stdout).toContain("compiled successfully");
-    expect(stdout.match(/HotModuleReplacementPlugin/g)).toBeNull();
+    t.assert.snapshot(normalizeStderr(stderr));
+    assertIncludes(stdout, "compiled successfully");
+    assert.strictEqual(stdout.match(/HotModuleReplacementPlugin/g), null);
   });
 
   it("should log used supplied config with serve", async () => {
@@ -539,18 +542,18 @@ describe("basic serve usage", () => {
 
     // Check the raw output: the "serving events at ..." log of webpack-dev-middleware confuses
     // the stack trace normalization, which then removes the line with the config path
-    expect(stderr).toContain("log.config.js");
-    expect(normalizeStdout(stdout)).toContain("compiled successfully");
+    assertIncludes(stderr, "log.config.js");
+    assertIncludes(normalizeStdout(stdout), "compiled successfully");
   });
 
-  it("should throw error when same ports in multicompiler", async () => {
+  it("should throw error when same ports in multicompiler", async (t) => {
     const { stderr } = await runWatch(__dirname, [
       "serve",
       "--config",
       "same-ports-dev-server.config.js",
     ]);
 
-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
+    t.assert.snapshot(normalizeStderr(stderr));
     // Due to racing logic, first dev server can be started and compiled, but then the second always fails
     // expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
   });
@@ -560,7 +563,7 @@ describe("basic serve usage", () => {
       env: { WEBPACK_DEV_SERVER_PACKAGE: path.resolve(__dirname, "./old-dev-server.js") },
     });
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain("The 'serve' command requires webpack-dev-server 6.2 or later");
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "The 'serve' command requires webpack-dev-server 6.2 or later");
   });
 });

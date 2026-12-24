@@ -1,6 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
 const { cleanStderr, run } = require("../../../utils/test-utils");
 
 describe("basic config file", () => {
@@ -9,8 +11,8 @@ describe("basic config file", () => {
       "-c",
       resolve(__dirname, "webpack.config.js"),
     ]);
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
   });
 });

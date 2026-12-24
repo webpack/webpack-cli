@@ -1,40 +1,34 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
-
-exports[`CLI API custom help output should display help information 1`] = `
+exports[`CLI API > custom help output > should display help information 1`] = `
 [
   [
-    "",
+    ""
   ],
   [
-    "⬡ --mode",
+    "⬡ --mode"
   ],
   [
-    "────────────────────────────────────────────────────────────────────────",
+    "────────────────────────────────────────────────────────────────────────"
   ],
   [
-    "  Usage: webpack --mode <value>",
+    "  Usage: webpack --mode <value>"
   ],
   [
-    "  Description: Enable production optimizations or development hints.",
+    "  Description: Enable production optimizations or development hints."
   ],
   [
-    "  Possible values: 'development' | 'production' | 'none'",
+    "  Possible values: 'development' | 'production' | 'none'"
   ],
   [
-    "  Documentation: https://webpack.js.org/configuration/mode/",
+    "  Documentation: https://webpack.js.org/configuration/mode/"
   ],
   [
-    "────────────────────────────────────────────────────────────────────────",
+    "────────────────────────────────────────────────────────────────────────"
   ],
   [
-    "",
+    ""
   ],
   [
-    "ℹ Run 'webpack --help=verbose' to see all available commands and options.
-
-Webpack documentation:  https://webpack.js.org/
-CLI documentation:      https://webpack.js.org/api/cli/
-Made with ♥ by the webpack team",
-  ],
+    "ℹ Run 'webpack --help=verbose' to see all available commands and options.\\n\\nWebpack documentation:  https://webpack.js.org/\\nCLI documentation:      https://webpack.js.org/api/cli/\\nMade with ♥ by the webpack team"
+  ]
 ]
 `;

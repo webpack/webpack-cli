@@ -1,6 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const path = require("node:path");
+const { describe, it } = require("node:test");
 
 const { cleanStderr, run } = require("../../../utils/test-utils");
 
@@ -11,15 +13,15 @@ describe("env array", () => {
   it("is able to set two different environments for an array configuration", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
 
     const { execa } = await import("execa");
     const devScript = await execa("node", [devFile]);
     const prodScript = await execa("node", [prodFile]);
 
-    expect(devScript.stdout).toBe("environment is development");
-    expect(prodScript.stdout).toBe("environment is production");
+    assert.strictEqual(devScript.stdout, "environment is development");
+    assert.strictEqual(prodScript.stdout, "environment is production");
   });
 });

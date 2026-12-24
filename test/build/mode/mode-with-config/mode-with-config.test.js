@@ -1,5 +1,8 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../../utils/assert");
 const { cleanStderr, run } = require("../../../utils/test-utils");
 
 describe("mode flags with config", () => {
@@ -11,10 +14,10 @@ describe("mode flags with config", () => {
       "./webpack.config.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(stdout).toContain("mode: 'production'");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assertIncludes(stdout, "mode: 'production'");
   });
 
   it("should run in development mode when --mode=development is passed", async () => {
@@ -25,10 +28,10 @@ describe("mode flags with config", () => {
       "./webpack.config.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(stdout).toContain("mode: 'development'");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assertIncludes(stdout, "mode: 'development'");
   });
 
   it("should run in none mode when --mode=none is passed", async () => {
@@ -39,10 +42,10 @@ describe("mode flags with config", () => {
       "./webpack.config.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(stdout).toContain("mode: 'none'");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assertIncludes(stdout, "mode: 'none'");
   });
 
   it('should use mode from flag over "process.env.NODE_ENV"', async () => {
@@ -55,17 +58,17 @@ describe("mode flags with config", () => {
       },
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("mode: 'none'");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "mode: 'none'");
   });
 
   it("should use mode from config over NODE_ENV", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "webpack.config2.js"]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("mode: 'development'");
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "mode: 'development'");
   });
 
   it("should use mode from config when multiple config are supplied", async () => {
@@ -76,10 +79,10 @@ describe("mode flags with config", () => {
       "webpack.config2.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("mode: 'development'");
-    expect(stdout.match(/mode: 'development'/g)).toHaveLength(1);
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "mode: 'development'");
+    assert.strictEqual(stdout.match(/mode: 'development'/g).length, 1);
   });
 
   it("mode flag should apply to all configs", async () => {
@@ -92,10 +95,10 @@ describe("mode flags with config", () => {
       "./webpack.config2.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("mode: 'none'");
-    expect(stdout.match(/mode: 'none'/g)).toHaveLength(2);
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "mode: 'none'");
+    assert.strictEqual(stdout.match(/mode: 'none'/g).length, 2);
   });
 
   it("only config where mode is absent pick up from NODE_ENV", async () => {
@@ -109,11 +112,11 @@ describe("mode flags with config", () => {
       },
     );
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toContain("mode: 'production'");
-    expect(stdout).toContain("mode: 'development'");
-    expect(stdout.match(/mode: 'production'/g)).toHaveLength(1);
-    expect(stdout.match(/mode: 'development'/g)).toHaveLength(1);
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assertIncludes(stdout, "mode: 'production'");
+    assertIncludes(stdout, "mode: 'development'");
+    assert.strictEqual(stdout.match(/mode: 'production'/g).length, 1);
+    assert.strictEqual(stdout.match(/mode: 'development'/g).length, 1);
   });
 });

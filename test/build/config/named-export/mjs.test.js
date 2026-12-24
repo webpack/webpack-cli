@@ -1,3 +1,5 @@
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
 const { run } = require("../../../utils/test-utils");
 
 describe("webpack cli", () => {
@@ -5,8 +7,8 @@ describe("webpack cli", () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["-c", "webpack.config.mjs"]);
 
     // Exit `1` because entry was not found
-    expect(exitCode).toBe(1);
-    expect(stderr).toMatch(/Default export is missing or nullish at/);
-    expect(stdout).toBeTruthy();
+    assert.strictEqual(exitCode, 1);
+    assert.match(stderr, /Default export is missing or nullish at/);
+    assert.ok(stdout);
   });
 });

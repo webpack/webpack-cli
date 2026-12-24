@@ -1,50 +1,56 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
-
-exports[`create-webpack-app cli recognizes '-t' as an alias for '--template' and '-f' as an alias for '--force' 1`] = `
+exports[`create-webpack-app cli > recognizes '-t' as an alias for '--template' and '-f' as an alias for '--force' 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
-  "devDependencies": {
-    "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-    "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
     "serve": "webpack serve",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
-}
-`;
-
-exports[`create-webpack-app cli should ask question when wrong template is supplied 1`] = `
-{
-  "description": "My webpack project",
   "devDependencies": {
     "webpack": "x.x.x",
     "webpack-cli": "x.x.x",
     "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
+    "workbox-webpack-plugin": "x.x.x"
+  }
+}
+`;
+
+exports[`create-webpack-app cli > should ask question when wrong template is supplied 1`] = `
+{
+  "version": "1.0.0",
+  "description": "My webpack project",
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
     "serve": "webpack serve",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
+  "devDependencies": {
+    "webpack": "x.x.x",
+    "webpack-cli": "x.x.x",
+    "webpack-dev-server": "x.x.x",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should chain PostCSS after a preprocessor when both are selected 1`] = `
+exports[`create-webpack-app cli > should chain PostCSS after a preprocessor when both are selected 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
+  "name": "webpack-project",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode=production --config-node-env=production",
+    "build:dev": "webpack --mode=development",
+    "watch": "webpack --watch"
+  },
   "devDependencies": {
     "autoprefixer": "x.x.x",
     "postcss": "x.x.x",
@@ -52,21 +58,13 @@ exports[`create-webpack-app cli should chain PostCSS after a preprocessor when b
     "sass": "x.x.x",
     "sass-loader": "x.x.x",
     "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-  },
-  "name": "webpack-project",
-  "scripts": {
-    "build": "webpack --mode=production --config-node-env=production",
-    "build:dev": "webpack --mode=development",
-    "watch": "webpack --watch",
-  },
-  "type": "module",
-  "version": "1.0.0",
+    "webpack-cli": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should chain PostCSS after a preprocessor when both are selected 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should chain PostCSS after a preprocessor when both are selected 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -125,31 +123,31 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should configure WDS as opted 1`] = `
+exports[`create-webpack-app cli > should configure WDS as opted 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
-  "devDependencies": {
-    "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-    "webpack-dev-server": "x.x.x",
-  },
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
     "serve": "webpack serve",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
+  "devDependencies": {
+    "webpack": "x.x.x",
+    "webpack-cli": "x.x.x",
+    "webpack-dev-server": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should configure WDS as opted 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should configure WDS as opted 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -196,30 +194,30 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should configure workbox-webpack-plugin as opted 1`] = `
+exports[`create-webpack-app cli > should configure workbox-webpack-plugin as opted 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
-  "devDependencies": {
-    "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
+  "devDependencies": {
+    "webpack": "x.x.x",
+    "webpack-cli": "x.x.x",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should configure workbox-webpack-plugin as opted 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should configure workbox-webpack-plugin as opted 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -265,32 +263,32 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate ES6 project correctly 1`] = `
+exports[`create-webpack-app cli > should generate ES6 project correctly 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
+  "name": "webpack-project",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode=production --config-node-env=production",
+    "build:dev": "webpack --mode=development",
+    "watch": "webpack --watch"
+  },
   "devDependencies": {
     "@babel/core": "x.x.x",
     "@babel/preset-env": "x.x.x",
     "babel-loader": "x.x.x",
     "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-  },
-  "name": "webpack-project",
-  "scripts": {
-    "build": "webpack --mode=production --config-node-env=production",
-    "build:dev": "webpack --mode=development",
-    "watch": "webpack --watch",
-  },
-  "type": "module",
-  "version": "1.0.0",
+    "webpack-cli": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate ES6 project correctly 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate ES6 project correctly 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -339,32 +337,32 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate default project when nothing is passed 1`] = `
+exports[`create-webpack-app cli > should generate default project when nothing is passed 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
-  "devDependencies": {
-    "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-    "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
     "serve": "webpack serve",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
+  "devDependencies": {
+    "webpack": "x.x.x",
+    "webpack-cli": "x.x.x",
+    "webpack-dev-server": "x.x.x",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate default project when nothing is passed 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate default project when nothing is passed 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -413,32 +411,32 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate default project when nothing is passed and handle conflicts 1`] = `
+exports[`create-webpack-app cli > should generate default project when nothing is passed and handle conflicts 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
-  "devDependencies": {
-    "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-    "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
     "serve": "webpack serve",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
+  "devDependencies": {
+    "webpack": "x.x.x",
+    "webpack-cli": "x.x.x",
+    "webpack-dev-server": "x.x.x",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate default project when nothing is passed and handle conflicts 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate default project when nothing is passed and handle conflicts 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -487,32 +485,32 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate default project when nothing is passed and handle conflicts 3`] = `
+exports[`create-webpack-app cli > should generate default project when nothing is passed and handle conflicts 3`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
+  "name": "webpack-project",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode=production --config-node-env=production",
+    "build:dev": "webpack --mode=development",
+    "watch": "webpack --watch"
+  },
   "devDependencies": {
     "@babel/core": "x.x.x",
     "@babel/preset-env": "x.x.x",
     "babel-loader": "x.x.x",
     "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-  },
-  "name": "webpack-project",
-  "scripts": {
-    "build": "webpack --mode=production --config-node-env=production",
-    "build:dev": "webpack --mode=development",
-    "watch": "webpack --watch",
-  },
-  "type": "module",
-  "version": "1.0.0",
+    "webpack-cli": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate default project when nothing is passed and handle conflicts 4`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate default project when nothing is passed and handle conflicts 4`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -561,32 +559,32 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate default project when nothing is passed and override when content exist 1`] = `
+exports[`create-webpack-app cli > should generate default project when nothing is passed and override when content exist 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
-  "devDependencies": {
-    "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-    "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
     "serve": "webpack serve",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
+  "devDependencies": {
+    "webpack": "x.x.x",
+    "webpack-cli": "x.x.x",
+    "webpack-dev-server": "x.x.x",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate default project when nothing is passed and override when content exist 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate default project when nothing is passed and override when content exist 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -635,32 +633,32 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate default project when nothing is passed and override when content exist 3`] = `
+exports[`create-webpack-app cli > should generate default project when nothing is passed and override when content exist 3`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
-  "devDependencies": {
-    "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-    "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
     "serve": "webpack serve",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
+  "devDependencies": {
+    "webpack": "x.x.x",
+    "webpack-cli": "x.x.x",
+    "webpack-dev-server": "x.x.x",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate default project when nothing is passed and override when content exist 4`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate default project when nothing is passed and override when content exist 4`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -709,54 +707,63 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate folders if non existing generation path is given 1`] = `
+exports[`create-webpack-app cli > should generate folders if non existing generation path is given 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
-  "devDependencies": {
-    "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-    "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
     "serve": "webpack serve",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
-}
-`;
-
-exports[`create-webpack-app cli should generate project when generationPath is supplied 1`] = `
-{
-  "description": "My webpack project",
   "devDependencies": {
     "webpack": "x.x.x",
     "webpack-cli": "x.x.x",
     "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
+    "workbox-webpack-plugin": "x.x.x"
+  }
+}
+`;
+
+exports[`create-webpack-app cli > should generate project when generationPath is supplied 1`] = `
+{
+  "version": "1.0.0",
+  "description": "My webpack project",
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
     "serve": "webpack serve",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
+  "devDependencies": {
+    "webpack": "x.x.x",
+    "webpack-cli": "x.x.x",
+    "webpack-dev-server": "x.x.x",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate react template with state and routing support with prompt answers 1`] = `
+exports[`create-webpack-app cli > should generate react template with state and routing support with prompt answers 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
+  "name": "my-webpack-project",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode=production --config-node-env=production",
+    "build:dev": "webpack --mode=development",
+    "watch": "webpack --watch",
+    "serve": "webpack serve"
+  },
   "devDependencies": {
     "@babel/core": "x.x.x",
     "@babel/preset-env": "x.x.x",
@@ -769,22 +776,13 @@ exports[`create-webpack-app cli should generate react template with state and ro
     "webpack": "x.x.x",
     "webpack-cli": "x.x.x",
     "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
-  "name": "my-webpack-project",
-  "scripts": {
-    "build": "webpack --mode=production --config-node-env=production",
-    "build:dev": "webpack --mode=development",
-    "serve": "webpack serve",
-    "watch": "webpack --watch",
-  },
-  "type": "module",
-  "version": "1.0.0",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate react template with state and routing support with prompt answers 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate react template with state and routing support with prompt answers 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -851,12 +849,21 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate react template with typescript 1`] = `
+exports[`create-webpack-app cli > should generate react template with typescript 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
+  "name": "my-webpack-project",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode=production --config-node-env=production",
+    "build:dev": "webpack --mode=development",
+    "watch": "webpack --watch",
+    "serve": "webpack serve"
+  },
   "devDependencies": {
     "@types/node": "x.x.x",
     "@types/react": "x.x.x",
@@ -870,22 +877,13 @@ exports[`create-webpack-app cli should generate react template with typescript 1
     "webpack": "x.x.x",
     "webpack-cli": "x.x.x",
     "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
-  "name": "my-webpack-project",
-  "scripts": {
-    "build": "webpack --mode=production --config-node-env=production",
-    "build:dev": "webpack --mode=development",
-    "serve": "webpack serve",
-    "watch": "webpack --watch",
-  },
-  "type": "module",
-  "version": "1.0.0",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate react template with typescript 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate react template with typescript 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -951,12 +949,21 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate svelte template with prompt answers 1`] = `
+exports[`create-webpack-app cli > should generate svelte template with prompt answers 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
+  "name": "my-webpack-project",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode=production --config-node-env=production",
+    "build:dev": "webpack --mode=development",
+    "watch": "webpack --watch",
+    "serve": "webpack serve"
+  },
   "devDependencies": {
     "@babel/core": "x.x.x",
     "@babel/preset-env": "x.x.x",
@@ -966,22 +973,13 @@ exports[`create-webpack-app cli should generate svelte template with prompt answ
     "webpack": "x.x.x",
     "webpack-cli": "x.x.x",
     "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
-  "name": "my-webpack-project",
-  "scripts": {
-    "build": "webpack --mode=production --config-node-env=production",
-    "build:dev": "webpack --mode=development",
-    "serve": "webpack serve",
-    "watch": "webpack --watch",
-  },
-  "type": "module",
-  "version": "1.0.0",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate svelte template with prompt answers 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate svelte template with prompt answers 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1057,12 +1055,21 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate svelte template with typescript 1`] = `
+exports[`create-webpack-app cli > should generate svelte template with typescript 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
+  "name": "my-webpack-project",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode=production --config-node-env=production",
+    "build:dev": "webpack --mode=development",
+    "watch": "webpack --watch",
+    "serve": "webpack serve"
+  },
   "devDependencies": {
     "@tsconfig/svelte": "x.x.x",
     "@types/node": "x.x.x",
@@ -1073,22 +1080,13 @@ exports[`create-webpack-app cli should generate svelte template with typescript 
     "webpack": "x.x.x",
     "webpack-cli": "x.x.x",
     "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
-  "name": "my-webpack-project",
-  "scripts": {
-    "build": "webpack --mode=production --config-node-env=production",
-    "build:dev": "webpack --mode=development",
-    "serve": "webpack serve",
-    "watch": "webpack --watch",
-  },
-  "type": "module",
-  "version": "1.0.0",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate svelte template with typescript 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate svelte template with typescript 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1166,34 +1164,34 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate typescript project correctly 1`] = `
+exports[`create-webpack-app cli > should generate typescript project correctly 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
-  "devDependencies": {
-    "typescript": "x.x.x",
-    "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-  },
-  "engines": {
-    "node": ">=22.18.0",
-  },
   "name": "webpack-project",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
-    "check:types": "tsc --noEmit",
     "watch": "webpack --watch",
+    "check:types": "tsc --noEmit"
   },
-  "type": "module",
-  "version": "1.0.0",
+  "devDependencies": {
+    "typescript": "x.x.x",
+    "webpack": "x.x.x",
+    "webpack-cli": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate typescript project correctly 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate typescript project correctly 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1241,12 +1239,21 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate vue template with store and router support on prompt answers 1`] = `
+exports[`create-webpack-app cli > should generate vue template with store and router support on prompt answers 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
+  "name": "my-webpack-project",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode=production --config-node-env=production",
+    "build:dev": "webpack --mode=development",
+    "watch": "webpack --watch",
+    "serve": "webpack serve"
+  },
   "devDependencies": {
     "@babel/core": "x.x.x",
     "@babel/preset-env": "x.x.x",
@@ -1259,22 +1266,13 @@ exports[`create-webpack-app cli should generate vue template with store and rout
     "webpack": "x.x.x",
     "webpack-cli": "x.x.x",
     "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
-  "name": "my-webpack-project",
-  "scripts": {
-    "build": "webpack --mode=production --config-node-env=production",
-    "build:dev": "webpack --mode=development",
-    "serve": "webpack serve",
-    "watch": "webpack --watch",
-  },
-  "type": "module",
-  "version": "1.0.0",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate vue template with store and router support on prompt answers 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate vue template with store and router support on prompt answers 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import { VueLoaderPlugin } from "vue-loader";
 import path from "node:path";
@@ -1361,12 +1359,21 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should generate vue template with typescript 1`] = `
+exports[`create-webpack-app cli > should generate vue template with typescript 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
+  "name": "my-webpack-project",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode=production --config-node-env=production",
+    "build:dev": "webpack --mode=development",
+    "watch": "webpack --watch",
+    "serve": "webpack serve"
+  },
   "devDependencies": {
     "@types/node": "x.x.x",
     "@vue/compiler-sfc": "x.x.x",
@@ -1379,22 +1386,13 @@ exports[`create-webpack-app cli should generate vue template with typescript 1`]
     "webpack": "x.x.x",
     "webpack-cli": "x.x.x",
     "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
-  "name": "my-webpack-project",
-  "scripts": {
-    "build": "webpack --mode=production --config-node-env=production",
-    "build:dev": "webpack --mode=development",
-    "serve": "webpack serve",
-    "watch": "webpack --watch",
-  },
-  "type": "module",
-  "version": "1.0.0",
+    "workbox-webpack-plugin": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should generate vue template with typescript 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should generate vue template with typescript 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import { VueLoaderPlugin } from "vue-loader";
 import path from "node:path";
@@ -1484,32 +1482,32 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should scaffold PostCSS on top of the built-in CSS support when selected 1`] = `
+exports[`create-webpack-app cli > should scaffold PostCSS on top of the built-in CSS support when selected 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
+  "name": "webpack-project",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode=production --config-node-env=production",
+    "build:dev": "webpack --mode=development",
+    "watch": "webpack --watch"
+  },
   "devDependencies": {
     "autoprefixer": "x.x.x",
     "postcss": "x.x.x",
     "postcss-loader": "x.x.x",
     "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-  },
-  "name": "webpack-project",
-  "scripts": {
-    "build": "webpack --mode=production --config-node-env=production",
-    "build:dev": "webpack --mode=development",
-    "watch": "webpack --watch",
-  },
-  "type": "module",
-  "version": "1.0.0",
+    "webpack-cli": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should scaffold PostCSS on top of the built-in CSS support when selected 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should scaffold PostCSS on top of the built-in CSS support when selected 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1563,31 +1561,31 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should scaffold a preprocessor through the built-in CSS support when selected 1`] = `
+exports[`create-webpack-app cli > should scaffold a preprocessor through the built-in CSS support when selected 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
+  "name": "webpack-project",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode=production --config-node-env=production",
+    "build:dev": "webpack --mode=development",
+    "watch": "webpack --watch"
+  },
   "devDependencies": {
     "sass": "x.x.x",
     "sass-loader": "x.x.x",
     "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-  },
-  "name": "webpack-project",
-  "scripts": {
-    "build": "webpack --mode=production --config-node-env=production",
-    "build:dev": "webpack --mode=development",
-    "watch": "webpack --watch",
-  },
-  "type": "module",
-  "version": "1.0.0",
+    "webpack-cli": "x.x.x"
+  }
 }
 `;
 
-exports[`create-webpack-app cli should scaffold a preprocessor through the built-in CSS support when selected 2`] = `
-"// Generated using webpack-cli https://github.com/webpack/webpack-cli
+exports[`create-webpack-app cli > should scaffold a preprocessor through the built-in CSS support when selected 2`] = `
+// Generated using webpack-cli https://github.com/webpack/webpack-cli
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1636,44 +1634,44 @@ export default () => {
     }
     return config;
 };
-"
+
 `;
 
-exports[`create-webpack-app cli should work with 'new' alias 1`] = `
+exports[`create-webpack-app cli > should work with 'new' alias 1`] = `
 {
+  "version": "1.0.0",
   "description": "My webpack project",
-  "devDependencies": {
-    "webpack": "x.x.x",
-    "webpack-cli": "x.x.x",
-    "webpack-dev-server": "x.x.x",
-    "workbox-webpack-plugin": "x.x.x",
-  },
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
     "serve": "webpack serve",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
-}
-`;
-
-exports[`create-webpack-app cli uses yarn as the package manager when opted 1`] = `
-{
-  "description": "My webpack project",
   "devDependencies": {
     "webpack": "x.x.x",
     "webpack-cli": "x.x.x",
-  },
+    "webpack-dev-server": "x.x.x",
+    "workbox-webpack-plugin": "x.x.x"
+  }
+}
+`;
+
+exports[`create-webpack-app cli > uses yarn as the package manager when opted 1`] = `
+{
+  "version": "1.0.0",
+  "description": "My webpack project",
   "name": "webpack-project",
+  "type": "module",
   "scripts": {
     "build": "webpack --mode=production --config-node-env=production",
     "build:dev": "webpack --mode=development",
-    "watch": "webpack --watch",
+    "watch": "webpack --watch"
   },
-  "type": "module",
-  "version": "1.0.0",
+  "devDependencies": {
+    "webpack": "x.x.x",
+    "webpack-cli": "x.x.x"
+  }
 }
 `;

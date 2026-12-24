@@ -1,7 +1,10 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const { existsSync } = require("node:fs");
 const { resolve } = require("node:path");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../../utils/assert");
 const { cleanStderr, readFile, run } = require("../../../utils/test-utils");
 
 describe("multiple entries", () => {
@@ -13,20 +16,20 @@ describe("multiple entries", () => {
       "./src/b.js",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(cleanStderr(stderr)).toBeFalsy();
-    expect(stdout).toBeTruthy();
-    expect(existsSync(resolve(__dirname, "./dist/main.js"))).toBeTruthy();
+    assert.strictEqual(exitCode, 0);
+    assert.strictEqual(cleanStderr(stderr), "");
+    assert.ok(stdout);
+    assert.ok(existsSync(resolve(__dirname, "./dist/main.js")));
 
     let data;
 
     try {
       data = await readFile(resolve(__dirname, "./dist/main.js"), "utf8");
     } catch (error) {
-      expect(error).toBeNull();
+      assert.strictEqual(error, null);
     }
 
-    expect(data).toContain("Hello from a.js");
-    expect(data).toContain("Hello from b.js");
+    assertIncludes(data, "Hello from a.js");
+    assertIncludes(data, "Hello from b.js");
   });
 });

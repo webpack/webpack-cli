@@ -1,34 +1,38 @@
 "use strict";
 
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+const { assertIncludes } = require("../../utils/assert");
 const { run } = require("../../utils/test-utils");
 
 describe("progress flag", () => {
   it("should show progress", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--progress"]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr).not.toMatch(/\[webpack\.Progress] \d+ ms setup/);
-    expect(stderr).toContain("[webpack.Progress] 100%");
-    expect(stdout).toContain("main.js");
+    assert.strictEqual(exitCode, 0);
+    assert.doesNotMatch(stderr, /\[webpack\.Progress] \d+ ms setup/);
+    assertIncludes(stderr, "[webpack.Progress] 100%");
+    assertIncludes(stdout, "main.js");
   });
 
   it('should support the "profile" value', async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--progress=profile"]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr).toMatch(/\[webpack\.Progress] \d+ ms setup/);
-    expect(stderr).toContain("[webpack.Progress] 100%");
-    expect(stdout).toContain("main.js");
+    assert.strictEqual(exitCode, 0);
+    assert.match(stderr, /\[webpack\.Progress] \d+ ms setup/);
+    assertIncludes(stderr, "[webpack.Progress] 100%");
+    assertIncludes(stdout, "main.js");
   });
 
   it("should not support invalid value", async () => {
     const { exitCode, stderr, stdout } = await run(__dirname, ["--progress=unknown"]);
 
-    expect(exitCode).toBe(2);
-    expect(stderr).toContain(
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(
+      stderr,
       "'unknown' is an invalid value for the --progress option. Only 'profile' is allowed.",
     );
-    expect(stdout).toBeFalsy();
+    assert.strictEqual(stdout, "");
   });
 
   it("should not add duplicate plugins", async () => {
@@ -38,11 +42,11 @@ describe("progress flag", () => {
       "--progress",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr).not.toMatch(/\[webpack\.Progress] \d+ ms setup/);
-    expect(stderr).toContain("[webpack.Progress] 100%");
-    expect(stdout).toContain("main.js");
-    expect(stdout.match(/ProgressPlugin/g)).toHaveLength(1);
+    assert.strictEqual(exitCode, 0);
+    assert.doesNotMatch(stderr, /\[webpack\.Progress] \d+ ms setup/);
+    assertIncludes(stderr, "[webpack.Progress] 100%");
+    assertIncludes(stdout, "main.js");
+    assert.strictEqual(stdout.match(/ProgressPlugin/g).length, 1);
   });
 
   it("should work with multiple compilers", async () => {
@@ -52,11 +56,11 @@ describe("progress flag", () => {
       "--progress",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr).not.toMatch(/\[webpack\.Progress] \d+ ms setup/);
-    expect(stderr).toContain("[webpack.Progress] 100% [first]");
-    expect(stderr).toContain("[webpack.Progress] 100% [second]");
-    expect(stdout).toContain("main.js");
+    assert.strictEqual(exitCode, 0);
+    assert.doesNotMatch(stderr, /\[webpack\.Progress] \d+ ms setup/);
+    assertIncludes(stderr, "[webpack.Progress] 100% [first]");
+    assertIncludes(stderr, "[webpack.Progress] 100% [second]");
+    assertIncludes(stdout, "main.js");
   });
 
   it("should work with multiple compilers and reuse existing if present", async () => {
@@ -66,10 +70,10 @@ describe("progress flag", () => {
       "--progress",
     ]);
 
-    expect(exitCode).toBe(0);
-    expect(stderr).not.toMatch(/\[webpack\.Progress] \d+ ms setup/);
-    expect(stderr).toContain("[webpack.Progress] 100% [second]");
-    expect(stdout).toContain("main.js");
-    expect(stdout.match(/ProgressPlugin/g)).toHaveLength(1);
+    assert.strictEqual(exitCode, 0);
+    assert.doesNotMatch(stderr, /\[webpack\.Progress] \d+ ms setup/);
+    assertIncludes(stderr, "[webpack.Progress] 100% [second]");
+    assertIncludes(stdout, "main.js");
+    assert.strictEqual(stdout.match(/ProgressPlugin/g).length, 1);
   });
 });

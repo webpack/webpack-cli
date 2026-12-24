@@ -1,6 +1,8 @@
+const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const fs = require("node:fs");
 const path = require("node:path");
+const { before, beforeEach, describe, it, mock } = require("node:test");
 
 let CLI;
 
@@ -20,12 +22,12 @@ const processWith = (result) => () => {
 
 const installed = processWith(0);
 const missing = processWith(Object.assign(new Error("spawn ENOENT"), { code: "ENOENT" }));
-const spawnMock = jest.fn(installed);
+const spawnMock = mock.fn(installed);
 
-jest.unstable_mockModule("node:child_process", () => ({
-  default: { spawn: spawnMock },
-  spawn: spawnMock,
-}));
+mock.module("node:child_process", {
+  defaultExport: { spawn: spawnMock },
+  namedExports: { spawn: spawnMock },
+});
 
 describe("getPackageManager", () => {
   let cli;
@@ -39,9 +41,9 @@ describe("getPackageManager", () => {
   const testAllPath = path.resolve(__dirname, "test-all-lock");
   const noLockPath = path.resolve(__dirname, "no-lock-files");
 
-  const cwdSpy = jest.spyOn(process, "cwd");
+  const cwdSpy = mock.method(process, "cwd");
 
-  beforeAll(async () => {
+  before(async () => {
     ({ default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
 
     // package-lock.json is ignored by .gitignore, so we simply
@@ -59,96 +61,97 @@ describe("getPackageManager", () => {
   beforeEach(() => {
     cli = new CLI();
 
-    spawnMock.mockClear();
-    spawnMock.mockImplementation(installed);
+    spawnMock.mock.resetCalls();
+    spawnMock.mock.mockImplementation(installed);
   });
 
   it("should find yarn.lock", async () => {
-    cwdSpy.mockReturnValue(testYarnLockPath);
+    cwdSpy.mock.mockImplementation(() => testYarnLockPath);
 
-    expect(await cli.getDefaultPackageManager()).toBe("yarn");
-    expect(spawnMock).not.toHaveBeenCalled();
+    assert.strictEqual(await cli.getDefaultPackageManager(), "yarn");
+    assert.strictEqual(spawnMock.mock.callCount(), 0);
   });
 
   it("should find package-lock.json", async () => {
-    cwdSpy.mockReturnValue(testNpmLockPath);
+    cwdSpy.mock.mockImplementation(() => testNpmLockPath);
 
-    expect(await cli.getDefaultPackageManager()).toBe("npm");
-    expect(spawnMock).not.toHaveBeenCalled();
+    assert.strictEqual(await cli.getDefaultPackageManager(), "npm");
+    assert.strictEqual(spawnMock.mock.callCount(), 0);
   });
 
   it("should find pnpm-lock.yaml", async () => {
-    cwdSpy.mockReturnValue(testPnpmLockPath);
+    cwdSpy.mock.mockImplementation(() => testPnpmLockPath);
 
-    expect(await cli.getDefaultPackageManager()).toBe("pnpm");
-    expect(spawnMock).not.toHaveBeenCalled();
+    assert.strictEqual(await cli.getDefaultPackageManager(), "pnpm");
+    assert.strictEqual(spawnMock.mock.callCount(), 0);
   });
 
   it("should prioritize npm over pnpm", async () => {
-    cwdSpy.mockReturnValue(testNpmAndPnpmPath);
+    cwdSpy.mock.mockImplementation(() => testNpmAndPnpmPath);
 
-    expect(await cli.getDefaultPackageManager()).toBe("npm");
-    expect(spawnMock).not.toHaveBeenCalled();
+    assert.strictEqual(await cli.getDefaultPackageManager(), "npm");
+    assert.strictEqual(spawnMock.mock.callCount(), 0);
   });
 
   it("should prioritize npm over yarn", async () => {
-    cwdSpy.mockReturnValue(testNpmAndYarnPath);
+    cwdSpy.mock.mockImplementation(() => testNpmAndYarnPath);
 
-    expect(await cli.getDefaultPackageManager()).toBe("npm");
-    expect(spawnMock).not.toHaveBeenCalled();
+    assert.strictEqual(await cli.getDefaultPackageManager(), "npm");
+    assert.strictEqual(spawnMock.mock.callCount(), 0);
   });
 
   it("should prioritize yarn over pnpm", async () => {
-    cwdSpy.mockReturnValue(testYarnAndPnpmPath);
+    cwdSpy.mock.mockImplementation(() => testYarnAndPnpmPath);
 
-    expect(await cli.getDefaultPackageManager()).toBe("yarn");
-    expect(spawnMock).not.toHaveBeenCalled();
+    assert.strictEqual(await cli.getDefaultPackageManager(), "yarn");
+    assert.strictEqual(spawnMock.mock.callCount(), 0);
   });
 
   it("should prioritize npm with many lock files", async () => {
-    cwdSpy.mockReturnValue(testAllPath);
+    cwdSpy.mock.mockImplementation(() => testAllPath);
 
-    expect(await cli.getDefaultPackageManager()).toBe("npm");
-    expect(spawnMock).not.toHaveBeenCalled();
+    assert.strictEqual(await cli.getDefaultPackageManager(), "npm");
+    assert.strictEqual(spawnMock.mock.callCount(), 0);
   });
 
   it("should prioritize global npm over other package managers", async () => {
-    cwdSpy.mockReturnValue(noLockPath);
+    cwdSpy.mock.mockImplementation(() => noLockPath);
 
-    expect(await cli.getDefaultPackageManager()).toBe("npm");
-    expect(spawnMock).toHaveBeenCalledTimes(1);
+    assert.strictEqual(await cli.getDefaultPackageManager(), "npm");
+    assert.strictEqual(spawnMock.mock.callCount(), 1);
   });
 
   it("should find yarn when npm is missing", async () => {
-    cwdSpy.mockReturnValue(noLockPath);
-    spawnMock.mockImplementationOnce(missing);
+    cwdSpy.mock.mockImplementation(() => noLockPath);
+    spawnMock.mock.mockImplementationOnce(missing);
 
-    expect(await cli.getDefaultPackageManager()).toBe("yarn");
-    expect(spawnMock).toHaveBeenCalledTimes(2);
+    assert.strictEqual(await cli.getDefaultPackageManager(), "yarn");
+    assert.strictEqual(spawnMock.mock.callCount(), 2);
   });
 
   it("should find pnpm when npm fails and yarn is missing", async () => {
-    cwdSpy.mockReturnValue(noLockPath);
+    cwdSpy.mock.mockImplementation(() => noLockPath);
     // On Windows a missing command fails in the shell
-    spawnMock.mockImplementationOnce(processWith(1)).mockImplementationOnce(missing);
+    spawnMock.mock.mockImplementationOnce(processWith(1), 0);
+    spawnMock.mock.mockImplementationOnce(missing, 1);
 
-    expect(await cli.getDefaultPackageManager()).toBe("pnpm");
-    expect(spawnMock).toHaveBeenCalledTimes(3);
+    assert.strictEqual(await cli.getDefaultPackageManager(), "pnpm");
+    assert.strictEqual(spawnMock.mock.callCount(), 3);
   });
 
   it("should throw error if no package manager is found", async () => {
-    cwdSpy.mockReturnValue(noLockPath);
-    spawnMock.mockImplementation(missing);
-    const mockExit = jest.spyOn(process, "exit").mockImplementation(() => {});
+    cwdSpy.mock.mockImplementation(() => noLockPath);
+    spawnMock.mock.mockImplementation(missing);
+    const mockExit = mock.method(process, "exit", () => {});
     // Do not print warning in CI
-    const consoleMock = jest.spyOn(console, "error").mockImplementation(() => {});
+    const consoleMock = mock.method(console, "error", () => {});
 
-    expect(await cli.getDefaultPackageManager()).toBeFalsy();
-    expect(mockExit).toHaveBeenCalledWith(2);
-    expect(consoleMock).toHaveBeenCalledTimes(1);
-    expect(spawnMock).toHaveBeenCalledTimes(3); // 3 calls for npm, yarn and pnpm
+    assert.ok(!(await cli.getDefaultPackageManager()));
+    assert.deepStrictEqual(mockExit.mock.calls[0].arguments, [2]);
+    assert.strictEqual(consoleMock.mock.callCount(), 1);
+    assert.strictEqual(spawnMock.mock.callCount(), 3); // 3 calls for npm, yarn and pnpm
 
-    mockExit.mockRestore();
-    consoleMock.mockRestore();
+    mockExit.mock.restore();
+    consoleMock.mock.restore();
   });
 });

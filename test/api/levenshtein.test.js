@@ -1,50 +1,53 @@
+const assert = require("node:assert/strict");
+const { before, describe, it } = require("node:test");
+
 // The CLI uses this through the private `WebpackCLI.#distance`; it is exported
 // from the module so these unit tests can exercise the algorithm directly.
 let distance;
 
 describe("distance", () => {
-  beforeAll(async () => {
+  before(async () => {
     ({ distance } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs"));
   });
 
   it("should return 0 for equal strings", () => {
-    expect(distance("", "")).toBe(0);
-    expect(distance("webpack", "webpack")).toBe(0);
+    assert.strictEqual(distance("", ""), 0);
+    assert.strictEqual(distance("webpack", "webpack"), 0);
   });
 
   it("should return the length of the other string when one is empty", () => {
-    expect(distance("", "abc")).toBe(3);
-    expect(distance("abc", "")).toBe(3);
+    assert.strictEqual(distance("", "abc"), 3);
+    assert.strictEqual(distance("abc", ""), 3);
   });
 
   it("should not depend on argument order", () => {
-    expect(distance("kitten", "sitting")).toBe(distance("sitting", "kitten"));
+    assert.strictEqual(distance("kitten", "sitting"), distance("sitting", "kitten"));
   });
 
   it("should count single edits", () => {
-    expect(distance("server", "serve")).toBe(1);
-    expect(distance("test", "tests")).toBe(1);
-    expect(distance("cat", "car")).toBe(1);
+    assert.strictEqual(distance("server", "serve"), 1);
+    assert.strictEqual(distance("test", "tests"), 1);
+    assert.strictEqual(distance("cat", "car"), 1);
   });
 
   it("should compute classic distances", () => {
-    expect(distance("kitten", "sitting")).toBe(3);
-    expect(distance("flying", "sailing")).toBe(4);
+    assert.strictEqual(distance("kitten", "sitting"), 3);
+    assert.strictEqual(distance("flying", "sailing"), 4);
   });
 
   it("should handle strings longer than 32 characters", () => {
     const a = "a".repeat(40);
     const b = `${"a".repeat(39)}b`;
 
-    expect(distance(a, b)).toBe(1);
-    expect(distance("a".repeat(40), "b".repeat(40))).toBe(40);
+    assert.strictEqual(distance(a, b), 1);
+    assert.strictEqual(distance("a".repeat(40), "b".repeat(40)), 40);
   });
 
   it("should handle a long string against a much shorter one", () => {
     const long = "abcdefghijklmnopqrstuvwxyz0123456789ABCD";
 
-    expect(long).toHaveLength(40);
-    expect(distance(long, "abcde")).toBe(35);
-    expect(distance("abcde", long)).toBe(35);
+    assert.strictEqual(long.length, 40);
+    assert.strictEqual(distance(long, "abcde"), 35);
+    assert.strictEqual(distance("abcde", long), 35);
   });
 });
