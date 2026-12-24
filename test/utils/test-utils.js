@@ -34,6 +34,14 @@ const processKill = (process) => {
 /** @typedef {Record<string, any>} TestOptions */
 
 /**
+ * `taskkill` can stop a process while it writes its coverage, Node.js fails on such an incomplete file.
+ * @param {TestOptions} options Options for tests
+ * @returns {TestOptions} options for a process which the tests kill
+ */
+const killableOptions = (options) =>
+  isWindows ? { ...options, env: { NODE_V8_COVERAGE: undefined, ...options.env } } : options;
+
+/**
  * Webpack CLI test runner.
  * @param {import("execa")} execa execa API
  * @param {string} cwd The path to folder that contains test
@@ -81,7 +89,7 @@ const run = async (cwd, args = [], options = {}) => {
  */
 const runWatch = async (cwd, args = [], options = {}) => {
   const execa = await import("execa");
-  const process = createProcess(execa, cwd, args, options);
+  const process = createProcess(execa, cwd, args, killableOptions(options));
   const outputKillStr = options.killString || /webpack \d+\.\d+\.\d/;
   const { stdoutKillStr } = options;
   const { stderrKillStr } = options;
@@ -146,9 +154,7 @@ const runWatch = async (cwd, args = [], options = {}) => {
  */
 const runPromptWithAnswers = async (cwd, args, answers = [], options = {}) => {
   const execa = await import("execa");
-  const proc = createProcess(execa, cwd, args, {
-    ...options,
-  });
+  const proc = createProcess(execa, cwd, args, killableOptions(options));
 
   proc.stdin.setDefaultEncoding("utf8");
 
