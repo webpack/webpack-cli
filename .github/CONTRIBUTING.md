@@ -49,7 +49,7 @@ In case you are suggesting a new feature, we will match your idea with our curre
 ## Setup
 
 - Install [Node.js](https://nodejs.org/) if you don't have it already.
-  _Note: Node.js 22.15 or greater is required to run `npm run lint`, and `npm test` which runs it first._
+  _Note: Node.js 22.18 or greater is required to run `npm run lint`, and `npm test` which runs it first._
 
 - Fork the **webpack-cli** repo at [https://github.com/webpack/webpack-cli](https://github.com/webpack/webpack-cli).
 
