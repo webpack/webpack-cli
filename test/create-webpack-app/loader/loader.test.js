@@ -1,6 +1,7 @@
 "use strict";
 
-const { existsSync } = require("node:fs");
+const { spawnSync } = require("node:child_process");
+const { existsSync, readFileSync } = require("node:fs");
 const { join, resolve } = require("node:path");
 
 // eslint-disable-next-line jest/no-confusing-set-timeout
@@ -62,6 +63,17 @@ describe("loader command", () => {
     ({ stdout } = await run(path, []));
 
     expect(stdout).toContain("my-loader");
+
+    // The scaffolded tests have to pass too
+    const { scripts } = JSON.parse(readFileSync(join(defaultLoaderPath, "package.json"), "utf8"));
+    const { status, stdout: testOutput } = spawnSync(
+      process.execPath,
+      scripts.test.split(" ").slice(1),
+      { cwd: defaultLoaderPath, encoding: "utf8" },
+    );
+
+    expect(testOutput).toMatch(/fail 0/);
+    expect(status).toBe(0);
   });
 
   it("should scaffold loader template with a given name", async () => {

@@ -1,3 +1,1 @@
-import foo from "./foo"; // eslint-disable-line
-
-console.log(foo);
+console.log("simple file");

@@ -12,19 +12,19 @@
   </main>
 </template>
 
-<script<% if (langType === 'TypeScript') { %> lang="ts"<% } %> setup>
+<script<% if (langType === 'Typescript') { %> lang="ts"<% } %> setup>
 import webpackLogo from '../assets/webpack.png';
 
-<% if (langType === 'TypeScript') { %>
+<% if (langType === 'Typescript') { %>
 
 interface Props {
   msg: string
 }
 
-const props = defineProps<Props>()
+defineProps<Props>()
 <% } else { %>
 
-const props = defineProps({
+defineProps({
   msg: {
     type: String,
     required: true

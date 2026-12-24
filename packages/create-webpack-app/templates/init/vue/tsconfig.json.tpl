@@ -15,8 +15,8 @@
     "isolatedModules": true,
     "rewriteRelativeImportExtensions": true,
     "types": [
-      "webpack-env",
-      "vue-router"
+      "node",
+      "webpack/module"
     ],
     "paths": {
       "@/*": [
@@ -32,7 +32,8 @@
   "include": [
     "src/**/*.ts",
     "src/**/*.tsx",
-    "src/**/*.vue"
+    "src/**/*.vue",
+    "index.d.ts"
   ],
   "exclude": [
     "node_modules"

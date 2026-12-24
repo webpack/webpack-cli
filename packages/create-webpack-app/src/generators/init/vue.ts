@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { type DynamicActionsFunction, type NodePlopAPI } from "node-plop";
 import { type ActionType, type Answers, type FileRecord } from "../../types.js";
 import getTsLoaderPackages from "../../utils/ts-loader-packages.js";
+import getTypescriptConfigPackages from "../../utils/typescript-config-packages.js";
 
 const STYLE_EXTENSIONS: Record<string, string> = {
   SASS: "scss",
@@ -93,7 +94,11 @@ export default async function vueInitGenerator(plop: NodePlopAPI) {
           devDependencies.push("babel-loader", "@babel/core", "@babel/preset-env");
           break;
         case "Typescript":
-          devDependencies.push(...getTsLoaderPackages());
+          devDependencies.push(
+            ...getTsLoaderPackages(),
+            ...getTypescriptConfigPackages(),
+            "@types/node",
+          );
           break;
       }
 
@@ -153,6 +158,7 @@ export default async function vueInitGenerator(plop: NodePlopAPI) {
           answers.entry = "./src/main.ts";
           files.push(
             { filePath: "tsconfig.json", fileType: "text" },
+            { filePath: "index.d.ts", fileType: "text" },
             { filePath: answers.entry as string, fileType: "text" },
           );
           break;

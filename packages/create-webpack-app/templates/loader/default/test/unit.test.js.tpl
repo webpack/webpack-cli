@@ -1,30 +1,16 @@
-import fs from 'fs';
-import { runLoaders } from 'loader-runner';
-import { getFixtureResource, getFixture, getLoader } from './test-utils';
+const assert = require("node:assert");
+const fs = require("node:fs");
+const test = require("node:test");
+const loader = require("../src/index.js");
+const { getFixture } = require("./test-utils");
 
-const loaders = getLoader();
+test("should keep the source and prepend information about the module", () => {
+  const resource = getFixture("simple-file");
+  const source = fs.readFileSync(resource, "utf8");
+  const context = { loaders: [], resource, request: resource, version: 2, webpack: true };
+  const result = loader.call(context, source);
 
-describe('Example Loader Tests: Fixture: simple-file', () => {
-	const fixtureName = 'simple-file';
-	const resource = getFixture(fixtureName);
-
-	test('loaded file should be different', async (done) => {
-		const originalSource = fs.readFileSync(resource);
-    runLoaders({ resource: getFixtureResource(fixtureName), loaders }, (_, result) => {
-		  expect(result).not.toEqual(originalSource);
-      done();
-    })
-	});
-
-	test('loader prepends correct information', async (done) => {
-		runLoaders({ resource: getFixtureResource(fixtureName), loaders }, (_, result) => {
-      const resultMatcher = expect.arrayContaining([
-        expect.stringContaining(' * Original Source From Loader'),
-      ]);
-
-      expect(result).toEqual(resultMatcher);
-      expect(result).toMatchSnapshot();
-      done();
-    })
-	});
+  assert.notStrictEqual(result, source);
+  assert.ok(result.endsWith(source));
+  assert.match(result, /\* Original Source From Loader/);
 });

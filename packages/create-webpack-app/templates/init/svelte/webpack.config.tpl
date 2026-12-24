@@ -13,8 +13,9 @@ const isProduction = process.env.NODE_ENV === "production";
 /** @type {import("webpack").Configuration} */
 const config <% if (langType === "Typescript") { %>: Configuration <% } %>= {
     // The page itself is the entry: webpack bundles the scripts and stylesheets
-    // it references and emits it as `dist/index.html`.
-    entry: { index: "./index.html" },
+    // it references and emits it as `dist/index.html`. The name of the entry must
+    // differ from the names of the scripts on the page, the dev server adds its own.
+    entry: { page: "./index.html" },
     output: {
         path: path.resolve(__dirname, "dist"),
     },<% if (devServer) { %>

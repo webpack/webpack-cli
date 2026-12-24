@@ -12,7 +12,8 @@
     </body>
     <% if (workboxWebpackPlugin) { %>
     <script>
-        if ("serviceWorker" in navigator) {
+        // The service worker is generated only by the production build
+        if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
             window.addEventListener("load", () => {
                 navigator.serviceWorker
                     .register("service-worker.js")

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { type DynamicActionsFunction, type NodePlopAPI } from "node-plop";
 import { type ActionType, type Answers, type FileRecord } from "../../types.js";
 import getTsLoaderPackages from "../../utils/ts-loader-packages.js";
+import getTypescriptConfigPackages from "../../utils/typescript-config-packages.js";
 
 const STYLE_EXTENSIONS: Record<string, string> = {
   SASS: "scss",
@@ -85,7 +86,12 @@ export default async function svelteInitGenerator(plop: NodePlopAPI) {
           devDependencies.push("babel-loader", "@babel/core", "@babel/preset-env");
           break;
         case "Typescript":
-          devDependencies.push(...getTsLoaderPackages(), "@tsconfig/svelte");
+          devDependencies.push(
+            ...getTsLoaderPackages(),
+            ...getTypescriptConfigPackages(),
+            "@types/node",
+            "@tsconfig/svelte",
+          );
           break;
       }
 

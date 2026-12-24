@@ -76,6 +76,10 @@ const readFromPkgJSON = (path) => {
   const pkgJSON = JSON.parse(readFileSync(pkgJSONPath, "utf8"));
   const { devDependencies: devDeps } = pkgJSON;
 
+  // These depend on the version of Node.js running the tests, `generators.test.js` checks them
+  delete devDeps.tsx;
+  if (pkgJSON.engines) pkgJSON.engines.node = "x.x.x";
+
   // Update devDeps versions to be x.x.x to prevent frequent snapshot updates
   for (const dep of Object.keys(devDeps)) devDeps[dep] = "x.x.x";
 
@@ -409,7 +413,7 @@ describe("create-webpack-app cli", () => {
     // The page is the entry, and nothing loads HTML or CSS
     const config = readFromWebpackConfig(dir);
 
-    expect(config).toContain('entry: { index: "./index.html" }');
+    expect(config).toContain('entry: { page: "./index.html" }');
     expect(config).not.toContain("html-webpack-plugin");
     expect(config).not.toContain('"css-loader"');
     expect(config).not.toContain("mini-css-extract-plugin");

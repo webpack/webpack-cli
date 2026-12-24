@@ -1,4 +1,5 @@
-const { existsSync, mkdirSync } = require("node:fs");
+const { spawnSync } = require("node:child_process");
+const { existsSync, mkdirSync, readFileSync } = require("node:fs");
 const { join, resolve } = require("node:path");
 const { normalizeStdout, uniqueDirectoryForTest } = require("../test.utils");
 const { createPathDependentUtils } = require("../test.utils");
@@ -57,6 +58,17 @@ describe("plugin command", () => {
       "./examples/simple/webpack.config.js",
     ]);
     expect(normalizeStdout(stdout2)).toContain("Hello World!");
+
+    // The scaffolded tests have to pass too
+    const { scripts } = JSON.parse(readFileSync(join(defaultPluginPath, "package.json"), "utf8"));
+    const { status, stdout: testOutput } = spawnSync(
+      process.execPath,
+      scripts.test.split(" ").slice(1),
+      { cwd: defaultPluginPath, encoding: "utf8" },
+    );
+
+    expect(testOutput).toMatch(/fail 0/);
+    expect(status).toBe(0);
   });
 
   it("should scaffold plugin template with a given name", async () => {

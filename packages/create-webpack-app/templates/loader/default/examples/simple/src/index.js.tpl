@@ -1,10 +1,8 @@
-import esmModule from './static-esm-module';
-
-const getLazyModule = () => System.import('./lazy-module');
+import esmModule from "./static-esm-module";
 
 setTimeout(() => {
-  getLazyModule.then((modDefault) => {
-    console.log(modDefault);
+  import("./lazy-module").then((lazyModule) => {
+    console.log(lazyModule.default);
   });
 }, 300);
 
