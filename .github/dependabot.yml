@@ -17,11 +17,6 @@ updates:
         versions: [">=6"]
       - dependency-name: "execa"
         versions: [">=10"]
-      # `typescript-eslint` doesn't support TypeScript 7, which `ts-loader` 10 needs
-      - dependency-name: "typescript"
-        versions: [">=7"]
-      - dependency-name: "ts-loader"
-        versions: [">=10"]
     groups:
       dependencies:
         patterns:

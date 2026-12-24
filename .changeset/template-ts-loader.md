@@ -2,4 +2,4 @@
 "create-webpack-app": patch
 ---
 
-Install `ts-loader@9` in TypeScript projects, because `ts-loader@10` needs TypeScript 7 and failed the installation.
+Install TypeScript 7 and `ts-loader@10` in TypeScript projects, or TypeScript 6 and `ts-loader@9` on Node.js below 22.12, because mixing them failed the installation.
