@@ -3384,7 +3384,10 @@ class WebpackCLI {
             const configFilePath = isFileURL ? fileURLToPath(configPath) : path.resolve(configPath);
             const { jsVariants, extensions } = await import("interpret");
 
-            let interpreted = Object.keys(jsVariants).find((variant) => variant === ext);
+            // `path.extname()` returns only the last part of an extension like `.coffee.md`
+            let interpreted = Object.keys(jsVariants).find((variant) =>
+              configFilePath.toLowerCase().endsWith(variant),
+            );
 
             if (!interpreted && ext.endsWith(".cts")) {
               interpreted = jsVariants[".ts"] as string;
@@ -3412,7 +3415,7 @@ class WebpackCLI {
               const rechoir: Rechoir = (await import("rechoir")).default;
 
               try {
-                rechoir.prepare(extensions, configPath);
+                rechoir.prepare(extensions, configFilePath);
               } catch (error) {
                 // The loaders known to `interpret` take priority; `tsx` is
                 // only tried once all of them have failed.
