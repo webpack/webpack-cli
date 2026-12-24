@@ -118,7 +118,6 @@ describe("loaders of configurations", () => {
       stdout,
       used: stdout
         .matchAll(/^loader: (.+)$/gm)
-
         .map((match) => JSON.parse(match[1]))
         .toArray(),
     };
@@ -158,7 +157,6 @@ describe("loaders of configurations", () => {
       const { exitCode, stderr, stdout } = await build();
       const missing = stderr
         .matchAll(/Cannot find module '(.+)'/g)
-
         .map((match) => match[1])
         .toArray();
 
