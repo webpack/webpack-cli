@@ -1,5 +1,23 @@
 # Change Log
 
+## 3.0.0
+
+### Major Changes
+
+- The supported Node.js versions are `^22.22.2 || ^24.15.0 || >=26.0.0`, which `@inquirer/*` 7 requires. (by [@alexander-akait](https://github.com/alexander-akait) in [#4936](https://github.com/webpack/webpack-cli/pull/4936))
+
+- Generated projects require Node.js 22.18.0 or greater. TypeScript projects always get the latest `typescript`, and `ts-loader` where it is used, without `tsx`. (by [@alexander-akait](https://github.com/alexander-akait) in [#4932](https://github.com/webpack/webpack-cli/pull/4932))
+
+### Patch Changes
+
+- Updated `commander` to version 15. (by [@alexander-akait](https://github.com/alexander-akait) in [#4933](https://github.com/webpack/webpack-cli/pull/4933))
+
+- Replace `colorette` with `styleText` from `node:util`. (by [@alexander-akait](https://github.com/alexander-akait) in [#4936](https://github.com/webpack/webpack-cli/pull/4936))
+
+- Don't ask about a conflict when an existing file already has the same content. (by [@alexander-akait](https://github.com/alexander-akait) in [#4944](https://github.com/webpack/webpack-cli/pull/4944))
+
+- Don't resolve `.tsx` files in the Svelte template, which has no loader for them. (by [@alexander-akait](https://github.com/alexander-akait) in [#4932](https://github.com/webpack/webpack-cli/pull/4932))
+
 ## 2.2.3
 
 ### Patch Changes
