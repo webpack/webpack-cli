@@ -177,4 +177,12 @@ describe("json", () => {
     assert.ok(JSON.parse(data).time);
     assert.doesNotThrow(() => JSON.parse(data));
   });
+
+  it("should fail when stats can't be written", async () => {
+    const { exitCode, stderr, stdout } = await run(__dirname, ["--json", "src"]);
+
+    assert.strictEqual(exitCode, 2);
+    assertIncludes(stderr, "EISDIR");
+    assert.strictEqual(stdout, "");
+  });
 });

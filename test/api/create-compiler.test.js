@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { beforeEach, describe, it } from "node:test";
+import { stripVTControlCharacters } from "node:util";
 import webpack from "webpack";
 import CLI from "../../packages/webpack-cli/lib/webpack-cli.mjs";
 
@@ -84,5 +85,47 @@ describe("createCompiler", () => {
 
     assert.deepStrictEqual(process.exit.mock.calls[0].arguments, [2]);
     assert.deepStrictEqual(cli.logger.error.mock.calls[0].arguments, [error]);
+  });
+
+  it("should install and apply `webpack-bundle-analyzer`", async (t) => {
+    const applied = Promise.withResolvers();
+
+    // The real plugin starts a server and opens a browser
+    t.mock.module("webpack-bundle-analyzer", {
+      defaultExport: {
+        BundleAnalyzerPlugin: class BundleAnalyzerPlugin {
+          apply(compiler) {
+            applied.resolve(compiler);
+          }
+        },
+      },
+    });
+    t.mock.method(cli, "isPackageInstalled", async () => false);
+    t.mock.method(cli.logger, "success", () => {});
+
+    const installPackage = t.mock.method(cli, "installPackage", async (name, { preMessage }) => {
+      preMessage();
+
+      return name;
+    });
+
+    await cli.createCompiler({
+      webpack,
+      config: [configPath("webpack.config.js")],
+      analyze: true,
+      argv: { env: {} },
+    });
+
+    t.assert.strictEqual(installPackage.mock.calls[0].arguments[0], "webpack-bundle-analyzer");
+    t.assert.match(
+      stripVTControlCharacters(cli.logger.error.mock.calls[0].arguments[0]),
+      /webpack-bundle-analyzer is not installed/,
+    );
+    t.assert.match(
+      stripVTControlCharacters(cli.logger.success.mock.calls[0].arguments[0]),
+      /webpack-bundle-analyzer was installed successfully/,
+    );
+    // The plugin is loaded and applied after the compiler is created
+    t.assert.ok((await applied.promise) instanceof webpack.Compiler);
   });
 });

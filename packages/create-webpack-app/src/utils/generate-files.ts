@@ -158,7 +158,7 @@ async function checkAndPrepareContent(config: AddConfig, isTemplate: boolean): P
     }
 
     // If the contents are identical (text or binary), return identical status
-    if (existingFileContent === newContent) {
+    if (Buffer.compare(existingFileContent, Buffer.from(newContent as string)) === 0) {
       return { status: "identical", content: existingFileContent };
     }
 

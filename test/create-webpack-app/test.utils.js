@@ -95,7 +95,24 @@ function createPathDependentUtils(cli) {
       }),
     );
 
-  return { run, runWatch, runPromptWithAnswers };
+  /**
+   * Run with npm which can't install packages: it has no network and an empty cache.
+   * @param {string} cwd The path to folder that contains test
+   * @param {string[]} args CLI args to pass in
+   * @param {string[]=} answers answers to be passed to stdout for inquirer question
+   * @returns {Promise<{ stdout: string, stderr: string }>} result
+   */
+  const runPromptWithFailedInstall = (cwd, args, answers = []) =>
+    testUtilsPkg.runPromptWithAnswers(cwd, args, answers, {
+      env: {
+        ...packageManagerEnv,
+        npm_config_offline: "true",
+        npm_config_cache: path.join(cwd, "empty-npm-cache"),
+      },
+      executorPath: CLI_PATH,
+    });
+
+  return { run, runWatch, runPromptWithAnswers, runPromptWithFailedInstall };
 }
 
 module.exports = {

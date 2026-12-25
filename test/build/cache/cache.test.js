@@ -396,5 +396,35 @@ describe("cache", () => {
         "Gracefully shutting down. To force exit, press ^C again. Please wait...",
       );
     });
+
+    it("should stop at once on the second signal", async () => {
+      let isStopping = false;
+
+      const { exitCode, timedOut } = await runWatch(
+        __dirname,
+        ["--config", "./graceful-exit.webpack.config.js", "--watch"],
+        {
+          env: { NEVER_SHUTDOWN: "true" },
+          // Without the second signal, the process never ends
+          timeout: 60000,
+          handler: (proc) => {
+            proc.stdout.on("data", (chunk) => {
+              const data = chunk.toString();
+
+              if (!isStopping && data.includes("app.bundle.js")) {
+                isStopping = true;
+                proc.kill("SIGINT");
+              } else if (data.includes("Gracefully shutting down")) {
+                proc.kill("SIGINT");
+              }
+            });
+          },
+        },
+      );
+
+      // The signal of the timeout ends the process too
+      assert.strictEqual(timedOut, false);
+      assert.strictEqual(exitCode, 0);
+    });
   }
 });
