@@ -1,5 +1,27 @@
 # Change Log
 
+## 8.0.0
+
+### Major Changes
+
+- `webpack-cli` is published as ECMAScript modules. `require("webpack-cli")` still works and returns the class as `default`. (by [@alexander-akait](https://github.com/alexander-akait) in [#4933](https://github.com/webpack/webpack-cli/pull/4933))
+
+- A relative path in `extends` is always resolved from the directory of the configuration that declares it, not from the current working directory. (by [@alexander-akait](https://github.com/alexander-akait) in [#4936](https://github.com/webpack/webpack-cli/pull/4936))
+
+- The minimum supported Node.js version is 22.18.0, the first version of Node.js 22 which loads `webpack.config.ts` without a loader. (by [@alexander-akait](https://github.com/alexander-akait) in [#4932](https://github.com/webpack/webpack-cli/pull/4932))
+
+- Require `webpack` 5.112.0 or greater and `webpack-dev-server` 6.2.0 or greater. (by [@alexander-akait](https://github.com/alexander-akait) in [#4936](https://github.com/webpack/webpack-cli/pull/4936))
+
+- Remove `interpret`, `rechoir` and the `--disable-interpret` option. Node.js loads configuration files, and other formats need a loader registered by you, e.g. `NODE_OPTIONS="--require=ts-node/register"`. See the [migration guide](https://github.com/webpack/webpack-cli/blob/main/MIGRATION.md#configuration-files). (by [@alexander-akait](https://github.com/alexander-akait) in [#4942](https://github.com/webpack/webpack-cli/pull/4942))
+
+### Minor Changes
+
+- The help of an option, e.g. `webpack help --mode`, links to its documentation. Options which can only be disabled, e.g. `--no-performance`, no longer have an unusable positive form. (by [@alexander-akait](https://github.com/alexander-akait) in [#4936](https://github.com/webpack/webpack-cli/pull/4936))
+
+### Patch Changes
+
+- Updated `commander` to version 15. (by [@alexander-akait](https://github.com/alexander-akait) in [#4933](https://github.com/webpack/webpack-cli/pull/4933))
+
 ## 7.3.4
 
 ### Patch Changes
