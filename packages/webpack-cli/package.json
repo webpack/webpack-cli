@@ -21,7 +21,8 @@
     "url": "https://opencollective.com/webpack"
   },
   "license": "MIT",
-  "main": "./lib/index.mjs",
+  "type": "module",
+  "exports": "./lib/index.mjs",
   "bin": {
     "webpack-cli": "./bin/cli.js"
   },
