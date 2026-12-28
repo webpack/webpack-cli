@@ -22,7 +22,10 @@
   },
   "license": "MIT",
   "type": "module",
-  "exports": "./lib/index.mjs",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./package.json": "./package.json"
+  },
   "bin": {
     "webpack-cli": "./bin/cli.js"
   },
