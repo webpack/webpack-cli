@@ -27,6 +27,7 @@
     "./bin/cli.js": "./bin/cli.js",
     "./package.json": "./package.json"
   },
+  "main": "./lib/index.mjs",
   "bin": {
     "webpack-cli": "./bin/cli.js"
   },
