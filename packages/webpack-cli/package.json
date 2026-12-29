@@ -23,7 +23,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./dist/index.mjs",
+    ".": "./lib/index.mjs",
     "./bin/cli.js": "./bin/cli.js",
     "./package.json": "./package.json"
   },
