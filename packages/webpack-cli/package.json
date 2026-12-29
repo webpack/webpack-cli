@@ -24,6 +24,7 @@
   "type": "module",
   "exports": {
     ".": "./dist/index.mjs",
+    "./bin/cli.js": "./bin/cli.js",
     "./package.json": "./package.json"
   },
   "bin": {
