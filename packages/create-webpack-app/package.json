@@ -39,8 +39,8 @@
     "watch": "tsc --watch"
   },
   "dependencies": {
-    "@inquirer/expand": "^7.0.2",
-    "@inquirer/select": "^7.0.2",
+    "@inquirer/expand": "^7.0.3",
+    "@inquirer/select": "^7.1.0",
     "commander": "^15.1.0",
     "ejs": "^7.0.2",
     "node-plop": "^0.32.3"
