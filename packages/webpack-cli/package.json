@@ -21,7 +21,8 @@
     "url": "https://opencollective.com/webpack"
   },
   "license": "MIT",
-  "main": "./lib/index.mjs",
+  "type": "module",
+  "main": "./lib/index.js",
   "bin": {
     "webpack-cli": "./bin/cli.js"
   },
@@ -44,7 +45,7 @@
     "js-yaml": "^4.0.0 || ^5.0.0",
     "json5": "^2.2.3",
     "toml": "^3.0.0 || ^4.0.0 || ^5.0.0",
-    "webpack": "^5.112.0",
+    "webpack": "^5.114.4",
     "webpack-bundle-analyzer": "^4.0.0 || ^5.0.0",
     "webpack-dev-server": "^6.2.0"
   },

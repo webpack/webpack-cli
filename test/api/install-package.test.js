@@ -39,7 +39,7 @@ mock.module("node:child_process", {
 });
 
 // The mocks have to be registered before `webpack-cli` is loaded
-const { default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.mjs");
+const { default: CLI } = await import("../../packages/webpack-cli/lib/webpack-cli.js");
 
 /**
  * Checks the command which installs the package.

@@ -4,7 +4,7 @@ import Module from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, it } from "node:test";
-import CLI from "../../packages/webpack-cli/lib/webpack-cli.mjs";
+import CLI from "../../packages/webpack-cli/lib/webpack-cli.js";
 
 describe("isPackageInstalled", () => {
   let cli;

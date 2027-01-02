@@ -1,7 +1,7 @@
 import { beforeEach, describe, it } from "node:test";
 import { stripVTControlCharacters } from "node:util";
 import webpack from "webpack";
-import CLI from "../../packages/webpack-cli/lib/webpack-cli.mjs";
+import CLI from "../../packages/webpack-cli/lib/webpack-cli.js";
 
 describe("CLI API", () => {
   let cli;

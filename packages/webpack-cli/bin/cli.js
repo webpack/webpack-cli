@@ -1,14 +1,10 @@
 #!/usr/bin/env node
 
-"use strict";
-
-// This file is CommonJS and `package.json` has no `"type": "module"`, because the bin of `webpack`
-// passes a path to `import()` for ECMAScript modules, which fails on Windows
-
-const fs = require("node:fs");
-const nodeModule = require("node:module");
-const path = require("node:path");
-const { pathToFileURL } = require("node:url");
+import fs from "node:fs";
+// The default import, because a missing named export, e.g. `enableCompileCache`, is a syntax error
+import nodeModule from "node:module";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 // Other runtimes, e.g. Bun, can lack the compile cache
 if (nodeModule.enableCompileCache) {
@@ -59,12 +55,12 @@ const findLocalCLI = () => {
 
   const localNodeModules = path.join(process.cwd(), "node_modules");
   const isInLocalNodeModules =
-    !path.relative(localNodeModules, __filename).startsWith("..") &&
+    !path.relative(localNodeModules, import.meta.filename).startsWith("..") &&
     // On Windows, `path.relative()` returns the second path when the paths are on different drives
-    path.parse(localNodeModules).root === path.parse(__filename).root;
+    path.parse(localNodeModules).root === path.parse(import.meta.filename).root;
 
   // `path.relative()` because the case of the file name is inconsistent on Windows
-  if (isInLocalNodeModules || path.relative(localFile, __filename) === "") {
+  if (isInLocalNodeModules || path.relative(localFile, import.meta.filename) === "") {
     return undefined;
   }
 
@@ -85,7 +81,7 @@ const runCLI = async (args) => {
 
   process.title = "webpack";
 
-  const { default: WebpackCLI } = await import("../lib/webpack-cli.mjs");
+  const { default: WebpackCLI } = await import("../lib/webpack-cli.js");
   const cli = new WebpackCLI();
 
   try {
@@ -96,4 +92,6 @@ const runCLI = async (args) => {
   }
 };
 
+// An older global installation loads this file using `require()`, which fails with top-level await
+// eslint-disable-next-line unicorn/prefer-top-level-await
 runCLI(process.argv);
