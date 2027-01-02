@@ -5,7 +5,7 @@
 ### Checklist
 
 1. Update Node.js to 22.18.0 or greater.
-2. Update `webpack` to 5.112.0 or greater, and `webpack-dev-server`, if you use it, to 6.2.0 or greater.
+2. Update `webpack` to 5.114.4 or greater, and `webpack-dev-server`, if you use it, to 6.2.0 or greater.
 3. Run your build. If the configuration fails to load, see [Configuration files](#configuration-files).
 4. Remove `--disable-interpret` from your scripts.
 5. Check relative paths in [`extends`](#relative-paths-in-extends).
@@ -15,7 +15,7 @@
 | Package              | Version 7            | Version 8   |
 | -------------------- | -------------------- | ----------- |
 | Node.js              | `>=20.9.0`           | `>=22.18.0` |
-| `webpack`            | `^5.101.0`           | `^5.112.0`  |
+| `webpack`            | `^5.101.0`           | `^5.114.4`  |
 | `webpack-dev-server` | `^5.0.0 \|\| ^6.0.0` | `^6.2.0`    |
 
 ### Configuration files

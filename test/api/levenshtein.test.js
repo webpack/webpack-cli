@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { distance } from "../../packages/webpack-cli/lib/webpack-cli.mjs";
+import { distance } from "../../packages/webpack-cli/lib/webpack-cli.js";
 
 // The CLI uses this through the private `WebpackCLI.#distance`; it is exported
 // from the module so these unit tests can exercise the algorithm directly.

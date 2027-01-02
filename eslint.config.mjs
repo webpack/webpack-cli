@@ -70,7 +70,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["./packages/create-webpack-app/**/*"],
+    files: ["./packages/create-webpack-app/**/*", "./packages/webpack-cli/bin/**/*"],
     extends: [configs["node-recommended-module"]],
     rules: {
       // We are CLI, so using `console.log` is normal
@@ -79,16 +79,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["./packages/webpack-cli/bin/**/*"],
-    extends: [configs["node-recommended-commonjs"]],
-    rules: {
-      // We are CLI, so using `console.log` is normal
-      "no-console": "off",
-      "n/no-process-exit": "off",
-    },
-  },
-  {
-    files: ["./packages/*/{bin,src}/**/*.{js,ts,mts}"],
+    files: ["./packages/*/{bin,src}/**/*.{js,ts}"],
     rules: {
       // Work in every supported version, the rule waits for the first stable one, Node.js 24
       "n/no-unsupported-features/node-builtins": [
